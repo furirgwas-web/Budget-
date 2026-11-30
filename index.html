@@ -123,6 +123,24 @@ small.wk{display:inline;margin:0 0 0 6px}
 .wk-set .wr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:.5px solid var(--line);font-size:15px}
 .wk-set .wr:first-child{border-top:0}
 .wk-set select,.wk-set input{max-width:170px;text-align:right}
+.hero-st{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 2px;text-align:left}
+.hs{background:var(--soft);border:0;border-radius:14px;padding:9px 12px 10px;color:inherit;font:inherit;text-align:left;min-width:0}
+button.hs{cursor:pointer}
+.hs span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs b{display:block;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs b.neg{color:var(--neg)}
+.hs small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.apple) .hero .hs{background:rgba(255,255,255,.08)} body:not(.apple) .hero .hs span,body:not(.apple) .hero .hs small{color:rgba(255,255,255,.65)}
+.bt-main .hero-st{margin-top:12px} .bt-main .hs{background:rgba(255,255,255,.5)} .bt-main .hs span,.bt-main .hs small{color:inherit;opacity:.75}
+@media (prefers-color-scheme: dark){ .bt-main .hs{background:rgba(0,0,0,.22)} }
+.cat-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 6px}
+.linkbtn{display:block;margin:4px auto 0;background:none;border:0;color:var(--accent);font:inherit;font-size:14px;padding:8px;cursor:pointer}
+.wk-set .wk-mon{justify-content:flex-start;gap:8px}
+.wk-set .wk-mon b{flex:1;font-size:15px}
+.wk-set .wk-mon input{max-width:120px}
+.wk-note{font-size:12.5px;color:var(--muted);padding:0 0 8px}
+.wk-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px}
+.wk-chips .chip{font-size:12.5px;cursor:pointer}
 .wk-set .wsum{font-size:13px;color:var(--muted);padding:8px 0 0;border-top:.5px solid var(--line)}
 .wc-out{text-align:center;padding:6px 0 4px}
 .wc-out b{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em}
@@ -892,9 +910,16 @@ function incomeSources(){      // джерела доходу за пів рок
   for (const t of allTx()) if (t.cat === "rta" && t.amt > 0 && !t.sys && t.date.slice(0, 7) >= since){ const k = merchKey(t) || normTxt(t.payee); if (!k) continue; const x = o[k] = o[k] || { name:t.payee || k, sum:0 }; x.sum += t.amt; }
   return o;
 }
-function workSalary(m){
+function workSalary(m){            // вписана для цього місяця сума має перевагу над усім іншим
   const w = WK.cfg(); if (!w) return 0;
-  if (w.src === "man") return w.salary || 0;
+  const ex = w.sal || {}; if (ex[m]) return ex[m];
+  return workSalaryBase(m);
+}
+function workSalaryBase(m){        // без ручної суми саме цього місяця
+  const w = WK.cfg(); if (!w) return 0;
+  const ex = w.sal || {};
+  if (w.src === "man"){ const ks = Object.keys(ex).filter(k => ex[k]).sort(), before = ks.filter(k => k < m);
+    return before.length ? ex[before[before.length - 1]] : (w.salary || (ks.length ? ex[ks[0]] : 0)); }
   for (let k = 0; k < 4; k++){                // немає зарплати в цьому місяці (ще не прийшла) — беремо попередній
     const mm = addMonth(m, -k); let sum = 0;
     for (const t of allTx()) if (t.cat === "rta" && t.amt > 0 && !t.sys && incomeMonth(t) === mm && (!w.src || w.src === "all" || (merchKey(t) || normTxt(t.payee)) === w.src)) sum += t.amt;
@@ -1156,6 +1181,25 @@ function compute(view){
   const income = real[view] || 0;
   return { per, rta: rta - fut - over, over, income, minM, owed };   // over: schon ausgegeben, also nicht mehr verfügbar
 }
+function cashNow(){              // гроші на рахунках (без боргів): [сьогодні, разом із запланованими операціями]
+  let now = 0, fut = 0; S.meta.accounts.forEach(a => { if (a.payCat && catById(a.payCat)) return; now += accBalance(a.id); fut += accBalance(a.id, true); });
+  return [now, fut];
+}
+function heroStats(C){
+  const [now, fut] = cashNow(), M = v => HIDE ? MASK + " €" : eur(v);
+  const spend = allCats().reduce((a, c) => a + (c.pay || c.hidden ? 0 : C.per[c.id].available), 0);
+  return '<div class="hero-st"><button class="hs" data-act="goAcc"><span>На рахунках зараз ›</span><b class="num' + (now < 0 ? " neg" : "") + '">' + M(now) + '</b>' +
+    (fut !== now ? '<small>з плановими: ' + M(fut) + '</small>' : '<small>без боргів</small>') + '</button>' +
+    '<div class="hs"><span>Можна витратити</span><b class="num' + (spend < 0 ? " neg" : "") + '">' + M(spend) + '</b><small>залишок у категоріях</small></div></div>';
+}
+function a2hsTip(){                // Safari стирає дані сайтів, які не додано на початковий екран
+  if (store.kind !== "local" || NATIVE) return "";
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), sa = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  let off = false; try { off = !!localStorage.getItem("budget-a2hs"); } catch(_){}
+  if (!ios || sa || off) return "";
+  return '<div class="tip"><div class="tt"><b>Додайте програму на початковий екран.</b> Safari може стерти дані сайту, який довго не відкривали. Натисніть «Поділитися» → «На початковий екран» — тоді дані надійно зберігаються, а бюджет відкривається як звичайний застосунок.</div>' +
+    '<div class="tb"><button class="btn sec small" data-act="a2hsHide">Зрозуміло</button></div></div>';
+}
 function accBalance(id, all){            // залишок на сьогодні; all = разом з майбутніми операціями
   const today = todayStr(); let b = 0;
   for (const t of allTx()){ if (t.hist || (!all && t.date > today)) continue; if (t.acc === id) b += t.amt; if (t.to === id) b -= t.amt; }
@@ -1170,7 +1214,7 @@ function futureOf(id){                    // майбутні операції �
 /* =====================================================================
    Speicher: Claude-db (privat pro Nutzer) mit Fallback localStorage
    ===================================================================== */
-const LS_KEY = "budget-app-v1", APP_VER = "2026-11-24.5";
+const LS_KEY = "budget-app-v1", APP_VER = "2026-11-30.1";
 const store = { kind:null, metaRef:null, txCol:null };
 const dirty = new Set(); let saveTimer = null, saving = false, fatal = false;
 /* ---------- Rückgängig / Wiederholen ----------
@@ -1608,7 +1652,7 @@ function renderBudget(){
     if (S.month === curMonth() && r > 0){ const ni = nextIncome(), nd = ni || addMonth(curMonth(), 1) + "-01", days = Math.max(1, Math.round((Date.parse(nd) - Date.parse(todayStr())) / 864e5)); day = [Math.floor(r / days), (ni ? "до доходу " + shortDate(ni) : "до кінця місяця") + " · " + days + " " + plural(days, "день", "дні", "днів")]; }
     const M = v => HIDE ? MASK + " €" : eur(v);
     h = '<div class="bn"><div class="bt bt-main">' + monthPill() + '<span class="bl">Вільні до розподілу</span>' + bigAmount(r, r < 0 ? "neg" : "") +
-      '<span class="bb">' + (r > 0 ? "Дайте завдання кожному євро" : r < 0 ? "Розподілено більше, ніж є" : "Кожен євро має завдання ✓") + '</span></div>' +
+      '<span class="bb">' + (r > 0 ? "Дайте завдання кожному євро" : r < 0 ? "Розподілено більше, ніж є" : "Кожен євро має завдання ✓") + '</span>' + heroStats(C) + '</div>' +
       '<div class="bt peach" data-act="toRep"><i>💰</i><span class="bl">Дохід</span><b class="num">' + M(C.income) + '</b><small>за ' + MONTHS[+S.month.slice(5, 7) - 1].toLowerCase() + '</small></div>' +
       '<div class="bt mint" data-act="toRep"><i>🛒</i><span class="bl">Витрачено</span><b class="num">' + M(spent) + '</b><small>' + (C.income > 0 ? Math.round(spent / C.income * 100) + " % доходу" : "цього місяця") + '</small></div>' +
       '<div class="bt pink"><i>🧾</i><span class="bl">Борги</span><b class="num">' + M(debt) + '</b><small>' + (debt ? "залишилось сплатити" : "боргів немає") + '</small></div>' +
@@ -1618,11 +1662,11 @@ function renderBudget(){
   } else h = '<div class="hero">' + monthPill() + '<div class="lbl">Готово до розподілу</div>' + bigAmount(r, r < 0 ? "neg" : "") +
     '<div class="sub">Дохід за місяць: <span class="num">' + eur(C.income) + '</span>' + perDay +
     (earlyS > 0 ? '<br><span class="futl" data-act="mNext" role="button" style="cursor:pointer">+' + eur(earlyS) + (earlyPast ? " уже надійшло" : " надійде") + ' — це дохід на ' + MONTHS[+nx.slice(5, 7) - 1].toLowerCase() + ' ›</span>' : "") + (underTotal > 0 ? '<br>До цілей бракує: <span class="num">' + eur(underTotal) + '</span>' : "") + (S.month > curMonth() && S.meta.accounts.some(a => a.payCat && !a.closed) ? '<br><span style="font-size:12.5px">Майбутній місяць: борги пораховано за планом погашення</span>' : "") + '</div>' +
-    '<span class="badge ' + (r > 0 ? "" : r < 0 ? "neg" : "pos") + '">' + (r > 0 ? "Дайте завдання кожному євро" : r < 0 ? "Розподілено більше, ніж є" : "Кожен євро має завдання ✓") + '</span></div>';
+    '<span class="badge ' + (r > 0 ? "" : r < 0 ? "neg" : "pos") + '">' + (r > 0 ? "Дайте завдання кожному євро" : r < 0 ? "Розподілено більше, ніж є" : "Кожен євро має завдання ✓") + '</span>' + heroStats(C) + '</div>';
   h += '<div class="actions">' + actBtn("fill", IC.spark, "Заповнити") + actBtn("moveAny", IC.swap, "Перемістити") +
        actBtn("sched", IC.repeat, "Регулярні") + actBtn("toggleEdit", S.edit ? IC.check : IC.edit, S.edit ? "Готово" : "Змінити", S.edit) + '</div>';
   if (!S.edit && WK.on()) h += '<button class="wk-cta" data-act="workCalc">⏱ Скільки годин роботи коштує покупка?</button>';
-  if (!S.edit) h += nextStep(C) + backupTip();
+  if (!S.edit) h += nextStep(C) + backupTip() + a2hsTip();
   S.meta.groups.forEach((g, gi) => {
     const cats = g.cats.filter(c => S.edit || !c.hidden);
     if (!cats.length && !S.edit) return;
@@ -1654,6 +1698,9 @@ function renderBudget(){
     h += '</div>';
   });
   if (S.edit) h += '<button class="btn sec wide" style="margin-top:14px" data-act="addGroup">＋ Нова група</button>';
+  else { const hid = allCats().filter(c => c.hidden).length;
+    h += '<div class="cat-tools"><button class="btn sec" data-act="addCat">＋ Категорія</button><button class="btn sec" data-act="toggleEdit">✎ Змінити</button></div>' +
+      (hid ? '<button class="linkbtn" data-act="toggleEdit">' + hid + ' ' + plural(hid, "прихована категорія", "приховані категорії", "прихованих категорій") + ' — показати</button>' : ""); }
   const unc = allTx().filter(t => isUnc(t) && t.date.slice(0,7) === S.month);
   if (unc.length) h += '<div class="warnbox">⚠ ' + unc.length + ' транзакц. без категорії<div class="sp"></div><button class="chip" data-act="showUncat">Показати</button><button class="chip on" data-act="triage">Розібрати</button></div>';
   $("view").innerHTML = h;
@@ -2704,6 +2751,7 @@ function catSheet(catId){
       <div class="row"><input type="text" id="cAsg" class="num" inputmode="decimal" value="${amtStr(p.assigned)}" placeholder="0,00"><button class="btn" style="flex:none" id="cAsgOk">OK</button></div></div>
     ${chips.length ? '<div class="chips">' + chips.map(([l, cv], i) => '<button data-i="' + i + '">' + esc(l) + ': ' + eur(cv) + '</button>').join("") + '</div>' : ""}
     <div class="row"><button class="btn sec" id="cMove">⇄ Перемістити гроші</button><button class="btn sec" id="cTx">☰ ${pay ? "Платежі" : "Транзакції"}</button></div>
+    <button class="btn sec wide" id="cEdit" style="margin-top:8px">✎ Назва, іконка, група, видалення</button>
     <div class="sep"></div>
     <h3>${pay ? "План погашення" : "Ціль"}</h3>
     <div class="seg" id="gType">${types.map(([tv, l]) => '<button data-v="' + tv + '">' + l + '</button>').join("")}</div>
@@ -2724,6 +2772,7 @@ function catSheet(catId){
     q(el,"#cAsg").addEventListener("keydown", e => { if (e.key === "Enter") q(el,"#cAsgOk").click(); });
     el.querySelectorAll(".chips button").forEach(b => b.onclick = () => applyAsg(chips[+b.dataset.i][1]));
     q(el,"#cMove").onclick = () => moveSheet(catId);
+    if (q(el,"#cEdit")) q(el,"#cEdit").onclick = () => { closeSheet(); setTimeout(() => editCatSheet(catId), 0); };
     q(el,"#cTx").onclick = () => { closeSheet(); if (pay){ S.accFilter = c.pay; S.catFilter = ""; } else { S.catFilter = catId; S.accFilter = ""; } S.tab = "tx"; refresh(); };
     if (pay){ q(el,"#cPay").onclick = () => payDebt(c.pay); q(el,"#cAuto").onclick = () => auto ? txSheet(null, null, auto.id) : payDebt(c.pay, "monthly"); }
     let type = types.some(x => x[0] === tg.type) && (tg.amt || pay) ? tg.type : "";
@@ -2790,6 +2839,22 @@ function moveSheet(catId){
       note("Переміщено " + eur(a) + (dir === "from" ? " з «" : " у «") + c.name + "»");
       closeSheet(); refresh(); toast("Переміщено " + eur(a));
     };
+  });
+}
+function addCatSheet(gid){
+  const gs = S.meta.groups.filter(g => !g.debts), g0 = S.meta.groups.find(g => g.id === gid) || gs[0] || S.meta.groups[0];
+  let icon = "🏷️";
+  openSheet("Нова категорія", `
+    <div class="f"><label>Назва</label><input type="text" id="aName" maxlength="40" placeholder="Напр.: Кава"></div>
+    <div class="f"><label>Група</label><select id="aGrp">${S.meta.groups.map(x => '<option value="' + x.id + '"' + (x === g0 ? " selected" : "") + '>' + esc(x.name) + '</option>').join("")}</select></div>
+    <div class="f"><label>Іконка</label><div class="emojis" id="aIco">${EMOJIS.map(e => '<button type="button" data-e="' + e + '">' + e + '</button>').join("")}</div></div>
+    <button class="btn wide" id="aOk">Додати категорію</button>`, el => {
+    const n = q(el,"#aName"); setTimeout(() => n.focus(), 60);
+    q(el,"#aIco").onclick = e => { const b = e.target.closest("button"); if (!b) return; icon = b.dataset.e; el.querySelectorAll("#aIco button").forEach(x => x.classList.toggle("on", x === b)); };
+    const ok = () => { const v = n.value.trim(); if (!v) return toast("Введіть назву");
+      const g = S.meta.groups.find(x => x.id === q(el,"#aGrp").value) || g0;
+      g.cats.push({ id:rid(), name:v, icon }); S.collapsed[g.id] = false; markDirty("meta"); note("Нова категорія «" + v + "»"); closeSheet(); refresh(); toast("Категорію додано"); };
+    q(el,"#aOk").onclick = ok; n.addEventListener("keydown", e => { if (e.key === "Enter") ok(); });
   });
 }
 function editCatSheet(catId){
@@ -3305,16 +3370,29 @@ function settingsSheet(){
     const wkPaint = () => {
       const box = q(el,"#sWkBox"), w = WK.cfg(); if (!w || !w.on){ box.hidden = true; return; } box.hidden = false;
       const src = incomeSources(), keys = Object.keys(src).sort((a, b) => src[b].sum - src[a].sum), m = curMonth(); WK.c = {};
-      box.innerHTML = '<div class="wr"><span>Зарплата</span><select id="sWkSrc">' + keys.map(k => '<option value="' + esc(k) + '"' + (w.src === k ? " selected" : "") + '>з «' + esc(src[k].name) + '»</option>').join("") +
-        '<option value="all"' + (w.src === "all" ? " selected" : "") + '>увесь дохід</option><option value="man"' + (w.src === "man" ? " selected" : "") + '>вписати вручну</option></select></div>' +
-        (w.src === "man" ? '<div class="wr"><span>Чиста зарплата, €/міс</span><input type="text" inputmode="decimal" id="sWkSal" value="' + amtStr(w.salary || 0) + '" placeholder="0,00"></div>' : "") +
+      if (!w.sal) w.sal = {};
+      const sm = S.wkM || (S.wkM = m), base = workSalaryBase(sm), exs = Object.keys(w.sal).filter(k => w.sal[k]).sort().reverse();
+      const mLab = k => { const n = MONTHS[+k.slice(5, 7) - 1]; return n.charAt(0).toUpperCase() + n.slice(1) + " " + k.slice(0, 4); };
+      box.innerHTML = '<div class="wr"><span>Звідки брати зарплату</span><select id="sWkSrc">' + keys.map(k => '<option value="' + esc(k) + '"' + (w.src === k ? " selected" : "") + '>з «' + esc(src[k].name) + '»</option>').join("") +
+        '<option value="all"' + (w.src === "all" ? " selected" : "") + '>увесь дохід</option><option value="man"' + (w.src === "man" ? " selected" : "") + '>вписувати вручну</option></select></div>' +
+        '<div class="wr wk-mon"><button type="button" class="mini" id="sWkP" aria-label="попередній місяць">‹</button><b>' + mLab(sm) + '</b><button type="button" class="mini" id="sWkN" aria-label="наступний місяць">›</button>' +
+          '<input type="text" inputmode="decimal" id="sWkSal" value="' + (w.sal[sm] ? amtStr(w.sal[sm]) : "") + '" placeholder="' + (base ? amtStr(base) : "0,00") + '" aria-label="Зарплата за ' + mLab(sm) + '"></div>' +
+        '<div class="wk-note">' + (w.sal[sm] ? "Для цього місяця вписано вручну. Очистіть поле, щоб повернути автоматичну суму."
+          : w.src === "man" ? "Вписуйте суму для кожного місяця, коли вона змінюється. Якщо для місяця нічого не вписано, береться остання вписана сума."
+          : "Сіра сума — фактична зарплата цього місяця з ваших транзакцій. Якщо вона неправильна, впишіть свою: зміниться тільки цей місяць.") + '</div>' +
+        (exs.length ? '<div class="wk-chips">' + exs.slice(0, 12).map(k => '<span class="chip' + (k === sm ? " on" : "") + '" data-m="' + k + '">' + MONTHS[+k.slice(5, 7) - 1].slice(0, 3).toLowerCase() + " " + k.slice(2, 4) + " · " + eur(w.sal[k]) + '</span>').join("") + '</div>' : "") +
         '<div class="wr"><span>Годин на тиждень</span><input type="text" inputmode="decimal" id="sWkH" value="' + hrs(w.hpw || 40) + '" placeholder="40"></div>' +
         '<label class="wr" for="sWkShow"><span>Показувати біля витрат<small class="muted" style="display:block;font-size:12.5px">У транзакціях і звітах</small></span><input type="checkbox" class="tg" id="sWkShow" role="switch"' + (w.show ? " checked" : "") + '></label>' +
-        '<div class="wsum">' + (workRate(m) ? MONTHS[+m.slice(5, 7) - 1] + ": " + workFormula(m) + ". Щомісяця рахується заново за кількістю робочих днів."
-          : "Ще немає зарплати в транзакціях — виберіть «вписати вручну».") + '</div>';
+        '<div class="wsum">' + (workRate(sm) ? mLab(sm) + ": " + workFormula(sm) + ". Кожна покупка рахується за зарплатою свого місяця."
+          : "Для цього місяця немає зарплати — впишіть її вище.") + '</div>';
       const save = msg => { markDirty("meta"); note(msg); WK.c = {}; refresh(); wkPaint(); };
-      q(box,"#sWkSrc").onchange = e => { w.src = e.target.value; save("Джерело зарплати"); };
-      if (q(box,"#sWkSal")) q(box,"#sWkSal").onchange = e => { const v = parseAmt(e.target.value); if (v > 0){ w.salary = v; save("Зарплата для годин"); } };
+      q(box,"#sWkSrc").onchange = e => { if (e.target.value === "man" && !w.salary && !Object.keys(w.sal).length){ const b0 = workSalaryBase(sm); if (b0) w.salary = b0; } w.src = e.target.value; save("Джерело зарплати"); };
+      q(box,"#sWkP").onclick = () => { S.wkM = addMonth(sm, -1); wkPaint(); };
+      q(box,"#sWkN").onclick = () => { S.wkM = addMonth(sm, 1); wkPaint(); };
+      q(box,"#sWkSal").onchange = e => { const v = parseAmt(e.target.value);
+        if (!e.target.value.trim() || !(v > 0)){ if (w.sal[sm]){ delete w.sal[sm]; save("Зарплата за " + mLab(sm) + " — автоматично"); } return; }
+        w.sal[sm] = v; save("Зарплата за " + mLab(sm) + ": " + eur(v)); };
+      if (q(box,".wk-chips")) q(box,".wk-chips").onclick = e => { const c = e.target.closest("[data-m]"); if (c){ S.wkM = c.dataset.m; wkPaint(); } };
       q(box,"#sWkH").onchange = e => { const v = parseFloat(String(e.target.value).replace(",", ".")); if (v > 0 && v <= 80){ w.hpw = v; save("Години на тиждень"); } };
       q(box,"#sWkShow").onchange = e => { w.show = e.target.checked; save(w.show ? "Години біля витрат" : "Години біля витрат вимкнено"); };
     };
@@ -3525,6 +3603,8 @@ document.addEventListener("click", e => {
     case "toggleGrp": S.collapsed[id] = !S.collapsed[id]; refresh(); break;
     case "toggleEdit": S.edit = !S.edit; refresh(); break;
     case "toRep": S.repP = "m"; S.tab = "rep"; window.scrollTo(0, 0); refresh(); break;
+    case "goAcc": S.tab = "acc"; window.scrollTo(0, 0); refresh(); break;
+    case "a2hsHide": try { localStorage.setItem("budget-a2hs", "1"); } catch(_){} refresh(); break;
     case "triage": triageSheet(); break;
     case "openCat": catSheet(id); break;
     case "editCat": editCatSheet(id); break;
@@ -3539,11 +3619,14 @@ document.addEventListener("click", e => {
     case "fixRta": moveAnySheet({ toRta:true, amt:-compute(S.month).rta }); break;
     case "backupNow": exportBackup(); break;
     case "backupLater": localInfo({ snooze: Date.now() + 3 * 864e5 }); refresh(); break;
-    case "addCat": nameSheet("Нова категорія", "", v => { S.meta.groups.find(g => g.id === id).cats.push({ id:rid(), name:v }); markDirty("meta"); note("Нова категорія «" + v + "»"); refresh(); }); break;
+    case "addCat": addCatSheet(id); break;
+    case "addCatOld": nameSheet("Нова категорія", "", v => { S.meta.groups.find(g => g.id === id).cats.push({ id:rid(), name:v }); markDirty("meta"); note("Нова категорія «" + v + "»"); refresh(); }); break;
     case "addGroup": nameSheet("Нова група", "", v => { S.meta.groups.push({ id:rid(), name:v, cats:[] }); markDirty("meta"); note("Нова група «" + v + "»"); refresh(); }); break;
     case "renameGroup": { const g = S.meta.groups.find(x => x.id === id);
       nameSheet("Група", g.name, v => { g.name = v; markDirty("meta"); note("Перейменовано групу «" + v + "»"); refresh(); },
-        { label:"Видалити групу", fn: () => { if (g.cats.length) return toast("Спочатку перенесіть або видаліть категорії групи"); S.meta.groups.splice(S.meta.groups.indexOf(g), 1); markDirty("meta"); note("Видалено групу «" + g.name + "»"); refresh(); toast("Групу видалено"); } }); break; }
+        { label:"Видалити групу", fn: () => { if (g.cats.length){ const others = S.meta.groups.filter(x => x !== g && !x.debts); if (!others.length) return toast("Спочатку створіть іншу групу");
+          return openSheet("Видалити групу «" + g.name + "»", '<p>У групі ' + g.cats.length + ' ' + plural(g.cats.length, "категорія", "категорії", "категорій") + '. Куди їх перенести?</p><div class="f"><select id="gTo">' + others.map(x => '<option value="' + x.id + '">' + esc(x.name) + '</option>').join("") + '</select></div><button class="btn danger wide" id="gGo">Перенести й видалити групу</button>', el => {
+            q(el,"#gGo").onclick = () => { const to = S.meta.groups.find(x => x.id === q(el,"#gTo").value); to.cats.push(...g.cats); g.cats = []; S.meta.groups.splice(S.meta.groups.indexOf(g), 1); markDirty("meta"); note("Видалено групу «" + g.name + "»"); closeSheet(); refresh(); toast("Групу видалено, категорії перенесено"); }; }); } S.meta.groups.splice(S.meta.groups.indexOf(g), 1); markDirty("meta"); note("Видалено групу «" + g.name + "»"); refresh(); toast("Групу видалено"); } }); break; }
     case "grpUp": case "grpDown": { e.stopPropagation(); const gs = S.meta.groups, i = gs.findIndex(g => g.id === id), j = i + (act === "grpUp" ? -1 : 1);
       if (j >= 0 && j < gs.length){ [gs[i], gs[j]] = [gs[j], gs[i]]; markDirty("meta"); note("Змінено порядок груп"); refresh(); } break; }
     case "editTx": txSheet(id); break;
