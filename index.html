@@ -14,7 +14,6 @@
 <link rel="icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 :root{
   --bg:#08090c; --card:#15171c; --card2:#1d2027; --text:#f5f6f8; --muted:#8b92a1; --line:rgba(255,255,255,.07); --soft:#22252d;
@@ -856,6 +855,140 @@ body:not(.apple) .sheet .card.lst{background:var(--card2)}
 .rp-bkr b{text-align:right;font-weight:600}
 /* висновок «дохід і витрати» */
 .verdict{font-size:18.5px;font-weight:700;line-height:1.28;letter-spacing:-.01em;margin:8px 0 4px}
+
+/* ---------- Поява вкладки ---------- */
+@keyframes tabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#view.tab-in{animation:tabIn .24s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion: reduce){ #view.tab-in{animation:none} }
+/* ---------- Нова транзакція: однакові проміжки й закріплена кнопка в усіх дизайнах ---------- */
+.txtop{display:flex;flex-direction:column;align-items:center;gap:12px}
+.txtop > *{margin-top:0!important;margin-bottom:0!important}
+.txtop > :empty,.txtop > [hidden]{display:none!important}
+.txtop .amtw{width:100%}
+.txtop .seg{width:100%}
+.sheet:has(.txfoot){padding-bottom:0!important}
+#tForm::after{content:"";display:block;height:calc(16px + env(safe-area-inset-bottom))}
+.txfoot{bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:4px}
+.sheet .btn.wide + .btn.wide{margin-top:10px}
+/* ---------- Борги: чи сплачено цього місяця ---------- */
+.st.dps{font-weight:600;font-size:13.5px;color:var(--muted);white-space:normal;overflow:visible}
+.st.dps.ok{color:var(--pos)}.st.dps.warn{color:var(--warn-t,var(--warn))}
+.dps-c{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:999px;background:var(--soft);font-weight:600;font-size:13.5px}
+.dps-c.ok{background:color-mix(in srgb,var(--pos) 15%,transparent);color:var(--pos)}.dps-c.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn-t,var(--warn))}
+/* ---------- Огляди: гроші й борги, прогноз, регулярні ---------- */
+.hero-lnk{display:block;margin:10px auto 0;font-size:14px}
+body.apple .hero-lnk{margin:10px 0 0}
+.fc-card{margin-top:12px;cursor:pointer}
+.rp-subs{cursor:pointer}.rp-subs .vz-h{align-items:center}.rp-subs .chev{color:var(--muted)}
+.ss-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.ss-sum div{background:var(--card2);border-radius:16px;padding:10px 12px}.ss-sum small{display:block;font-size:12px;color:var(--muted)}.ss-sum b{font-size:17px}
+.ss-up{font-size:13px;color:var(--warn-t,var(--warn))}
+.vz-tb td.num{white-space:nowrap}
+.mv-file{display:block;box-sizing:border-box;width:100%;margin-top:10px;text-align:center;cursor:pointer}
+.mv-ta{display:block;width:100%;min-height:84px;border:0;border-radius:16px;background:var(--card2);color:var(--text);font:12.5px/1.35 ui-monospace,Menlo,monospace;padding:12px;margin:0 0 10px;resize:vertical;box-sizing:border-box}
+/* ---------- Шаблони, швидке додавання ---------- */
+.nav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.qrow.tplrow button{font-weight:600}
+.qrow.tplrow button.on{background:var(--accent);color:#fff}
+.tpl-tg{display:block;margin:12px auto 0;font-size:14.5px}
+.tpl-tg.on{font-weight:700}
+.tpl-i{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left}
+.tpl-i .m,.tpl-i .t,.tpl-i .st{display:block}
+.row-i .mini[data-tdel]{flex:none;margin-left:4px}
+.sc-l{margin:0 0 12px}.sc-t{font-size:13.5px;font-weight:600;margin:0 0 5px}
+.sc-u{display:flex;gap:8px;align-items:center}.sc-u code{flex:1;min-width:0;font-size:12px;background:var(--soft);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+/* ---------- Свайпи (усі дизайни) ---------- */
+.sw-wrap{position:relative;overflow:hidden}
+.sw-wrap > .row-i{z-index:1;will-change:transform}
+#view .row-i,#view .hero,#view .bt-main,#view .rp-sum,#view .rp-per,#view .tx-pnav{touch-action:pan-y}
+html.sheet-open,html.sheet-open body{overflow:hidden}
+.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sw-wrap > .row-i::before{display:none}
+.sw-bg{position:absolute;top:0;bottom:0;display:flex;align-items:center;color:#fff;font-size:12.5px;font-weight:600;overflow:hidden;cursor:pointer;border:0;padding:0;font-family:inherit}
+.sw-bg.l{left:0;justify-content:flex-start}.sw-bg.r{right:0;justify-content:flex-end}
+.sw-bg span{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;flex:none;transition:transform .15s}
+.sw-bg i{font-style:normal;font-size:19px;line-height:1}
+.sw-bg.del{background:#ff3b30}.sw-bg.acc{background:#007aff}.sw-bg.ok{background:#34c759}.sw-bg.gray{background:#8e8e93}.sw-bg.ind{background:#5856d6}
+.sw-bg.full span{transform:scale(1.12)}
+.sw-zone{touch-action:pan-y}
+.sw-hint{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:29;pointer-events:none}
+.sheet.drag{animation:none;transition:none}
+.sheet .hd{touch-action:none}
+
+/* ---------- Apple: iOS 26 — вміст на суцільних картках, скло лише на керуванні (вкладки, кнопки, аркуші, сповіщення) ---------- */
+body.ios{
+  --bg:#f2f2f7; --card:#fff; --card2:#fff; --soft:rgba(118,118,128,.12); --r:26px; --segon:#fff;
+  --glass:rgba(255,255,255,.74); --glass-sh:0 8px 28px rgba(0,0,0,.10),0 1px 4px rgba(0,0,0,.06);
+  --glass-in:inset 0 .5px 0 rgba(255,255,255,.95),inset 0 0 0 .5px rgba(0,0,0,.05); --gblur:blur(22px) saturate(180%);
+}
+@media (prefers-color-scheme: dark){
+  body.ios{ --bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --soft:rgba(118,118,128,.24); --segon:#636366;
+    --glass:rgba(44,44,48,.66); --glass-sh:0 10px 30px rgba(0,0,0,.55); --glass-in:inset 0 .5px 0 rgba(255,255,255,.22),inset 0 0 0 .5px rgba(255,255,255,.08); }
+}
+/* вміст: згруповані картки без тіней, великі радіуси */
+body.ios .hero,body.ios .card,body.ios .list,body.ios .kpi,body.ios .stats div{background:var(--card);border-radius:var(--r);box-shadow:none}
+body.ios .hero{padding:14px 18px 18px}
+body.ios .act{background:var(--card);border-radius:20px;box-shadow:none}
+body.ios .act.on{background:var(--accent);color:#fff}
+body.ios .tip,body.ios .warnbox{border-radius:22px}
+body.ios .sec-h{margin:22px 18px 8px}
+body.ios .sec-h .n{font-weight:600;text-transform:none;font-size:17px;color:var(--text);letter-spacing:-.02em}
+body.ios .day{text-transform:none;font-weight:600;font-size:15px;color:var(--muted);margin:20px 18px 7px}
+body.ios .row-i{padding:10px 18px;min-height:56px}
+body.ios .row-i + .row-i::before{left:64px}
+/* скляні кнопки у верхній панелі */
+body.ios .iconbtn{width:42px;height:42px;border-radius:50%;background:var(--glass);-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);box-shadow:var(--glass-sh),var(--glass-in);color:var(--text)}
+body.ios .iconbtn svg{width:21px;height:21px}
+body.ios .mpill button{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--accent);font-size:22px;display:flex;align-items:center;justify-content:center}
+body.ios .mini{border-radius:50%}
+/* сегменти, пошук, поля, кнопки — форма капсули */
+body.ios .seg{background:var(--soft);border-radius:999px;padding:3px}
+body.ios .seg button{border-radius:999px}
+body.ios .seg button.on{background:var(--segon);box-shadow:0 3px 10px rgba(0,0,0,.12)}
+body.ios .search{background:var(--soft);border-radius:999px;padding:0 14px}
+body.ios .filters select{border-radius:999px!important}
+body.ios .chip,body.ios .chips button{border-radius:999px}
+body.ios .btn{border-radius:22px}
+body.ios .btn.small{border-radius:999px}
+/* панель вкладок — плаваюча скляна капсула */
+body.ios .nav{left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-width:520px;margin:0 auto;border-radius:36px;padding:0;border:0;
+  background:var(--glass);-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);box-shadow:var(--glass-sh),var(--glass-in)}
+body.ios .nav .in{padding:5px;max-width:none}
+body.ios .nav button{border-radius:30px;padding:7px 0 6px;color:var(--text)}
+body.ios .nav button.on{background:rgba(118,118,128,.14);color:var(--accent)}
+body.ios .nav .add span{width:50px;height:50px;background:var(--accent);box-shadow:0 6px 16px rgba(0,122,255,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+body.ios .nav .bdg{box-shadow:0 0 0 2px var(--card)}
+body.ios .wrap{padding-bottom:116px}
+/* аркуші: суцільний фон (швидка прокрутка), відступ від країв, великі радіуси */
+body.ios{--sheet:#f2f2f7}
+@media (prefers-color-scheme: dark){ body.ios{--sheet:#1c1c1e} }
+body.ios .ov{background:rgba(0,0,0,.25);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.ios .sheet{background:var(--sheet);width:calc(100% - 12px);margin-bottom:6px;border-radius:32px;max-height:calc(92dvh - 6px);box-shadow:0 10px 40px rgba(0,0,0,.2);padding:6px 18px calc(18px + env(safe-area-inset-bottom))}
+body.ios .sheet .card,body.ios .sheet .list{background:var(--card2)}
+body.ios .sheet .btn.sec,body.ios .sheet .btn.danger,body.ios .sheet .qrow button:not(.on),body.ios .sheet .chip:not(.on),body.ios .sheet .stats div,body.ios .sheet .emojis button,
+body.ios .sheet input[type=text]:not(.amtin),body.ios .sheet input[type=date],body.ios .sheet input[type=number],body.ios .sheet input[type=month],body.ios .sheet select{background:var(--card2)}
+body.ios .sheet .card input[type=text],body.ios .sheet .card select,body.ios .sheet .card .qrow button:not(.on),body.ios .sheet .card .chip:not(.on),body.ios .sheet .txr .qrow button:not(.on){background:var(--soft)}
+body.ios .sheet .txr input[type=text],body.ios .sheet .txr input[type=date],body.ios .sheet .txr select{background:none}
+body.ios .sheet .txr select{background:no-repeat right 2px center/8px 13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 13'%3E%3Cpath d='M1.5 1.5l5 5-5 5' fill='none' stroke='%239a9aa0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+body.ios .txfoot{background:var(--sheet);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:4px;bottom:0}
+body.ios .sheet:has(.txfoot){padding-bottom:0}
+body.ios #tForm::after{content:"";display:block;height:calc(16px + env(safe-area-inset-bottom))}
+body.ios .sheet .hd{margin:2px 0 10px}
+/* нова транзакція: сума прямо на аркуші, рівні проміжки */
+body.ios .txtop{display:flex;flex-direction:column;align-items:center;gap:14px;margin:4px 0 20px}
+body.ios .txtop > *{margin:0!important}
+body.ios .txtop > :empty,body.ios .txtop > [hidden]{display:none!important}
+body.ios .txtop .amtw{width:100%}
+body.ios .txtop input.amtin{font-size:56px;font-weight:700;letter-spacing:-.035em;padding:6px 4px 0;background:none!important;box-shadow:none;border:0}
+body.ios .fx-b{background:var(--card2);padding:7px 14px;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+body.ios .qrow.qtop{gap:8px;justify-content:center}
+body.ios .qrow.qtop button{background:var(--card2);border-radius:999px;padding:9px 14px;font-size:15px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+body.ios .txtop .seg{width:100%;max-width:none}
+body.ios .txl{margin-bottom:16px;border-radius:22px}
+body.ios .sheet #tHint:not(:empty){margin:-6px 6px 14px}
+body.ios .sheet .btn.wide + .btn.wide{margin-top:10px}
+/* сповіщення — скляна капсула */
+body.ios .toast{background:var(--glass);color:var(--text);-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);border-radius:999px;box-shadow:var(--glass-sh),var(--glass-in)}
+body.ios .toast button{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -886,6 +1019,7 @@ body:not(.apple) .sheet .card.lst{background:var(--card2)}
 </div></nav>
 <div class="toast" id="toast"></div>
 
+<script>/* переклади лише для німецької чи англійської */(function(){ var l = ""; try { l = localStorage.getItem("budget-lang") || ""; if (!l && localStorage.getItem("budget-app-v1")) l = "uk"; } catch(e){} if (!l){ var n = String(navigator.language || "uk").slice(0, 2).toLowerCase(); l = n === "uk" || n === "ru" ? "uk" : "x"; } if (l !== "uk") document.write('<script src="i18n.js"><\/script>'); })();</script>
 <script>
 (function(){
 "use strict";
@@ -901,7 +1035,7 @@ const canon = o => JSON.stringify(o, (k, v) => v && typeof v === "object" && !Ar
 /* ---------- Мови: українська (основна в коді), Deutsch, English ----------
    Код і дані — українською; під час показу текст перекладається словником I18N (фраза → фраза, найдовші першими).
    Назви стандартних категорій — це дані: для нового бюджету створюються одразу потрібною мовою (I18N_NAMES). */
-const I18N = {"de":{"Завантаження":"Wird geladen","січень":"Januar","лютий":"Februar","березень":"März","квітень":"April","травень":"Mai","червень":"Juni","липень":"Juli","серпень":"August","вересень":"September","жовтень":"Oktober","листопад":"November","грудень":"Dezember","січня":"Januar","лютого":"Februar","березня":"März","квітня":"April","травня":"Mai","червня":"Juni","липня":"Juli","серпня":"August","вересня":"September","жовтня":"Oktober","листопада":"November","грудня":"Dezember","січні":"Januar","лютому":"Februar","березні":"März","квітні":"April","травні":"Mai","червні":"Juni","липні":"Juli","серпні":"August","вересні":"September","жовтні":"Oktober","листопаді":"November","грудні":"Dezember","січ":"Jan","лют":"Feb","бер":"Mär","кві":"Apr","тра":"Mai","чер":"Jun","лип":"Jul","сер":"Aug","вер":"Sep","жов":"Okt","лис":"Nov","гру":"Dez","нд":"So","пн":"Mo","вт":"Di","ср":"Mi","чт":"Do","пт":"Fr","сб":"Sa","Скасувати":"Abbrechen","год":"Std.","роб. дн. ×":"Arbeitstage ×","год) ≈":"Std.) ≈","за годину":"pro Stunde","рік":"Jahr","роки":"Jahre","років":"Jahre","міс":"Mon","роб":"Arbeits","день":"Tag","дні":"Tage","днів":"Tage","хв":"Min.","роб. дн":"Arbeitst","Скільки годин роботи":"Wie viele Arbeitsstunden","Не вистачає даних: вкажіть зарплату в налаштуваннях":"Daten fehlen: Gib dein Gehalt in den Einstellungen an","год вашої роботи · це":"Std. deiner Arbeit · das sind","річної зарплати":"× Jahresgehalt","місячної зарплати":"des Monatsgehalts","вашої роботи":"deiner Arbeit","Поточний":"Girokonto","Ощадний":"Sparkonto","Готівка":"Bargeld","Кредитна картка":"Kreditkarte","Борг / розстрочка (Klarna, кредит":"Schulden / Ratenkauf (Klarna, Kredit","Щотижня":"Wöchentlich","Кожні 2 тижні":"Alle 2 Wochen","Щомісяця":"Monatlich","Щокварталу":"Vierteljährlich","Щороку":"Jährlich","На рахунках зараз":"Jetzt auf Konten","з плановими":"mit geplanten","без боргів":"ohne Schulden","Можна витратити":"Verfügbar","залишок у категоріях":"Rest in Kategorien","Додайте програму на початковий екран":"Füge die App zum Home-Bildschirm hinzu","Safari може стерти дані сайту, який довго не відкривали. Натисніть «Поділитися» → «На початковий екран» — тоді дані надійно зберігаються, а бюджет відкривається як звичайний застосунок":"Safari kann Daten von Websites löschen, die lange nicht geöffnet wurden. Tippe auf «Teilen» → «Zum Home-Bildschirm» – dann bleiben die Daten sicher gespeichert und das Budget öffnet sich wie eine normale App","Зрозуміло":"Verstanden","Зміна":"Änderung","Немає дій для скасування":"Nichts zum Rückgängigmachen","Скасовано":"Rückgängig gemacht","Повернути":"Wiederherstellen","Повернуто":"Wiederhergestellt","Сховище заповнене. Експортуйте резервну копію":"Speicher voll. Exportiere eine Sicherung","Не вдалося зберегти зміни (немає прав на запис":"Änderungen konnten nicht gespeichert werden (keine Schreibrechte","Немає зв'язку, повторюю":"Keine Verbindung, neuer Versuch","⚠ Не вдалося зберегти":"⚠ Speichern fehlgeschlagen","Збережено на цьому пристрої":"Auf diesem Gerät gespeichert","⚠ Не вдалося зберегти в цьому браузері":"⚠ Speichern in diesem Browser fehlgeschlagen","Дані зберігаються лише в цьому браузері":"Daten werden nur in diesem Browser gespeichert","Збереження":"Speichern","Збережено · синхронізується між пристроями":"Gespeichert · wird zwischen Geräten synchronisiert","Не вдається з'єднатися зі сховищем":"Keine Verbindung zum Speicher","Працювати локально":"Lokal arbeiten","Сховище недоступне":"Speicher nicht verfügbar","Мій бюджет":"Mein Budget","Програму заблоковано":"App gesperrt","Введіть код":"Code eingeben","Забули код":"Code vergessen","Face ID не спрацював — введіть код":"Face ID hat nicht geklappt – gib den Code ein","Забагато спроб. Зачекайте":"Zu viele Versuche. Warte","с":"s","Неправильний код":"Falscher Code","Код не можна відновити, але блокування можна скинути. Ваші дані не зміняться — після цього задайте новий код у налаштуваннях":"Der Code lässt sich nicht wiederherstellen, aber die Sperre kann zurückgesetzt werden. Deine Daten bleiben unverändert – lege danach in den Einstellungen einen neuen Code fest","Скинути через 60 с":"Zurücksetzen in 60 s","Я згадав код":"Ich weiß den Code wieder","Скинути через":"Zurücksetzen in","Скинути блокування":"Sperre zurücksetzen","Блокування скинуто":"Sperre zurückgesetzt","Новий код":"Neuer Code","Придумайте код із 4 цифр":"Wähle einen 4-stelligen Code","Повторіть код":"Code wiederholen","Коди не збіглися, спробуйте ще раз":"Die Codes stimmen nicht überein, versuch es noch einmal","Код збережено":"Code gespeichert","Записано регулярних транзакцій":"Wiederkehrende Buchungen erfasst","треба звірити":"abgleichen","без категорії":"ohne Kategorie","перевитрати":"überzogen","Останні дії":"Letzte Aktionen","Кожен євро має своє завдання":"Jeder Euro hat seine Aufgabe","Додайте рахунки з реальними залишками: ці гроші потрапляють у «Готово до розподілу":"Füge Konten mit echten Kontoständen hinzu: Dieses Geld landet in «Zu verteilen","Розподіліть усі гроші по категоріях, доки в «Готово до розподілу» не залишиться 0 €":"Verteile das ganze Geld auf Kategorien, bis in «Zu verteilen» 0 € übrig sind","Записуйте витрати. Якщо в категорії не вистачає, перекладіть гроші з іншої":"Erfasse Ausgaben. Reicht eine Kategorie nicht, verschiebe Geld aus einer anderen","Плануйте рідкісні витрати (подарунки, річні платежі) щомісячними внесками й поступово переходьте до життя на гроші минулого місяця":"Plane seltene Ausgaben (Geschenke, Jahreszahlungen) mit monatlichen Beträgen und lebe Schritt für Schritt vom Geld des Vormonats","Категорії для старту":"Kategorien für den Start","Стандартний набір":"Standardset","Майже порожньо":"Fast leer","Перший рахунок":"Erstes Konto","Поточний залишок на рахунку, €":"Aktueller Kontostand, €","Рахунок зараз у мінусі (овердрафт":"Konto ist im Minus (Dispo","Почати":"Starten","Інші рахунки та борги (Klarna, кредит) додасте потім у вкладці «Рахунки":"Weitere Konten und Schulden (Klarna, Kredit) fügst du später im Tab «Konten","Перевірте суму залишку":"Prüfe den Kontostand","Поточний рахунок":"Girokonto","Початковий баланс":"Anfangssaldo","За планом уже погашено":"Laut Plan schon getilgt","Залишок за планом":"Rest laut Plan","зарезервувати ще":"noch zurücklegen","Борг":"Schulden","сплачено":"bezahlt","Боргу немає":"Keine Schulden","До":"Bis","Ціль":"Ziel","ще":"noch","до":"bis","Регулярний платіж":"Wiederkehrende Zahlung","🔁 регулярний":"🔁 wiederkehrend","Найближчі платежі":"Nächste Zahlungen","Зараз на":"Jetzt auf","грошей не вистачить, найменше":"reicht das Geld nicht, Tiefstand","Найменше за":"Tiefstand in","На":"Für","днів уперед нічого не заплановано. Майбутню операцію додайте з датою наперед, регулярну — через 🔁":"Tage im Voraus ist nichts geplant. Künftige Buchungen fügst du mit späterem Datum hinzu, wiederkehrende über 🔁","Враховано майбутні операції та регулярні платежі на":"Berücksichtigt: künftige Buchungen und wiederkehrende Zahlungen für","кредитний ліміт":"Kreditlimit","Бюджет":"Budget","Готово до розподілу":"Zu verteilen","Бюджет ведеться з":"Budget wird geführt seit","тут нічого розподіляти":"hier gibt es nichts zu verteilen","Факт: дохід":"Ist: Einkommen","витрати":"Ausgaben","Історія":"Verlauf","Статистика за":"Statistik für","у «Звітах":"in «Berichte","За цей місяць даних немає. Історію додає імпорт виписки з банку (⚙ → «Імпорт виписки з банку»): на залишки й бюджет вона не впливає":"Für diesen Monat gibt es keine Daten. Den Verlauf fügt der Import eines Kontoauszugs hinzu (⚙ → «Kontoauszug importieren»): Auf Kontostände und Budget wirkt er sich nicht aus","Звіт":"Bericht","Імпорт":"Import","До доходу":"Bis zum Einkommen","До кінця місяця":"Bis Monatsende","на день":"pro Tag","до доходу":"bis zum Einkommen","до кінця місяця":"bis Monatsende","Вільні до розподілу":"Frei zu verteilen","Дайте завдання кожному євро":"Gib jedem Euro eine Aufgabe","Розподілено більше, ніж є":"Mehr verteilt als vorhanden","Кожен євро має завдання":"Jeder Euro hat eine Aufgabe","Дохід":"Einkommen","за":"für","Витрачено":"Ausgegeben","доходу":"des Einkommens","цього місяця":"diesen Monat","Борги":"Schulden","залишилось сплатити":"noch zu zahlen","боргів немає":"keine Schulden","На день":"Pro Tag","До цілей бракує":"Für Ziele fehlen","натисніть «Заповнити":"tippe auf «Auffüllen","усе заплановано":"alles geplant","уже надійшло":"ist schon eingegangen","надійде":"kommt noch","це дохід на":"das ist Einkommen für","Дохід за місяць":"Einkommen im Monat","Майбутній місяць: борги пораховано за планом погашення":"Zukünftiger Monat: Schulden nach Tilgungsplan berechnet","Заповнити":"Auffüllen","Перемістити":"Verschieben","Регулярні":"Wiederkehrend","Готово":"Fertig","Змінити":"Bearbeiten","⏱ Скільки годин роботи коштує покупка":"⏱ Wie viele Arbeitsstunden kostet ein Kauf","витрачено":"ausgegeben","виділено":"zugewiesen","Повернення":"Erstattung","приховано":"ausgeblendet","резерв":"Reserve","＋ Категорія":"＋ Kategorie","Нова група":"Neue Gruppe","Категорія":"Kategorie","✎ Змінити":"✎ Bearbeiten","прихована категорія":"ausgeblendete Kategorie","приховані категорії":"ausgeblendete Kategorien","прихованих категорій":"ausgeblendete Kategorien","показати":"anzeigen","транзакц. без категорії":"Buch. ohne Kategorie","Показати":"Anzeigen","Розібрати":"Zuordnen","Надходження":"Eingang","Витрата":"Ausgabe","Дохід на":"Einkommen für","Платіж за боргом":"Schuldenzahlung","Переказ":"Überweisung","Розділено":"Aufgeteilt","Видалена категорія":"Gelöschte Kategorie","⚠ Без категорії":"⚠ Ohne Kategorie","наступний":"nächster","Транзакції":"Buchungen","Пошук":"Suche","Усі рахунки":"Alle Konten","Усі":"Alle","Витрати":"Ausgaben","Доходи":"Einnahmen","Увесь час":"Gesamter Zeitraum","Місяць":"Monat","Дати":"Datum","з":"von","по":"bis","операція":"Buchung","операції":"Buchungen","операцій":"Buchungen","транзакція":"Buchung","транзакції":"Buchungen","транзакцій":"Buchungen","Без категорії":"Ohne Kategorie","з майбутніми операціями":"mit künftigen Buchungen","Заплановані":"Geplant","Усі регулярні платежі":"Alle wiederkehrenden Zahlungen","Транзакцій ще немає":"Noch keine Buchungen","Натисніть ＋ унизу, щоб додати першу":"Tippe unten auf ＋, um die erste hinzuzufügen","майбутня дата":"künftiges Datum","історія":"Verlauf","Показати ще":"Mehr anzeigen","Рахунки":"Konten","Чиста вартість":"Nettovermögen","Гроші":"Geld","Рахунок":"Konto","Операції":"Buchungen","⚠ Суму боргу не звірено: торкніться → «Звірити борг":"⚠ Schuldenbetrag nicht abgeglichen: tippe → «Schuld abgleichen","Закриється":"Getilgt","Ліміт":"Limit","вільно":"frei","Без плану погашення":"Ohne Tilgungsplan","У мінусі":"Im Minus","з ліміту":"vom Limit","перевищено":"überschritten","ліміт":"Limit","доступно":"verfügbar","заплановано":"geplant","Ціль досягнуто":"Ziel erreicht","Рахунків ще немає":"Noch keine Konten","Заощадження":"Ersparnisse","Відпустка, телефон, подушка безпеки: створіть ціль, і тут буде видно, скільки вже відкладено":"Urlaub, Handy, Notgroschen: Lege ein Ziel an, dann siehst du hier, wie viel schon zurückgelegt ist","Нова ціль":"Neues Ziel","🎯 Як швидше закрити борги":"🎯 Schulden schneller abbezahlen","Klarna, розстрочку чи кредит додайте кнопкою «Борг»: програма допоможе планувати погашення":"Klarna, Ratenkauf oder Kredit fügst du mit «Schulden» hinzu: Die App hilft dir, die Tilgung zu planen","Закриті":"Geschlossen","Раз на тиждень звіряйте залишок із банком: торкніться рахунку → «Звірити":"Gleiche einmal pro Woche den Kontostand mit der Bank ab: tippe auf das Konto → «Abgleichen","через":"in","тис":"Tsd.","Графік: стрілки вліво і вправо показують значення":"Diagramm: Pfeiltasten links und rechts zeigen die Werte","зараз":"jetzt","прогноз":"Prognose","усього боргів":"Schulden gesamt","уже закриті борги":"bereits getilgte Schulden","Борги: залишок за місяцями і прогноз погашення":"Schulden: Rest nach Monaten und Tilgungsprognose","Фактично":"Tatsächlich","За планом":"Laut Plan","Залишок боргів":"Restschuld","факт":"Ist","у середньому":"im Schnitt","Витрати в категорії за шість місяців":"Ausgaben der Kategorie in sechs Monaten","витрат":"Ausgaben","сніжна куля":"Schneeball","як зараз":"wie jetzt","Загальний борг: як зараз і за методом «сніжна куля":"Gesamtschuld: wie jetzt und mit der «Schneeball»-Methode","Боргів немає":"Keine Schulden","Як швидше закрити борги":"Schulden schneller abbezahlen","Метод «сніжна куля»: щомісяця платите мінімум за всіма боргами, а все, що лишається, — на найменший. Коли він закривається, його платіж переходить на наступний":"«Schneeball»-Methode: Jeden Monat zahlst du das Minimum auf alle Schulden und alles Übrige auf die kleinste. Ist sie getilgt, geht ihre Rate auf die nächste","Додатково на борги щомісяця":"Zusätzlich für Schulden pro Monat","Додатково на борги, €":"Zusätzlich für Schulden, €","Прогноз загального боргу":"Prognose der Gesamtschuld","Сніжна куля":"Schneeball","Як зараз":"Wie jetzt","Порядок погашення":"Reihenfolge der Tilgung","Зробити це планом":"Als Plan übernehmen","Немає боргів із планом погашення. Задайте платіж у картці боргу":"Keine Schulden mit Tilgungsplan. Lege eine Rate in der Schulden-Karte fest","Без боргів":"Schuldenfrei","на":"in","міс. раніше, ніж зараз":"Mon. früher als jetzt","як і зараз":"wie jetzt","Щомісяця на борги":"Monatlich für Schulden","було":"war","↳ далі ці гроші йдуть на":"↳ danach geht dieses Geld an","Без плану, тому не враховано":"Ohne Plan, daher nicht berücksichtigt","Зробити планом":"Als Plan übernehmen","Немає боргу з планом":"Keine Schuld mit Plan","План «сніжна куля":"Plan «Schneeball","міс на":"Mon. für","План збережено. Коли борг закриється, програма запропонує перенести його платіж далі":"Plan gespeichert. Wenn eine Schuld getilgt ist, schlägt die App vor, ihre Rate weiterzugeben","Борги сплачено":"Schulden bezahlt","Не вистачило":"Hat nicht gereicht","Залишилось":"Übrig","Найбільше":"Am meisten","такі самі, як у":"genauso wie im","менші на":"niedriger um","більші на":"höher um","ніж у":"als im","Ви зберегли":"Du hast gespart","Боргів залишилось":"Schulden übrig","Боргів більше немає 🎉":"Keine Schulden mehr 🎉","без категорії — у підсумок не ввійшли":"ohne Kategorie – nicht in der Bilanz","Детальний звіт":"Ausführlicher Bericht","Сховати":"Ausblenden","📅 Підсумок":"📅 Bilanz","Підсумок":"Bilanz","За цей місяць записів немає":"Für diesen Monat gibt es keine Einträge","Звіти":"Berichte","3 місяці":"3 Monate","Рік":"Jahr","📅 Коротко про":"📅 Überblick","За цей період записів немає":"Für diesen Zeitraum gibt es keine Einträge","Додайте витрату кнопкою ＋ або завантажте виписку з банку: ⚙ → «Імпорт виписки з банку":"Füge eine Ausgabe mit ＋ hinzu oder lade einen Kontoauszug: ⚙ → «Kontoauszug importieren","Залишилось з доходу":"Vom Einkommen übrig","Залишилось за":"Übrig in","Витрачено більше, ніж заробили":"Mehr ausgegeben als verdient","на місяць":"pro Monat","дані є за":"Daten für","борги":"Schulden","залишилось":"übrig","Витрати на життя":"Lebenshaltung","Погашення боргів":"Schuldentilgung","ще не враховані":"noch nicht berücksichtigt","Дохід з":"Einkommen ab dem","го числа рахується на наступний місяць":". zählt für den nächsten Monat","Куди пішли гроші":"Wohin das Geld ging","Торкніться категорії: деталі й де саме витрачено":"Tippe auf eine Kategorie: Details und wo genau ausgegeben wurde","Де витрачали найбільше":"Wo am meisten ausgegeben wurde","раз":"Mal","рази":"Mal","разів":"Mal","Що змінилося":"Was sich geändert hat","Порівняно зі звичним: середнє за":"Im Vergleich zum Üblichen: Durchschnitt der","попередній місяць":"vorheriger Monat","попередні місяці":"vorherigen Monate","попередніх місяців":"vorherigen Monate","місяць ще триває":"Monat läuft noch","раніше витрат не було":"vorher keine Ausgaben","цього місяця нічого, зазвичай":"diesen Monat nichts, sonst","замість звичних":"statt üblicher","По місяцях":"Nach Monaten","Торкніться місяця, щоб відкрити його":"Tippe auf einen Monat, um ihn zu öffnen","дохід":"Einkommen","Залишок зараз":"Aktueller Stand","Списання":"Abbuchungen","Для звірки з банком":"Zum Abgleich mit der Bank","Виберіть у банку ті самі дати й порівняйте кількість і суми (у німецьких банках — «Gutschriften» і «Abbuchungen»). Якщо щось не збігається, якоїсь операції бракує або є зайва":"Wähle in der Bank dieselben Daten und vergleiche Anzahl und Summen (in deutschen Banken «Gutschriften» und «Abbuchungen»). Stimmt etwas nicht, fehlt eine Buchung oder eine ist zu viel","Усе в програмі":"Alles in der App","Без назви":"Ohne Namen","У середньому":"Im Schnitt","Доступно":"Verfügbar","Витрати за 6 місяців":"Ausgaben in 6 Monaten","Таблиця":"Tabelle","Інші місяці":"Andere Monate","Де саме у":"Wo genau im","☰ Транзакції":"☰ Buchungen","Бюджет категорії":"Kategorie-Budget","Графік":"Diagramm","платіж":"Zahlung","платежі":"Zahlungen","платежів":"Zahlungen","Перемістити гроші":"Geld verschieben","Звідки":"Von","💰 Готово до розподілу":"💰 Zu verteilen","Куди":"Wohin","Введіть суму":"Betrag eingeben","Виберіть різні категорії":"Wähle verschiedene Kategorien","Переміщено":"Verschoben","Підтвердження":"Bestätigung","виберіть категорію":"Kategorie wählen","Залишилось сплатити":"Noch zu zahlen","Борг погашено":"Schuld getilgt","Сплачено":"Bezahlt","Кредитний ліміт":"Kreditlimit","перевищено на":"überschritten um","Суму боргу ще не звірено. Натисніть «⚙ Звірити борг» унизу й введіть суму з додатка":"Der Schuldenbetrag ist noch nicht abgeglichen. Tippe unten auf «⚙ Schuld abgleichen» und gib den Betrag aus der App ein","Платіж":"Zahlung","Платежів":"Zahlungen","Останній":"Letzte","Плану погашення ще немає: виберіть суму нижче й збережіть її як план":"Noch kein Tilgungsplan: Wähle unten einen Betrag und speichere ihn als Plan","Закриєте":"Getilgt bis","автоплатіж":"Dauerauftrag","цього місяця вже сплачено":"diesen Monat schon bezahlt","Як зменшуватиметься борг":"So sinkt die Schuld","Якщо платити інакше":"Wenn du anders zahlst","Платити на місяць, €":"Pro Monat zahlen, €","Зробити це планом погашення":"Als Tilgungsplan übernehmen","Графік платежів":"Zahlungsplan","Залишок":"Rest","Записати платіж":"Zahlung erfassen","Автоплатіж":"Dauerauftrag","Автоплатіж: увімкнути":"Dauerauftrag: einschalten","☰ Операції":"☰ Buchungen","⚙ Звірити борг, ліміт, назва":"⚙ Schuld abgleichen, Limit, Name","🎯 Як швидше закрити всі борги":"🎯 Alle Schulden schneller abbezahlen","Такою сумою борг не закрити":"Mit diesem Betrag wird die Schuld nicht getilgt","Останній платіж":"Letzte Zahlung","міс. раніше":"Mon. früher","міс. пізніше":"Mon. später","План погашення":"Tilgungsplan","План збережено":"Plan gespeichert","Початковий борг":"Anfangsschuld","Коригування боргу":"Schuldenkorrektur","Сума боргу, €":"Schuldenbetrag, €","Зміна боргу, € (з мінусом: борг зменшився":"Änderung der Schuld, € (mit Minus: Schuld ist gesunken","Дата":"Datum","Зберегти":"Speichern","Видалити":"Löschen","Змінено":"Geändert","початковий борг":"Anfangsschuld","коригування боргу":"Schuldenkorrektur","Збережено":"Gespeichert","Видалити цей запис":"Diesen Eintrag löschen","Видалено":"Gelöscht","Спочатку додайте рахунок":"Füge zuerst ein Konto hinzu","Спочатку додайте рахунок, з якого платите":"Füge zuerst das Konto hinzu, von dem du zahlst","Редагувати транзакцію":"Buchung bearbeiten","Нова транзакція":"Neue Buchung","Сума":"Betrag","Курс сьогодні":"Heutiger Kurs","Одержувач / платник":"Empfänger / Zahler","Напр.: REWE":"z. B. REWE","Розділити на кілька категорій":"Auf mehrere Kategorien aufteilen","На рахунок":"Auf Konto","Наступна дата":"Nächstes Datum","Сьогодні":"Heute","Вчора":"Gestern","Коментар":"Notiz","Необов’язково":"Optional","Повторювати":"Wiederholen","Ні":"Nein","Зберегти і додати ще":"Speichern und weitere","Повторити сьогодні":"Heute wiederholen","Назад":"Zurück","Впишіть курс або натисніть «Курс сьогодні":"Gib den Kurs ein oder tippe auf «Heutiger Kurs","буде записано":"wird gebucht","решта":"Rest","у порожній рядок":"in die leere Zeile","забагато на":"zu viel um","розподілено все":"alles verteilt","ще не розподілено":"noch nicht verteilt","Категорія частини":"Kategorie von Teil","Сума частини":"Betrag von Teil","Прибрати частину":"Teil entfernen","Ще категорія":"Weitere Kategorie","Скасувати розділення":"Aufteilung aufheben","Виберіть категорії":"Wähle Kategorien","Виберіть категорію в кожному рядку":"Wähle in jeder Zeile eine Kategorie","Платіж за боргом не можна розділяти":"Eine Schuldenzahlung kann nicht aufgeteilt werden","Вкажіть суми: порожнім може лишитися тільки один рядок":"Gib die Beträge an: nur eine Zeile darf leer bleiben","Частини разом більші за суму транзакції":"Die Teile zusammen sind größer als der Betrag","Частини мають разом дорівнювати":"Die Teile müssen zusammen ergeben","⏱ це ≈":"⏱ das sind ≈","Буде записано як платіж за боргом (переказ на":"Wird als Schuldenzahlung gebucht (Überweisung an","залишиться":"bleibt übrig","Майбутня дата: на залишку рахунку з’явиться":"Künftiges Datum: Im Kontostand erscheint es am","у бюджеті рахується в":"im Budget zählt es im","Покупка в борг: цю суму буде зарезервовано з категорії на погашення":"Kauf auf Kredit: Dieser Betrag wird aus der Kategorie für die Tilgung zurückgelegt","борг":"Schuld","після платежу":"nach der Zahlung","Зарезервовано":"Zurückgelegt","решту":"den Rest","буде взято з «Готово до розподілу":"wird aus «Zu verteilen","Зарезервовано на цей борг":"Für diese Schuld zurückgelegt","Запланувати":"Planen","Виберіть категорію":"Kategorie wählen","Часто":"Häufig","Нічого не знайдено":"Nichts gefunden","З рахунку":"Vom Konto","Курс: 1 €":"Kurs: 1 €","Не вдалося отримати курс — впишіть його вручну":"Kurs konnte nicht abgerufen werden – gib ihn selbst ein","Вкажіть курс":"Gib den Kurs an","Сума в євро виходить нульова — перевірте курс":"Der Betrag in Euro ist null – prüfe den Kurs","Виберіть різні рахунки":"Wähle verschiedene Konten","Виберіть рахунок, з якого платите":"Wähle das Konto, von dem du zahlst","Регулярний платіж не можна розділити — приберіть повтор або розділення":"Eine wiederkehrende Zahlung kann nicht aufgeteilt werden – entferne Wiederholung oder Aufteilung","Змінено регулярний платіж":"Wiederkehrende Zahlung geändert","Записано, повтор заплановано":"Gebucht, Wiederholung geplant","Заплановано на":"Geplant für","Платіж записано":"Zahlung gebucht","Додано":"Hinzugefügt","Видалити цей регулярний платіж? Уже записані транзакції залишаться":"Diese wiederkehrende Zahlung löschen? Bereits gebuchte Buchungen bleiben erhalten","Видалено регулярний платіж":"Wiederkehrende Zahlung gelöscht","переказ":"Überweisung","Видалити цю транзакцію":"Diese Buchung löschen","транзакцію":"Buchung","Регулярні платежі":"Wiederkehrende Zahlungen","Оренда, зарплата, підписки: додайте їх один раз, і програма сама запише транзакцію в потрібний день":"Miete, Gehalt, Abos: einmal hinzufügen, und die App bucht sie am richtigen Tag automatisch","Новий регулярний платіж":"Neue wiederkehrende Zahlung","Схоже на регулярні":"Sieht wiederkehrend aus","Ці платежі були щомісяця приблизно в той самий день. Додайте їх, щоб програма враховувала їх у прогнозі":"Diese Zahlungen kamen jeden Monat etwa am selben Tag. Füge sie hinzu, damit die App sie in der Prognose berücksichtigt","щомісяця · близько":"monatlich · etwa am Tag","числа":"des Monats","міс. поспіль":"Mon. in Folge","Додати":"Hinzufügen","Для цілі":"Für das Ziel","Як минулого місяця":"Wie letzten Monat","Витрачено минулого місяця":"Letzten Monat ausgegeben","Покрити перевитрату":"Überziehung ausgleichen","увесь залишок":"gesamten Rest","Прибрати резерв":"Reserve entfernen","Прибрати розподіл":"Zuweisung entfernen","Немає":"Keine","Погасити до":"Tilgen bis","До дати":"Bis Datum","Накопичити":"Ansparen","Сплачено за місяць":"Im Monat bezahlt","На початок":"Zu Beginn","Зарезервовано» — це гроші, відкладені в бюджеті на цей борг. Це ще не платіж: він з’явиться в транзакціях, коли ви натиснете «Записати платіж":"Zurückgelegt» – das ist Geld, das im Budget für diese Schuld beiseitegelegt ist. Es ist noch keine Zahlung: Sie erscheint in den Buchungen, wenn du auf «Zahlung erfassen","Змінити автоплатіж":"Dauerauftrag ändern","Зарезервувати в бюджеті в":"Im Budget zurücklegen im","Розподілено в":"Zugewiesen im","⇄ Перемістити гроші":"⇄ Geld verschieben","Платежі":"Zahlungen","✎ Назва, іконка, група, видалення":"✎ Name, Symbol, Gruppe, Löschen","Сума, €":"Betrag, €","До місяця":"Bis Monat","Зберегти план":"Plan speichern","Зберегти ціль":"Ziel speichern","Перевірте суму":"Prüfe den Betrag","Розподілено":"Zugewiesen","Прибрано розподіл":"Zuweisung entfernt","Розподіл прибрано":"Zuweisung entfernt","Щомісяця, €":"Monatlich, €","Потрібна сума, €":"Benötigter Betrag, €","Поповнювати до цієї суми (враховувати залишок":"Bis zu diesem Betrag auffüllen (Rest berücksichtigen","Повторювати щороку":"Jährlich wiederholen","Стільки резервувати щомісяця, доки борг не буде покрито":"So viel jeden Monat zurücklegen, bis die Schuld gedeckt ist","Програма сама порахує щомісячну суму, щоб покрити борг до цієї дати":"Die App berechnet den Monatsbetrag, um die Schuld bis zu diesem Datum zu decken","Без терміну: видно, скільки вже накопичено":"Ohne Frist: Du siehst, wie viel schon angespart ist","Програма порахує, скільки відкладати щомісяця, щоб встигнути":"Die App berechnet, wie viel du monatlich zurücklegen musst, um es rechtzeitig zu schaffen","Назва":"Name","Є кінцева дата":"Mit Enddatum","Створити ціль":"Ziel anlegen","Введіть назву":"Gib einen Namen ein","Ціль створено":"Ziel angelegt","З":"Von","У":"In","Виберіть іншу категорію":"Wähle eine andere Kategorie","у":"in","Правила категорій":"Kategorie-Regeln","Коли ви вибираєте категорію для одержувача, програма запам’ятовує її й далі підставляє сама: у нових транзакціях і під час імпорту виписки. Тут правило можна змінити або видалити":"Wenn du für einen Empfänger eine Kategorie wählst, merkt sich die App das und setzt sie künftig selbst ein: bei neuen Buchungen und beim Import von Kontoauszügen. Hier kannst du eine Regel ändern oder löschen","Пошук одержувача або категорії":"Empfänger oder Kategorie suchen","Нове правило":"Neue Regel","категорію видалено":"Kategorie gelöscht","Правил ще немає. Вони з’являються самі, коли ви вибираєте категорію для одержувача":"Noch keine Regeln. Sie entstehen von selbst, wenn du für einen Empfänger eine Kategorie wählst","💰 Готово до розподілу (дохід":"💰 Zu verteilen (Einkommen","Правило":"Regel","Одержувач (як у виписці":"Empfänger (wie im Kontoauszug","Змінити категорію й у":"Kategorie auch in","транзакціях":"Buchungen","цього одержувача":"dieses Empfängers ändern","без категорії отримають її одразу":"ohne Kategorie bekommen sie sofort","Видалити правило":"Regel löschen","Введіть одержувача":"Gib den Empfänger ein","змінено транзакцій":"Buchungen geändert","Збережено, змінено":"Gespeichert, geändert","Правило збережено":"Regel gespeichert","Видалити правило для":"Regel löschen für","Уже записані транзакції не зміняться":"Bereits gebuchte Buchungen ändern sich nicht","Видалено правило":"Regel gelöscht","Нова категорія":"Neue Kategorie","Група":"Gruppe","Іконка":"Symbol","Додати категорію":"Kategorie hinzufügen","Категорію додано":"Kategorie hinzugefügt","Приховати":"Ausblenden","Ця категорія прив’язана до рахунку-боргу, тому видалити її не можна":"Diese Kategorie gehört zu einem Schuldenkonto und kann daher nicht gelöscht werden","Категорія вже використовується. Під час видалення її транзакції й гроші буде перенесено в іншу категорію":"Die Kategorie wird schon verwendet. Beim Löschen werden ihre Buchungen und ihr Geld in eine andere Kategorie verschoben","Змінено категорію":"Kategorie geändert","Приховано":"Ausgeblendet","Показано":"Angezeigt","категорію":"Kategorie","Категорію приховано":"Kategorie ausgeblendet","Категорію показано":"Kategorie angezeigt","Видалити категорію":"Kategorie löschen","Видалено категорію":"Kategorie gelöscht","Категорію видалено":"Kategorie gelöscht","Перенести транзакції та гроші в":"Buchungen und Geld verschieben nach","Перенести й видалити":"Verschieben und löschen","Новий борг":"Neue Schuld","Новий рахунок":"Neues Konto","Тип":"Typ","Кредитний ліміт (Dispo / ліміт картки), €":"Kreditrahmen (Dispo / Kartenlimit), €","Без плану":"Ohne Plan","Скільки резервувати щомісяця, €":"So viel monatlich zurücklegen, €","Погасити до місяця":"Tilgen bis Monat","Борг не зменшує «Готово до розподілу». У бюджеті з’явиться категорія «Погашення»: резервуйте в ній гроші, а коли заплатите — запишіть платіж":"Eine Schuld verringert «Zu verteilen» nicht. Im Budget erscheint eine Kategorie «Tilgung»: Lege dort Geld zurück und erfasse die Zahlung, sobald du zahlst","Скільки ви винні зараз, €":"Wie viel du jetzt schuldest, €","Поточний залишок, €":"Aktueller Kontostand, €","напр. Klarna":"z. B. Klarna","напр. Visa":"z. B. Visa","напр. Sparkasse, Готівка":"z. B. Sparkasse, Bargeld","Перевірте ліміт":"Prüfe das Limit","Погашення":"Tilgung","Введіть щомісячну суму":"Gib den Monatsbetrag ein","Борг додано":"Schuld hinzugefügt","Рахунок додано":"Konto hinzugefügt","Борг зараз":"Schuld jetzt","Залишок за записами":"Stand laut Einträgen","Після майбутніх операцій (з":"Nach künftigen Buchungen (ab","Зарезервовано в бюджеті":"Im Budget zurückgelegt","Покупка в борг":"Kauf auf Kredit","Звірити: скільки ви винні за даними кредитора, €":"Abgleichen: wie viel du laut Kreditgeber schuldest, €","Звірити: скільки зараз на рахунку в банку, €":"Abgleichen: wie viel jetzt auf dem Bankkonto ist, €","Звірити":"Abgleichen","Залишок у мінусі":"Stand im Minus","☰ Транзакції рахунку":"☰ Buchungen des Kontos","📅 Найближчі платежі":"📅 Nächste Zahlungen","⬆ Виписка CSV":"⬆ CSV-Auszug","немає":"keins","Відкрити знову":"Wieder öffnen","Закрити рахунок":"Konto schließen","Усе збігається":"Alles stimmt","Коригування при звірці":"Korrektur beim Abgleich","Звірено":"Abgeglichen","Борг оновлено":"Schuld aktualisiert","Залишок оновлено":"Stand aktualisiert","Змінено рахунок":"Konto geändert","Спочатку погасіть борг до 0 €":"Tilge zuerst die Schuld auf 0 €","Спочатку переведіть залишок на інший рахунок (до 0 €":"Übertrage zuerst den Stand auf ein anderes Konto (auf 0 €","Закрито":"Geschlossen","Відкрито":"Geöffnet","рахунок":"Konto","Рахунок закрито":"Konto geschlossen","Рахунок відкрито":"Konto geöffnet","Не вдалося зберегти файл":"Datei konnte nicht gespeichert werden","Резервну копію збережено":"Sicherung gespeichert","💳 Борг":"💳 Schulden","Розібрати без категорії":"Ohne Kategorie zuordnen","Усе розібрано 🎉":"Alles zugeordnet 🎉","⚡ Прийняти всі підказки":"⚡ Alle Vorschläge übernehmen","Оберіть категорію: програма запам’ятає її для":"Wähle eine Kategorie: Die App merkt sie sich für","Інша":"Andere","Пропустити":"Überspringen","Свайп вправо — так, вліво — пропустити":"Nach rechts wischen – ja, nach links – überspringen","Розкласти за підказками":"Nach Vorschlägen zuordnen","операцію":"Buchung","буде розкладено так":"werden so zugeordnet","Програма запам’ятає вибір для цих одержувачів. Скасувати можна кнопкою ↩︎":"Die App merkt sich die Auswahl für diese Empfänger. Rückgängig machen kannst du es mit ↩︎","Розкласти":"Zuordnen","Розкладено за підказками":"Nach Vorschlägen zugeordnet","Це не схоже на виписку: потрібен CSV з онлайн-банкінгу":"Das sieht nicht nach einem Kontoauszug aus: Benötigt wird eine CSV aus dem Online-Banking","Імпорт виписки":"Kontoauszug importieren","Нових":"Neu","Уже є (пропущено":"Schon vorhanden (übersprungen","З них історія (до":"Davon Verlauf (vor","Історія потрапляє у звіти й статистику, але не змінює залишки та бюджет: стартовий баланс уже її містить":"Der Verlauf erscheint in Berichten und Statistik, ändert aber weder Kontostände noch Budget: Der Anfangssaldo enthält ihn schon","і ще":"und noch","Нічого нового":"Nichts Neues","Розберіть їх: Транзакції → «Розібрати":"Ordne sie zu: Buchungen → «Zuordnen","За випискою в банку":"Laut Kontoauszug","у програмі":"in der App","Звірити рахунок із банком (різниця":"Konto mit der Bank abgleichen (Differenz","Звірка з банком":"Abgleich mit der Bank","Рахунок звірено":"Konto abgeglichen","після імпорту":"nach dem Import","Дані додано":"Daten hinzugefügt","Транзакцій додано":"Buchungen hinzugefügt","Оновлено з попереднього імпорту":"Aus dem vorherigen Import aktualisiert","Уже були, пропущено":"Schon vorhanden, übersprungen","Нових рахунків":"Neue Konten","Нових категорій":"Neue Kategorien","Залишок вирівняно до банку":"Stand an die Bank angepasst","суму боргу ще не звірено. На «Рахунках» торкніться":"Schuldenbetrag noch nicht abgeglichen. Tippe unter «Konten» auf","Звірити борг» і введіть суму з додатка":"Schuld abgleichen» und gib den Betrag aus der App ein","без категорії: у «Бюджеті» внизу натисніть «Показати» й розподіліть їх":"ohne Kategorie: Tippe unten im «Budget» auf «Anzeigen» und verteile sie","Суми приховано":"Beträge ausgeblendet","Суми знову видно":"Beträge wieder sichtbar","сьогодні":"heute","Налаштування":"Einstellungen","Поточний план":"Aktueller Plan","рахунки":"Konten","рахунків":"Konten","категорія":"Kategorie","категорії":"Kategorien","категорій":"Kategorien","Почати спочатку":"Neu beginnen","Стара історія зникне, залишки рахунків стануть стартовими":"Der alte Verlauf verschwindet, die Kontostände werden zum Start","Програма":"App","Дизайн":"Design","Новий":"Neu","Темний":"Dunkel","Зарплата в кінці місяця":"Gehalt am Monatsende","Дохід, що прийшов цього дня або пізніше, рахується на наступний місяць":"Einkommen, das an diesem Tag oder später kommt, zählt für den nächsten Monat","Вимк":"Aus","з 20-го":"ab dem 20.","з 25-го":"ab dem 25.","Ціна в робочих годинах":"Preis in Arbeitsstunden","Показує, скільки годин треба працювати, щоб заробити суму":"Zeigt, wie viele Stunden du für einen Betrag arbeiten musst","Блокування кодом":"Code-Sperre","Код потрібен, коли відкриваєте програму. Лише на цьому пристрої":"Der Code wird beim Öffnen der App verlangt. Nur auf diesem Gerät","Приховати суми":"Beträge ausblenden","Щоб показати екран іншим. Лише на цьому пристрої":"Um den Bildschirm anderen zu zeigen. Nur auf diesem Gerät","одержувач":"Empfänger","одержувачі":"Empfänger","одержувачів":"Empfänger","куди програма сама кладе їхні витрати":"wohin die App ihre Ausgaben selbst bucht","Що програма запам’ятала про одержувачів":"Was sich die App über Empfänger gemerkt hat","Як це працює":"So funktioniert es","Дані":"Daten","Зберегти резервну копію":"Sicherung speichern","Остання":"Zuletzt","Копію ще не робили":"Noch keine Sicherung","На iPhone — «Зберегти у Файли":"Auf dem iPhone – «In Dateien sichern","Файл, з якого все можна відновити":"Datei, aus der sich alles wiederherstellen lässt","Відновити або додати з файлу":"Aus Datei wiederherstellen oder hinzufügen","Резервна копія або файл з новими даними":"Sicherung oder Datei mit neuen Daten","Імпорт виписки з банку":"Kontoauszug importieren","CSV з онлайн-банкінгу: ING, Sparkasse, N26, DKB":"CSV aus dem Online-Banking: ING, Sparkasse, N26, DKB","Транзакції у CSV":"Buchungen als CSV","Для Excel або Numbers":"Für Excel oder Numbers","Автокопії на цьому пристрої":"Automatische Kopien auf diesem Gerät","Стан на початок":"Stand zu Beginn von","Програма запам’ятовує дані щодня під час першого відкриття":"Die App sichert die Daten täglich beim ersten Öffnen","Видалити всі дані":"Alle Daten löschen","Версія":"Version","Дані зберігаються на цьому пристрої й потрапляють у резервну копію iPhone. На інший пристрій їх переносить резервна копія":"Die Daten werden auf diesem Gerät gespeichert und landen im iPhone-Backup. Auf ein anderes Gerät bringst du sie mit einer Sicherung","Дані зберігаються лише в цьому браузері на цьому пристрої. Іконка на початковому екрані та Safari мають окремі дані: перенести їх можна резервною копією":"Die Daten werden nur in diesem Browser auf diesem Gerät gespeichert. Das Symbol auf dem Home-Bildschirm und Safari haben getrennte Daten: Übertragen kannst du sie mit einer Sicherung","Синхронізовано":"Synchronisiert","Дані у вашому приватному сховищі, інші люди їх не бачать":"Die Daten liegen in deinem privaten Speicher, andere sehen sie nicht","Змінено дизайн":"Design geändert","Блокувати":"Sperren","Одразу":"Sofort","Через 1 хв":"Nach 1 Min.","Через 5 хв":"Nach 5 Min.","Змінити код":"Code ändern","Блокування через":"Sperre nach","Блокування одразу":"Sperre sofort","Face ID увімкнено":"Face ID eingeschaltet","Не вдалося увімкнути Face ID":"Face ID konnte nicht eingeschaltet werden","Face ID вимкнено":"Face ID ausgeschaltet","Блокування вимкнено":"Sperre ausgeschaltet","Звідки брати зарплату":"Woher das Gehalt kommt","увесь дохід":"gesamtes Einkommen","вписувати вручну":"manuell eingeben","Для цього місяця вписано вручну. Очистіть поле, щоб повернути автоматичну суму":"Für diesen Monat manuell eingegeben. Leere das Feld, um den automatischen Betrag zu verwenden","Вписуйте суму для кожного місяця, коли вона змінюється. Якщо для місяця нічого не вписано, береться остання вписана сума":"Gib den Betrag für jeden Monat ein, in dem er sich ändert. Ist für einen Monat nichts eingetragen, gilt der zuletzt eingetragene Betrag","Сіра сума — фактична зарплата цього місяця з ваших транзакцій. Якщо вона неправильна, впишіть свою: зміниться тільки цей місяць":"Der graue Betrag ist das tatsächliche Gehalt dieses Monats aus deinen Buchungen. Stimmt er nicht, trag deinen ein: Es ändert sich nur dieser Monat","Годин на тиждень":"Stunden pro Woche","Показувати біля витрат":"Neben Ausgaben anzeigen","У транзакціях і звітах":"In Buchungen und Berichten","Кожна покупка рахується за зарплатою свого місяця":"Jeder Kauf wird mit dem Gehalt seines Monats berechnet","Для цього місяця немає зарплати — впишіть її вище":"Für diesen Monat gibt es kein Gehalt – trag es oben ein","Джерело зарплати":"Gehaltsquelle","Зарплата за":"Gehalt für","автоматично":"automatisch","Години на тиждень":"Stunden pro Woche","Години біля витрат":"Stunden neben Ausgaben","Години біля витрат вимкнено":"Stunden neben Ausgaben ausgeschaltet","Робочі години вимкнено":"Arbeitsstunden ausgeschaltet","го — на наступний місяць":". – für den nächsten Monat","Дохід — у місяці надходження":"Einkommen zählt im Eingangsmonat","Одержувач":"Empfänger","Нотатка":"Notiz","Додати дані з файлу":"Daten aus der Datei hinzufügen","до ваших? Нічого не видаляється: додадуться рахунки, категорії й транзакції, яких ще немає. Це можна скасувати кнопкою ↩︎":"zu deinen? Es wird nichts gelöscht: Konten, Kategorien und Buchungen, die noch fehlen, kommen dazu. Rückgängig machen kannst du es mit ↩︎","Додано з":"Hinzugefügt aus","Замінити всі поточні дані даними з файлу":"Alle aktuellen Daten durch die Daten aus der Datei ersetzen","Це можна буде скасувати кнопкою ↩︎":"Das lässt sich mit ↩︎ rückgängig machen","Замінити":"Ersetzen","Імпортовано":"Importiert","Файл не схожий на резервну копію цього застосунку":"Die Datei sieht nicht nach einer Sicherung dieser App aus","Повернути всі дані до стану на початок дня":"Alle Daten auf den Stand vom Tagesbeginn zurücksetzen","Пізніші зміни зникнуть (це можна скасувати кнопкою ↩︎":"Spätere Änderungen gehen verloren (rückgängig machen mit ↩︎","Відновлено стан на":"Wiederhergestellt: Stand vom","Видалити всі рахунки, категорії й транзакції без можливості відновлення":"Alle Konten, Kategorien und Buchungen unwiderruflich löschen","Видалити все":"Alles löschen","гроші, які ще не отримали завдання. Мета — 0 €":"Geld, das noch keine Aufgabe hat. Ziel: 0 €","скільки цього місяця виділено на категорію":"wie viel diesen Monat der Kategorie zugewiesen ist","скільки ще можна витратити (залишки переходять на наступний місяць":"wie viel du noch ausgeben kannst (Reste gehen in den nächsten Monat über","Якщо витратили більше, ніж було (червоний залишок), перемістіть гроші з іншої категорії. Інакше наступного місяця нестача спише гроші з «Готово до розподілу":"Hast du mehr ausgegeben als vorhanden (roter Rest), verschiebe Geld aus einer anderen Kategorie. Sonst zieht das Minus im nächsten Monat Geld von «Zu verteilen","Дохід записуйте як «Дохід» → «Готово до розподілу":"Einkommen erfasst du als «Einnahme» → «Zu verteilen","Klarna, розстрочка, кредит): «Зарезервувати» означає відкласти гроші в бюджеті, а «Записати платіж» — що ви справді заплатили. Тільки платіж зменшує борг і видно в транзакціях. «Автоплатіж» записує платежі сам, доки борг не буде погашено":"Klarna, Ratenkauf, Kredit): «Zurücklegen» heißt, Geld im Budget beiseitezulegen, «Zahlung erfassen» – dass du wirklich gezahlt hast. Nur die Zahlung verringert die Schuld und erscheint in den Buchungen. «Dauerauftrag» erfasst die Zahlungen selbst, bis die Schuld getilgt ist","оренда, зарплата, підписки): у новій транзакції виберіть «Повторювати":"Miete, Gehalt, Abos): Wähle in einer neuen Buchung «Wiederholen","Помилилися":"Vertan","Після кожної дії вгорі з’являється «Скасувати», а кнопка ↩︎ показує останні дії":"Nach jeder Aktion erscheint oben «Rückgängig», und die Taste ↩︎ zeigt die letzten Aktionen","Почато спочатку з":"Neu begonnen ab","Старої історії немає: усе вже починається з":"Es gibt keinen alten Verlauf: alles beginnt bereits am","Бюджет почнеться з":"Das Budget beginnt am","залишки рахунків і боргів на цю дату стануть стартовими. Так зникнуть старі помилки й плутанина в історії":"Die Stände der Konten und Schulden an diesem Tag werden zum Start. So verschwinden alte Fehler und Durcheinander im Verlauf","Залишиться":"Bleibt","рахунки, борги, категорії, цілі, регулярні платежі, усі операції з":"Konten, Schulden, Kategorien, Ziele, wiederkehrende Zahlungen, alle Buchungen ab","Зникне":"Verschwindet","і розподіл за":"und die Zuweisungen für","Гроші, що лишалися в категоріях з минулих місяців, повернуться в «Готово до розподілу». Скасувати можна кнопкою ↩︎, поки програма відкрита. Радимо спершу зберегти резервну копію":"Geld, das aus früheren Monaten in Kategorien übrig war, geht zurück in «Zu verteilen». Rückgängig machen kannst du es mit ↩︎, solange die App offen ist. Am besten zuerst eine Sicherung speichern","Зберегти копію":"Sicherung speichern","Розподілено за цілями":"Nach Zielen verteilt","Заповнити бюджет":"Budget auffüllen","За цілями і планами боргів":"Nach Zielen und Tilgungsplänen","За середніми витратами":"Nach durchschnittlichen Ausgaben","Скинути розподіл цього місяця":"Zuweisungen dieses Monats zurücksetzen","Розподіляється лише те, що є в «Готово до розподілу":"Verteilt wird nur, was in «Zu verteilen» ist","Зараз немає вільних грошей для розподілу: спершу запишіть дохід або звірте залишок рахунку":"Gerade gibt es kein freies Geld zum Verteilen: Erfasse zuerst Einkommen oder gleiche den Kontostand ab","Будь-яку дію можна скасувати кнопкою ↩︎ угорі":"Jede Aktion lässt sich oben mit ↩︎ rückgängig machen","Сплановано за середніми витратами":"Nach durchschnittlichen Ausgaben geplant","бракує":"fehlen","Розподілено як минулого місяця":"Wie letzten Monat verteilt","Прибрати всі розподіли за":"Alle Zuweisungen entfernen für","Гроші повернуться в «Готово до розподілу":"Das Geld geht zurück in «Zu verteilen","Скинути":"Zurücksetzen","Скинуто розподіл за":"Zuweisungen zurückgesetzt für","Розподіл скинуто":"Zuweisungen zurückgesetzt","остання дія":"letzte Aktion","Тут з’являються ваші дії: розподіл грошей, транзакції, платежі. Останню можна скасувати":"Hier erscheinen deine Aktionen: Geld verteilen, Buchungen, Zahlungen. Die letzte kannst du rückgängig machen","↩︎ Скасувати останню дію":"↩︎ Letzte Aktion rückgängig machen","↪︎ Повернути":"↪︎ Wiederherstellen","Історія зберігається, доки програма відкрита":"Der Verlauf bleibt, solange die App offen ist","Старіший стан можна повернути через ⚙ → «Автокопії":"Einen älteren Stand holst du über ⚙ → «Automatische Kopien» zurück","Почніть із залишку":"Beginne mit dem Kontostand","Вкажіть, скільки грошей зараз на рахунку":"Gib an, wie viel Geld jetzt auf dem Konto ist","після цього їх можна розподіляти":"danach kannst du es verteilen","Ввести":"Eingeben","Розподілено на":"Verteilt","більше, ніж є":"mehr als vorhanden","Заберіть цю суму з якоїсь категорії":"Nimm diesen Betrag aus einer Kategorie","Виправити":"Korrigieren","У «Готово до розподілу» мінус":"«Zu verteilen» ist im Minus","Грошей на рахунках менше, ніж уже витрачено: наступний дохід спершу покриє цю суму":"Auf den Konten ist weniger Geld, als schon ausgegeben wurde: Das nächste Einkommen deckt zuerst diesen Betrag","погашено 🎉":"getilgt 🎉","Перенесіть його":"Übertrage seine","щоб закрити й цей борг швидше":"um auch diese Schuld schneller zu tilgen","Цей рахунок можна закрити":"Dieses Konto kann geschlossen werden","Боргів більше немає: відкладайте ці":"Keine Schulden mehr: Lege diese","міс у «Подушку безпеки":"Mon. in den «Notgroschen","Перенести":"Übertragen","У подушку":"In den Notgroschen","Закрити":"Schließen","ще не сплановано":"noch nicht geplant","Розподіліть гроші за вашими звичними витратами за останні місяці — потім можна підправити":"Verteile das Geld nach deinen üblichen Ausgaben der letzten Monate – danach kannst du nachbessern","Спланувати":"Planen","не вистачить грошей":"reicht das Geld nicht","Заплановані платежі більші за залишок, найменше буде":"Geplante Zahlungen sind höher als der Kontostand, Tiefstand","Витрачено понад план":"Über Plan ausgegeben","та ще":"und noch","Ці гроші вже віднято від «Готово до розподілу». «Покрити» обнулить ці категорії":"Dieses Geld ist schon von «Zu verteilen» abgezogen. «Ausgleichen» setzt diese Kategorien auf null","Покрити":"Ausgleichen","Зробіть резервну копію":"Mach eine Sicherung","Дані зберігаються лише на цьому пристрої":"Die Daten sind nur auf diesem Gerät gespeichert","остання копія була":"letzte Sicherung war vor","дн. тому":"Tg.","Пізніше":"Später","Змінено порядок категорій":"Reihenfolge der Kategorien geändert","Покрито перевитрату":"Überziehung ausgeglichen","Категорії обнулено":"Kategorien auf null gesetzt","Перейменовано групу":"Gruppe umbenannt","Видалити групу":"Gruppe löschen","Спочатку створіть іншу групу":"Lege zuerst eine andere Gruppe an","У групі":"In der Gruppe sind","Куди їх перенести":"Wohin verschieben","Перенести й видалити групу":"Verschieben und Gruppe löschen","Видалено групу":"Gruppe gelöscht","Групу видалено, категорії перенесено":"Gruppe gelöscht, Kategorien verschoben","Групу видалено":"Gruppe gelöscht","Змінено порядок груп":"Reihenfolge der Gruppen geändert","перенесено на":"übertragen auf","Борги закрито, ціль":"Schulden getilgt, Ziel","міс тепер іде на":"Mon. gehen jetzt an","роб. днів":"Arbeitstage","роб. дні":"Arbeitstage","роб. день":"Arbeitstag","× місячна зарплата":"× Monatsgehalt","× річна зарплата":"× Jahresgehalt","Дохід з 20-го числа рахується на наступний місяць":"Einkommen ab dem 20. zählt für den nächsten Monat","Дохід з 25-го числа рахується на наступний місяць":"Einkommen ab dem 25. zählt für den nächsten Monat","Дохід з 20-го — на наступний місяць":"Einkommen ab dem 20. – für den nächsten Monat","Дохід з 25-го — на наступний місяць":"Einkommen ab dem 25. – für den nächsten Monat","Мова":"Sprache","Перекласти назви стандартних категорій":"Standardnamen der Kategorien übersetzen","Назви, які ви змінювали самі, залишаться як є":"Namen, die du selbst geändert hast, bleiben unverändert","Перекласти":"Übersetzen","Залишити":"Behalten","Мову змінено":"Sprache geändert","Назви категорій перекладено":"Kategorienamen übersetzt","напр. Новий телефон":"z. B. neues Handy","наступний місяць":"nächster Monat","Наступний місяць":"Nächster Monat","Попередній місяць":"Vorheriger Monat","Напр.: Кава":"z. B. Kaffee","Сума покупки":"Kaufbetrag","Стерти":"Löschen","Попередній період":"Vorheriger Zeitraum","Наступний період":"Nächster Zeitraum","Валюта":"Währung","курс":"Kurs","Курс":"Kurs","Найчастіші":"Häufigste","Вимк.":"Aus","разом":"gesamt","Витрати й погашення боргів.":"Ausgaben und Schuldentilgung."},"en":{"Завантаження":"Loading","січень":"January","лютий":"February","березень":"March","квітень":"April","травень":"May","червень":"June","липень":"July","серпень":"August","вересень":"September","жовтень":"October","листопад":"November","грудень":"December","січня":"January","лютого":"February","березня":"March","квітня":"April","травня":"May","червня":"June","липня":"July","серпня":"August","вересня":"September","жовтня":"October","листопада":"November","грудня":"December","січні":"January","лютому":"February","березні":"March","квітні":"April","травні":"May","червні":"June","липні":"July","серпні":"August","вересні":"September","жовтні":"October","листопаді":"November","грудні":"December","січ":"Jan","лют":"Feb","бер":"Mar","кві":"Apr","тра":"May","чер":"Jun","лип":"Jul","сер":"Aug","вер":"Sep","жов":"Oct","лис":"Nov","гру":"Dec","нд":"Sun","пн":"Mon","вт":"Tue","ср":"Wed","чт":"Thu","пт":"Fri","сб":"Sat","Скасувати":"Cancel","год":"h","роб. дн. ×":"workdays ×","год) ≈":"h) ≈","за годину":"per hour","рік":"year","роки":"years","років":"years","міс":"mo","роб":"work","день":"day","дні":"days","днів":"days","хв":"min","роб. дн":"work d","Скільки годин роботи":"How many work hours","Не вистачає даних: вкажіть зарплату в налаштуваннях":"Not enough data: enter your salary in settings","год вашої роботи · це":"h of your work · that's","річної зарплати":"× annual salary","місячної зарплати":"of monthly salary","вашої роботи":"of your work","Поточний":"Checking","Ощадний":"Savings","Готівка":"Cash","Кредитна картка":"Credit card","Борг / розстрочка (Klarna, кредит":"Debt / installments (Klarna, loan","Щотижня":"Weekly","Кожні 2 тижні":"Every 2 weeks","Щомісяця":"Monthly","Щокварталу":"Quarterly","Щороку":"Yearly","На рахунках зараз":"On accounts now","з плановими":"with planned","без боргів":"excluding debts","Можна витратити":"Available to spend","залишок у категоріях":"left in categories","Додайте програму на початковий екран":"Add the app to your Home Screen","Safari може стерти дані сайту, який довго не відкривали. Натисніть «Поділитися» → «На початковий екран» — тоді дані надійно зберігаються, а бюджет відкривається як звичайний застосунок":"Safari may erase data of sites you haven't opened for a while. Tap «Share» → «Add to Home Screen» — then your data stays safe and the budget opens like a regular app","Зрозуміло":"Got it","Зміна":"Change","Немає дій для скасування":"Nothing to undo","Скасовано":"Undone","Повернути":"Redo","Повернуто":"Redone","Сховище заповнене. Експортуйте резервну копію":"Storage full. Export a backup","Не вдалося зберегти зміни (немає прав на запис":"Couldn't save changes (no write permission","Немає зв'язку, повторюю":"No connection, retrying","⚠ Не вдалося зберегти":"⚠ Couldn't save","Збережено на цьому пристрої":"Saved on this device","⚠ Не вдалося зберегти в цьому браузері":"⚠ Couldn't save in this browser","Дані зберігаються лише в цьому браузері":"Data is stored only in this browser","Збереження":"Saving","Збережено · синхронізується між пристроями":"Saved · syncs across devices","Не вдається з'єднатися зі сховищем":"Can't connect to storage","Працювати локально":"Work locally","Сховище недоступне":"Storage unavailable","Мій бюджет":"My Budget","Програму заблоковано":"App locked","Введіть код":"Enter code","Забули код":"Forgot code","Face ID не спрацював — введіть код":"Face ID didn't work — enter your code","Забагато спроб. Зачекайте":"Too many attempts. Wait","с":"s","Неправильний код":"Wrong code","Код не можна відновити, але блокування можна скинути. Ваші дані не зміняться — після цього задайте новий код у налаштуваннях":"The code can't be recovered, but the lock can be reset. Your data won't change — then set a new code in settings","Скинути через 60 с":"Reset in 60 s","Я згадав код":"I remember the code","Скинути через":"Reset in","Скинути блокування":"Reset lock","Блокування скинуто":"Lock reset","Новий код":"New code","Придумайте код із 4 цифр":"Choose a 4-digit code","Повторіть код":"Repeat the code","Коди не збіглися, спробуйте ще раз":"Codes don't match, try again","Код збережено":"Code saved","Записано регулярних транзакцій":"Recurring transactions recorded","треба звірити":"needs checking","без категорії":"uncategorized","перевитрати":"overspent","Останні дії":"Recent actions","Кожен євро має своє завдання":"Every euro has a job","Додайте рахунки з реальними залишками: ці гроші потрапляють у «Готово до розподілу":"Add accounts with real balances: this money goes to «Ready to assign","Розподіліть усі гроші по категоріях, доки в «Готово до розподілу» не залишиться 0 €":"Assign all your money to categories until «Ready to assign» shows 0 €","Записуйте витрати. Якщо в категорії не вистачає, перекладіть гроші з іншої":"Record spending. If a category runs short, move money from another","Плануйте рідкісні витрати (подарунки, річні платежі) щомісячними внесками й поступово переходьте до життя на гроші минулого місяця":"Plan rare expenses (gifts, annual payments) with monthly amounts and gradually move to living on last month's money","Категорії для старту":"Starter categories","Стандартний набір":"Standard set","Майже порожньо":"Almost empty","Перший рахунок":"First account","Поточний залишок на рахунку, €":"Current account balance, €","Рахунок зараз у мінусі (овердрафт":"Account is overdrawn (overdraft","Почати":"Start","Інші рахунки та борги (Klarna, кредит) додасте потім у вкладці «Рахунки":"Add other accounts and debts (Klarna, loan) later in the «Accounts","Перевірте суму залишку":"Check the balance amount","Поточний рахунок":"Checking account","Початковий баланс":"Starting balance","За планом уже погашено":"Already repaid per plan","Залишок за планом":"Remaining per plan","зарезервувати ще":"reserve another","Борг":"Debt","сплачено":"paid","Боргу немає":"No debt","До":"Until","Ціль":"Goal","ще":"more","до":"until","Регулярний платіж":"Recurring payment","🔁 регулярний":"🔁 recurring","Найближчі платежі":"Upcoming payments","Зараз на":"Now on","грошей не вистачить, найменше":"money runs short, lowest","Найменше за":"Lowest in next","На":"For","днів уперед нічого не заплановано. Майбутню операцію додайте з датою наперед, регулярну — через 🔁":"days ahead nothing is planned. Add a future transaction with a later date, a recurring one with 🔁","Враховано майбутні операції та регулярні платежі на":"Includes future transactions and recurring payments for","кредитний ліміт":"credit limit","Бюджет":"Budget","Готово до розподілу":"Ready to assign","Бюджет ведеться з":"Budget is kept since","тут нічого розподіляти":"nothing to assign here","Факт: дохід":"Actual: income","витрати":"spending","Історія":"History","Статистика за":"Statistics for","у «Звітах":"in «Reports","За цей місяць даних немає. Історію додає імпорт виписки з банку (⚙ → «Імпорт виписки з банку»): на залишки й бюджет вона не впливає":"No data for this month. History is added by importing a bank statement (⚙ → «Import bank statement»): it doesn't affect balances or the budget","Звіт":"Report","Імпорт":"Import","До доходу":"Until income","До кінця місяця":"Until month end","на день":"per day","до доходу":"until income","до кінця місяця":"until month end","Вільні до розподілу":"Free to assign","Дайте завдання кожному євро":"Give every euro a job","Розподілено більше, ніж є":"Assigned more than you have","Кожен євро має завдання":"Every euro has a job","Дохід":"Income","за":"for","Витрачено":"Spent","доходу":"of income","цього місяця":"this month","Борги":"Debts","залишилось сплатити":"left to pay","боргів немає":"no debts","На день":"Per day","До цілей бракує":"Short for goals","натисніть «Заповнити":"tap «Fill","усе заплановано":"all planned","уже надійшло":"has already arrived","надійде":"will arrive","це дохід на":"that's income for","Дохід за місяць":"Income this month","Майбутній місяць: борги пораховано за планом погашення":"Future month: debts calculated per repayment plan","Заповнити":"Fill","Перемістити":"Move","Регулярні":"Recurring","Готово":"Done","Змінити":"Edit","⏱ Скільки годин роботи коштує покупка":"⏱ How many work hours does a purchase cost","витрачено":"spent","виділено":"assigned","Повернення":"Refund","приховано":"hidden","резерв":"reserve","＋ Категорія":"＋ Category","Нова група":"New group","Категорія":"Category","✎ Змінити":"✎ Edit","прихована категорія":"hidden category","приховані категорії":"hidden categories","прихованих категорій":"hidden categories","показати":"show","транзакц. без категорії":"transactions uncategorized","Показати":"Show","Розібрати":"Sort","Надходження":"Inflow","Витрата":"Expense","Дохід на":"Income for","Платіж за боргом":"Debt payment","Переказ":"Transfer","Розділено":"Split","Видалена категорія":"Deleted category","⚠ Без категорії":"⚠ Uncategorized","наступний":"next","Транзакції":"Transactions","Пошук":"Search","Усі рахунки":"All accounts","Усі":"All","Витрати":"Spending","Доходи":"Income","Увесь час":"All time","Місяць":"Month","Дати":"Dates","з":"from","по":"to","операція":"transaction","операції":"transactions","операцій":"transactions","транзакція":"transaction","транзакції":"transactions","транзакцій":"transactions","Без категорії":"Uncategorized","з майбутніми операціями":"with future transactions","Заплановані":"Scheduled","Усі регулярні платежі":"All recurring payments","Транзакцій ще немає":"No transactions yet","Натисніть ＋ унизу, щоб додати першу":"Tap ＋ below to add your first one","майбутня дата":"future date","історія":"history","Показати ще":"Show more","Рахунки":"Accounts","Чиста вартість":"Net worth","Гроші":"Cash","Рахунок":"Account","Операції":"Transactions","⚠ Суму боргу не звірено: торкніться → «Звірити борг":"⚠ Debt amount not checked: tap → «Check debt","Закриється":"Paid off","Ліміт":"Limit","вільно":"free","Без плану погашення":"No repayment plan","У мінусі":"Overdrawn","з ліміту":"of limit","перевищено":"exceeded","ліміт":"limit","доступно":"available","заплановано":"scheduled","Ціль досягнуто":"Goal reached","Рахунків ще немає":"No accounts yet","Заощадження":"Savings","Відпустка, телефон, подушка безпеки: створіть ціль, і тут буде видно, скільки вже відкладено":"Vacation, phone, emergency fund: create a goal and you'll see here how much is already saved","Нова ціль":"New goal","🎯 Як швидше закрити борги":"🎯 Pay off debts faster","Klarna, розстрочку чи кредит додайте кнопкою «Борг»: програма допоможе планувати погашення":"Add Klarna, installments or a loan with «Debt»: the app helps you plan repayment","Закриті":"Closed","Раз на тиждень звіряйте залишок із банком: торкніться рахунку → «Звірити":"Once a week, check the balance against your bank: tap the account → «Reconcile","через":"in","тис":"k","Графік: стрілки вліво і вправо показують значення":"Chart: left and right arrow keys show the values","зараз":"now","прогноз":"forecast","усього боргів":"total debt","уже закриті борги":"debts already paid off","Борги: залишок за місяцями і прогноз погашення":"Debts: balance by month and payoff forecast","Фактично":"Actual","За планом":"Per plan","Залишок боргів":"Debt left","факт":"actual","у середньому":"on average","Витрати в категорії за шість місяців":"Category spending over six months","витрат":"spending","сніжна куля":"snowball","як зараз":"as now","Загальний борг: як зараз і за методом «сніжна куля":"Total debt: as now and with the «snowball» method","Боргів немає":"No debts","Як швидше закрити борги":"Pay off debts faster","Метод «сніжна куля»: щомісяця платите мінімум за всіма боргами, а все, що лишається, — на найменший. Коли він закривається, його платіж переходить на наступний":"«Snowball» method: each month you pay the minimum on all debts and everything left over on the smallest. When it's paid off, its payment moves to the next one","Додатково на борги щомісяця":"Extra for debts each month","Додатково на борги, €":"Extra for debts, €","Прогноз загального боргу":"Total debt forecast","Сніжна куля":"Snowball","Як зараз":"As now","Порядок погашення":"Payoff order","Зробити це планом":"Make it the plan","Немає боргів із планом погашення. Задайте платіж у картці боргу":"No debts with a repayment plan. Set a payment in the debt card","Без боргів":"Debt-free","на":"in","міс. раніше, ніж зараз":"mo earlier than now","як і зараз":"same as now","Щомісяця на борги":"Monthly for debts","було":"was","↳ далі ці гроші йдуть на":"↳ then this money goes to","Без плану, тому не враховано":"No plan, so not included","Зробити планом":"Make it the plan","Немає боргу з планом":"No debt with a plan","План «сніжна куля":"«Snowball» plan","міс на":"mo for","План збережено. Коли борг закриється, програма запропонує перенести його платіж далі":"Plan saved. When a debt is paid off, the app will suggest moving its payment on","Борги сплачено":"Debt payments","Не вистачило":"Short by","Залишилось":"Left","Найбільше":"Most","такі самі, як у":"same as in","менші на":"lower by","більші на":"higher by","ніж у":"than in","Ви зберегли":"You saved","Боргів залишилось":"Debts left","Боргів більше немає 🎉":"No more debts 🎉","без категорії — у підсумок не ввійшли":"uncategorized — not included","Детальний звіт":"Detailed report","Сховати":"Hide","📅 Підсумок":"📅 Summary of","Підсумок":"Summary","За цей місяць записів немає":"No entries for this month","Звіти":"Reports","3 місяці":"3 months","Рік":"Year","📅 Коротко про":"📅 Summary of","За цей період записів немає":"No entries for this period","Додайте витрату кнопкою ＋ або завантажте виписку з банку: ⚙ → «Імпорт виписки з банку":"Add an expense with ＋ or load a bank statement: ⚙ → «Import bank statement","Залишилось з доходу":"Left from income","Залишилось за":"Left over","Витрачено більше, ніж заробили":"Spent more than earned","на місяць":"per month","дані є за":"data for","борги":"debts","залишилось":"left","Витрати на життя":"Living costs","Погашення боргів":"Debt repayment","ще не враховані":"not counted yet","Дохід з":"Income from the","го числа рахується на наступний місяць":"th counts toward next month","Куди пішли гроші":"Where the money went","Торкніться категорії: деталі й де саме витрачено":"Tap a category: details and where exactly it was spent","Де витрачали найбільше":"Where you spent the most","раз":"time","рази":"times","разів":"times","Що змінилося":"What changed","Порівняно зі звичним: середнє за":"Compared with usual: average of the","попередній місяць":"previous month","попередні місяці":"previous months","попередніх місяців":"previous months","місяць ще триває":"month still in progress","раніше витрат не було":"no spending before","цього місяця нічого, зазвичай":"nothing this month, usually","замість звичних":"instead of the usual","По місяцях":"By month","Торкніться місяця, щоб відкрити його":"Tap a month to open it","дохід":"income","Залишок зараз":"Balance now","Списання":"Outflows","Для звірки з банком":"To check against your bank","Виберіть у банку ті самі дати й порівняйте кількість і суми (у німецьких банках — «Gutschriften» і «Abbuchungen»). Якщо щось не збігається, якоїсь операції бракує або є зайва":"Choose the same dates in your bank and compare counts and totals (in German banks «Gutschriften» and «Abbuchungen»). If something doesn't match, a transaction is missing or extra","Усе в програмі":"Everything in the app","Без назви":"No name","У середньому":"On average","Доступно":"Available","Витрати за 6 місяців":"Spending over 6 months","Таблиця":"Table","Інші місяці":"Other months","Де саме у":"Where exactly in","☰ Транзакції":"☰ Transactions","Бюджет категорії":"Category budget","Графік":"Chart","платіж":"payment","платежі":"payments","платежів":"payments","Перемістити гроші":"Move money","Звідки":"From","💰 Готово до розподілу":"💰 Ready to assign","Куди":"To","Введіть суму":"Enter an amount","Виберіть різні категорії":"Choose different categories","Переміщено":"Moved","Підтвердження":"Confirmation","виберіть категорію":"choose a category","Залишилось сплатити":"Left to pay","Борг погашено":"Debt paid off","Сплачено":"Paid","Кредитний ліміт":"Credit limit","перевищено на":"exceeded by","Суму боргу ще не звірено. Натисніть «⚙ Звірити борг» унизу й введіть суму з додатка":"The debt amount isn't checked yet. Tap «⚙ Check debt» below and enter the amount from the lender's app","Платіж":"Payment","Платежів":"Payments","Останній":"Last","Плану погашення ще немає: виберіть суму нижче й збережіть її як план":"No repayment plan yet: choose an amount below and save it as the plan","Закриєте":"Paid off by","автоплатіж":"auto-payment","цього місяця вже сплачено":"already paid this month","Як зменшуватиметься борг":"How the debt will shrink","Якщо платити інакше":"If you pay differently","Платити на місяць, €":"Pay per month, €","Зробити це планом погашення":"Make it the repayment plan","Графік платежів":"Payment schedule","Залишок":"Balance","Записати платіж":"Record payment","Автоплатіж":"Auto-payment","Автоплатіж: увімкнути":"Auto-payment: turn on","☰ Операції":"☰ Transactions","⚙ Звірити борг, ліміт, назва":"⚙ Check debt, limit, name","🎯 Як швидше закрити всі борги":"🎯 Pay off all debts faster","Такою сумою борг не закрити":"This amount won't pay off the debt","Останній платіж":"Last payment","міс. раніше":"mo earlier","міс. пізніше":"mo later","План погашення":"Repayment plan","План збережено":"Plan saved","Початковий борг":"Starting debt","Коригування боргу":"Debt adjustment","Сума боргу, €":"Debt amount, €","Зміна боргу, € (з мінусом: борг зменшився":"Debt change, € (negative: debt went down","Дата":"Date","Зберегти":"Save","Видалити":"Delete","Змінено":"Changed","початковий борг":"starting debt","коригування боргу":"debt adjustment","Збережено":"Saved","Видалити цей запис":"Delete this entry","Видалено":"Deleted","Спочатку додайте рахунок":"Add an account first","Спочатку додайте рахунок, з якого платите":"First add the account you pay from","Редагувати транзакцію":"Edit transaction","Нова транзакція":"New transaction","Сума":"Amount","Курс сьогодні":"Today's rate","Одержувач / платник":"Payee / payer","Напр.: REWE":"e.g. REWE","Розділити на кілька категорій":"Split into several categories","На рахунок":"To account","Наступна дата":"Next date","Сьогодні":"Today","Вчора":"Yesterday","Коментар":"Note","Необов’язково":"Optional","Повторювати":"Repeat","Ні":"No","Зберегти і додати ще":"Save and add another","Повторити сьогодні":"Repeat today","Назад":"Back","Впишіть курс або натисніть «Курс сьогодні":"Enter the rate or tap «Today's rate","буде записано":"will be recorded","решта":"rest","у порожній рядок":"to the empty row","забагато на":"too much by","розподілено все":"everything assigned","ще не розподілено":"not assigned yet","Категорія частини":"Category of part","Сума частини":"Amount of part","Прибрати частину":"Remove part","Ще категорія":"Another category","Скасувати розділення":"Cancel split","Виберіть категорії":"Choose categories","Виберіть категорію в кожному рядку":"Choose a category in each row","Платіж за боргом не можна розділяти":"A debt payment can't be split","Вкажіть суми: порожнім може лишитися тільки один рядок":"Enter the amounts: only one row may stay empty","Частини разом більші за суму транзакції":"The parts together exceed the transaction amount","Частини мають разом дорівнювати":"The parts must add up to","⏱ це ≈":"⏱ that's ≈","Буде записано як платіж за боргом (переказ на":"Will be recorded as a debt payment (transfer to","залишиться":"will remain","Майбутня дата: на залишку рахунку з’явиться":"Future date: it will appear in the account balance on","у бюджеті рахується в":"in the budget it counts in","Покупка в борг: цю суму буде зарезервовано з категорії на погашення":"Purchase on credit: this amount will be reserved from the repayment category for","борг":"debt","після платежу":"after the payment","Зарезервовано":"Reserved","решту":"the rest","буде взято з «Готово до розподілу":"will be taken from «Ready to assign","Зарезервовано на цей борг":"Reserved for this debt","Запланувати":"Schedule","Виберіть категорію":"Choose a category","Часто":"Frequent","Нічого не знайдено":"Nothing found","З рахунку":"From account","Курс: 1 €":"Rate: 1 €","Не вдалося отримати курс — впишіть його вручну":"Couldn't get the rate — enter it manually","Вкажіть курс":"Enter the rate","Сума в євро виходить нульова — перевірте курс":"The amount in euros comes out as zero — check the rate","Виберіть різні рахунки":"Choose different accounts","Виберіть рахунок, з якого платите":"Choose the account you pay from","Регулярний платіж не можна розділити — приберіть повтор або розділення":"A recurring payment can't be split — remove the repeat or the split","Змінено регулярний платіж":"Recurring payment changed","Записано, повтор заплановано":"Recorded, repeat scheduled","Заплановано на":"Scheduled for","Платіж записано":"Payment recorded","Додано":"Added","Видалити цей регулярний платіж? Уже записані транзакції залишаться":"Delete this recurring payment? Transactions already recorded will stay","Видалено регулярний платіж":"Recurring payment deleted","переказ":"transfer","Видалити цю транзакцію":"Delete this transaction","транзакцію":"transaction","Регулярні платежі":"Recurring payments","Оренда, зарплата, підписки: додайте їх один раз, і програма сама запише транзакцію в потрібний день":"Rent, salary, subscriptions: add them once and the app records them on the right day","Новий регулярний платіж":"New recurring payment","Схоже на регулярні":"Looks recurring","Ці платежі були щомісяця приблизно в той самий день. Додайте їх, щоб програма враховувала їх у прогнозі":"These payments came every month on about the same day. Add them so the app includes them in the forecast","щомісяця · близько":"monthly · around day","числа":"of the month","міс. поспіль":"mo in a row","Додати":"Add","Для цілі":"For the goal","Як минулого місяця":"Same as last month","Витрачено минулого місяця":"Spent last month","Покрити перевитрату":"Cover overspending","увесь залишок":"the whole balance","Прибрати резерв":"Remove reserve","Прибрати розподіл":"Remove assignment","Немає":"None","Погасити до":"Pay off by","До дати":"By date","Накопичити":"Save up","Сплачено за місяць":"Paid this month","На початок":"At the start","Зарезервовано» — це гроші, відкладені в бюджеті на цей борг. Це ще не платіж: він з’явиться в транзакціях, коли ви натиснете «Записати платіж":"Reserved» is money set aside in the budget for this debt. It's not a payment yet: it shows up in transactions when you tap «Record payment","Змінити автоплатіж":"Change auto-payment","Зарезервувати в бюджеті в":"Reserve in the budget in","Розподілено в":"Assigned in","⇄ Перемістити гроші":"⇄ Move money","Платежі":"Payments","✎ Назва, іконка, група, видалення":"✎ Name, icon, group, delete","Сума, €":"Amount, €","До місяця":"By month","Зберегти план":"Save plan","Зберегти ціль":"Save goal","Перевірте суму":"Check the amount","Розподілено":"Assigned","Прибрано розподіл":"Assignment removed","Розподіл прибрано":"Assignment removed","Щомісяця, €":"Monthly, €","Потрібна сума, €":"Amount needed, €","Поповнювати до цієї суми (враховувати залишок":"Top up to this amount (count the balance","Повторювати щороку":"Repeat every year","Стільки резервувати щомісяця, доки борг не буде покрито":"Reserve this much every month until the debt is covered","Програма сама порахує щомісячну суму, щоб покрити борг до цієї дати":"The app calculates the monthly amount to cover the debt by this date","Без терміну: видно, скільки вже накопичено":"No deadline: you see how much is already saved","Програма порахує, скільки відкладати щомісяця, щоб встигнути":"The app calculates how much to set aside each month to make it in time","Назва":"Name","Є кінцева дата":"Has an end date","Створити ціль":"Create goal","Введіть назву":"Enter a name","Ціль створено":"Goal created","З":"From","У":"In","Виберіть іншу категорію":"Choose another category","у":"in","Правила категорій":"Category rules","Коли ви вибираєте категорію для одержувача, програма запам’ятовує її й далі підставляє сама: у нових транзакціях і під час імпорту виписки. Тут правило можна змінити або видалити":"When you choose a category for a payee, the app remembers it and fills it in from then on: in new transactions and when importing statements. Here you can change or delete a rule","Пошук одержувача або категорії":"Search payee or category","Нове правило":"New rule","категорію видалено":"category deleted","Правил ще немає. Вони з’являються самі, коли ви вибираєте категорію для одержувача":"No rules yet. They appear on their own when you choose a category for a payee","💰 Готово до розподілу (дохід":"💰 Ready to assign (income","Правило":"Rule","Одержувач (як у виписці":"Payee (as on the statement","Змінити категорію й у":"Also change the category in","транзакціях":"transactions","цього одержувача":"of this payee","без категорії отримають її одразу":"uncategorized will get it right away","Видалити правило":"Delete rule","Введіть одержувача":"Enter the payee","змінено транзакцій":"transactions changed","Збережено, змінено":"Saved, changed","Правило збережено":"Rule saved","Видалити правило для":"Delete the rule for","Уже записані транзакції не зміняться":"Transactions already recorded won't change","Видалено правило":"Rule deleted","Нова категорія":"New category","Група":"Group","Іконка":"Icon","Додати категорію":"Add category","Категорію додано":"Category added","Приховати":"Hide","Ця категорія прив’язана до рахунку-боргу, тому видалити її не можна":"This category belongs to a debt account, so it can't be deleted","Категорія вже використовується. Під час видалення її транзакції й гроші буде перенесено в іншу категорію":"This category is already in use. When deleted, its transactions and money move to another category","Змінено категорію":"Category changed","Приховано":"Hidden","Показано":"Shown","категорію":"category","Категорію приховано":"Category hidden","Категорію показано":"Category shown","Видалити категорію":"Delete category","Видалено категорію":"Category deleted","Категорію видалено":"Category deleted","Перенести транзакції та гроші в":"Move transactions and money to","Перенести й видалити":"Move and delete","Новий борг":"New debt","Новий рахунок":"New account","Тип":"Type","Кредитний ліміт (Dispo / ліміт картки), €":"Credit limit (overdraft / card limit), €","Без плану":"No plan","Скільки резервувати щомісяця, €":"Reserve per month, €","Погасити до місяця":"Pay off by month","Борг не зменшує «Готово до розподілу». У бюджеті з’явиться категорія «Погашення»: резервуйте в ній гроші, а коли заплатите — запишіть платіж":"A debt doesn't reduce «Ready to assign». A «Repayment» category appears in the budget: reserve money there and record the payment when you pay","Скільки ви винні зараз, €":"How much you owe now, €","Поточний залишок, €":"Current balance, €","напр. Klarna":"e.g. Klarna","напр. Visa":"e.g. Visa","напр. Sparkasse, Готівка":"e.g. Sparkasse, Cash","Перевірте ліміт":"Check the limit","Погашення":"Repayment","Введіть щомісячну суму":"Enter the monthly amount","Борг додано":"Debt added","Рахунок додано":"Account added","Борг зараз":"Debt now","Залишок за записами":"Balance per records","Після майбутніх операцій (з":"After future transactions (from","Зарезервовано в бюджеті":"Reserved in the budget","Покупка в борг":"Purchase on credit","Звірити: скільки ви винні за даними кредитора, €":"Reconcile: how much you owe per the lender, €","Звірити: скільки зараз на рахунку в банку, €":"Reconcile: how much is in the bank account now, €","Звірити":"Reconcile","Залишок у мінусі":"Balance negative","☰ Транзакції рахунку":"☰ Account transactions","📅 Найближчі платежі":"📅 Upcoming payments","⬆ Виписка CSV":"⬆ CSV statement","немає":"none","Відкрити знову":"Reopen","Закрити рахунок":"Close account","Усе збігається":"Everything matches","Коригування при звірці":"Reconciliation adjustment","Звірено":"Reconciled","Борг оновлено":"Debt updated","Залишок оновлено":"Balance updated","Змінено рахунок":"Account changed","Спочатку погасіть борг до 0 €":"First pay the debt down to 0 €","Спочатку переведіть залишок на інший рахунок (до 0 €":"First move the balance to another account (to 0 €","Закрито":"Closed","Відкрито":"Reopened","рахунок":"account","Рахунок закрито":"Account closed","Рахунок відкрито":"Account reopened","Не вдалося зберегти файл":"Couldn't save the file","Резервну копію збережено":"Backup saved","💳 Борг":"💳 Debt","Розібрати без категорії":"Sort uncategorized","Усе розібрано 🎉":"All sorted 🎉","⚡ Прийняти всі підказки":"⚡ Accept all suggestions","Оберіть категорію: програма запам’ятає її для":"Choose a category: the app will remember it for","Інша":"Other","Пропустити":"Skip","Свайп вправо — так, вліво — пропустити":"Swipe right — yes, left — skip","Розкласти за підказками":"Sort by suggestions","операцію":"transaction","буде розкладено так":"will be sorted like this","Програма запам’ятає вибір для цих одержувачів. Скасувати можна кнопкою ↩︎":"The app will remember the choice for these payees. You can undo it with ↩︎","Розкласти":"Sort","Розкладено за підказками":"Sorted by suggestions","Це не схоже на виписку: потрібен CSV з онлайн-банкінгу":"This doesn't look like a statement: a CSV from online banking is needed","Імпорт виписки":"Import statement","Нових":"New","Уже є (пропущено":"Already there (skipped","З них історія (до":"Of these, history (before","Історія потрапляє у звіти й статистику, але не змінює залишки та бюджет: стартовий баланс уже її містить":"History shows in reports and statistics but doesn't change balances or the budget: the starting balance already includes it","і ще":"and","Нічого нового":"Nothing new","Розберіть їх: Транзакції → «Розібрати":"Sort them: Transactions → «Sort","За випискою в банку":"Per the bank statement","у програмі":"in the app","Звірити рахунок із банком (різниця":"Reconcile the account with the bank (difference","Звірка з банком":"Bank reconciliation","Рахунок звірено":"Account reconciled","після імпорту":"after the import","Дані додано":"Data added","Транзакцій додано":"Transactions added","Оновлено з попереднього імпорту":"Updated from the previous import","Уже були, пропущено":"Already there, skipped","Нових рахунків":"New accounts","Нових категорій":"New categories","Залишок вирівняно до банку":"Balance aligned with the bank","суму боргу ще не звірено. На «Рахунках» торкніться":"debt amount not checked yet. On «Accounts», tap","Звірити борг» і введіть суму з додатка":"Check debt» and enter the amount from the lender's app","без категорії: у «Бюджеті» внизу натисніть «Показати» й розподіліть їх":"uncategorized: at the bottom of «Budget», tap «Show» and assign them","Суми приховано":"Amounts hidden","Суми знову видно":"Amounts visible again","сьогодні":"today","Налаштування":"Settings","Поточний план":"Current plan","рахунки":"accounts","рахунків":"accounts","категорія":"category","категорії":"categories","категорій":"categories","Почати спочатку":"Start fresh","Стара історія зникне, залишки рахунків стануть стартовими":"Old history disappears, account balances become the starting point","Програма":"App","Дизайн":"Design","Новий":"New","Темний":"Dark","Зарплата в кінці місяця":"Salary at month end","Дохід, що прийшов цього дня або пізніше, рахується на наступний місяць":"Income that arrives on this day or later counts toward next month","Вимк":"Off","з 20-го":"from the 20th","з 25-го":"from the 25th","Ціна в робочих годинах":"Price in work hours","Показує, скільки годин треба працювати, щоб заробити суму":"Shows how many hours you need to work to earn an amount","Блокування кодом":"Passcode lock","Код потрібен, коли відкриваєте програму. Лише на цьому пристрої":"The code is required when you open the app. Only on this device","Приховати суми":"Hide amounts","Щоб показати екран іншим. Лише на цьому пристрої":"To show the screen to others. Only on this device","одержувач":"payee","одержувачі":"payees","одержувачів":"payees","куди програма сама кладе їхні витрати":"where the app files their spending","Що програма запам’ятала про одержувачів":"What the app remembered about payees","Як це працює":"How it works","Дані":"Data","Зберегти резервну копію":"Save a backup","Остання":"Last","Копію ще не робили":"No backup yet","На iPhone — «Зберегти у Файли":"On iPhone — «Save to Files","Файл, з якого все можна відновити":"A file to restore everything from","Відновити або додати з файлу":"Restore or add from a file","Резервна копія або файл з новими даними":"Backup or a file with new data","Імпорт виписки з банку":"Import bank statement","CSV з онлайн-банкінгу: ING, Sparkasse, N26, DKB":"CSV from online banking: ING, Sparkasse, N26, DKB","Транзакції у CSV":"Transactions as CSV","Для Excel або Numbers":"For Excel or Numbers","Автокопії на цьому пристрої":"Automatic copies on this device","Стан на початок":"State at the start of","Програма запам’ятовує дані щодня під час першого відкриття":"The app saves the data daily on first open","Видалити всі дані":"Delete all data","Версія":"Version","Дані зберігаються на цьому пристрої й потрапляють у резервну копію iPhone. На інший пристрій їх переносить резервна копія":"Data is stored on this device and included in the iPhone backup. A backup moves it to another device","Дані зберігаються лише в цьому браузері на цьому пристрої. Іконка на початковому екрані та Safari мають окремі дані: перенести їх можна резервною копією":"Data is stored only in this browser on this device. The Home Screen icon and Safari have separate data: move it with a backup","Синхронізовано":"Synced","Дані у вашому приватному сховищі, інші люди їх не бачать":"Data is in your private storage; others can't see it","Змінено дизайн":"Design changed","Блокувати":"Lock","Одразу":"Immediately","Через 1 хв":"After 1 min","Через 5 хв":"After 5 min","Змінити код":"Change code","Блокування через":"Lock after","Блокування одразу":"Lock immediately","Face ID увімкнено":"Face ID on","Не вдалося увімкнути Face ID":"Couldn't turn on Face ID","Face ID вимкнено":"Face ID off","Блокування вимкнено":"Lock turned off","Звідки брати зарплату":"Salary source","увесь дохід":"all income","вписувати вручну":"enter manually","Для цього місяця вписано вручну. Очистіть поле, щоб повернути автоматичну суму":"Entered manually for this month. Clear the field to use the automatic amount","Вписуйте суму для кожного місяця, коли вона змінюється. Якщо для місяця нічого не вписано, береться остання вписана сума":"Enter the amount for each month in which it changes. If nothing is entered for a month, the last entered amount is used","Сіра сума — фактична зарплата цього місяця з ваших транзакцій. Якщо вона неправильна, впишіть свою: зміниться тільки цей місяць":"The grey amount is this month's actual salary from your transactions. If it's wrong, enter your own: only this month changes","Годин на тиждень":"Hours per week","Показувати біля витрат":"Show next to spending","У транзакціях і звітах":"In transactions and reports","Кожна покупка рахується за зарплатою свого місяця":"Each purchase is calculated with the salary of its month","Для цього місяця немає зарплати — впишіть її вище":"There's no salary for this month — enter it above","Джерело зарплати":"Salary source","Зарплата за":"Salary for","автоматично":"automatic","Години на тиждень":"Hours per week","Години біля витрат":"Hours next to spending","Години біля витрат вимкнено":"Hours next to spending off","Робочі години вимкнено":"Work hours off","го — на наступний місяць":"th — toward next month","Дохід — у місяці надходження":"Income counts in the month it arrives","Одержувач":"Payee","Нотатка":"Note","Додати дані з файлу":"Add data from the file","до ваших? Нічого не видаляється: додадуться рахунки, категорії й транзакції, яких ще немає. Це можна скасувати кнопкою ↩︎":"to yours? Nothing is deleted: accounts, categories and transactions that are missing will be added. You can undo it with ↩︎","Додано з":"Added from","Замінити всі поточні дані даними з файлу":"Replace all current data with the data from the file","Це можна буде скасувати кнопкою ↩︎":"You can undo this with ↩︎","Замінити":"Replace","Імпортовано":"Imported","Файл не схожий на резервну копію цього застосунку":"The file doesn't look like a backup of this app","Повернути всі дані до стану на початок дня":"Restore all data to the start of the day","Пізніші зміни зникнуть (це можна скасувати кнопкою ↩︎":"Later changes will be lost (you can undo with ↩︎","Відновлено стан на":"Restored the state of","Видалити всі рахунки, категорії й транзакції без можливості відновлення":"Delete all accounts, categories and transactions permanently","Видалити все":"Delete everything","гроші, які ще не отримали завдання. Мета — 0 €":"money that has no job yet. Goal: 0 €","скільки цього місяця виділено на категорію":"how much is assigned to the category this month","скільки ще можна витратити (залишки переходять на наступний місяць":"how much you can still spend (leftovers carry over to next month","Якщо витратили більше, ніж було (червоний залишок), перемістіть гроші з іншої категорії. Інакше наступного місяця нестача спише гроші з «Готово до розподілу":"If you spent more than you had (red balance), move money from another category. Otherwise next month the shortfall comes out of «Ready to assign","Дохід записуйте як «Дохід» → «Готово до розподілу":"Record income as «Income» → «Ready to assign","Klarna, розстрочка, кредит): «Зарезервувати» означає відкласти гроші в бюджеті, а «Записати платіж» — що ви справді заплатили. Тільки платіж зменшує борг і видно в транзакціях. «Автоплатіж» записує платежі сам, доки борг не буде погашено":"Klarna, installments, loan): «Reserve» means setting money aside in the budget, «Record payment» means you actually paid. Only a payment reduces the debt and shows in transactions. «Auto-payment» records the payments itself until the debt is paid off","оренда, зарплата, підписки): у новій транзакції виберіть «Повторювати":"rent, salary, subscriptions): in a new transaction choose «Repeat","Помилилися":"Made a mistake","Після кожної дії вгорі з’являється «Скасувати», а кнопка ↩︎ показує останні дії":"After every action «Undo» appears at the top, and the ↩︎ button shows recent actions","Почато спочатку з":"Started fresh from","Старої історії немає: усе вже починається з":"There's no old history: everything already starts on","Бюджет почнеться з":"The budget will start on","залишки рахунків і боргів на цю дату стануть стартовими. Так зникнуть старі помилки й плутанина в історії":"account and debt balances on this date become the start. Old mistakes and confusion in the history disappear","Залишиться":"Stays","рахунки, борги, категорії, цілі, регулярні платежі, усі операції з":"accounts, debts, categories, goals, recurring payments, all transactions from","Зникне":"Disappears","і розподіл за":"and the assignments for","Гроші, що лишалися в категоріях з минулих місяців, повернуться в «Готово до розподілу». Скасувати можна кнопкою ↩︎, поки програма відкрита. Радимо спершу зберегти резервну копію":"Money left in categories from earlier months returns to «Ready to assign». You can undo with ↩︎ while the app is open. Save a backup first","Зберегти копію":"Save a backup","Розподілено за цілями":"Assigned by goals","Заповнити бюджет":"Fill the budget","За цілями і планами боргів":"By goals and repayment plans","За середніми витратами":"By average spending","Скинути розподіл цього місяця":"Reset this month's assignments","Розподіляється лише те, що є в «Готово до розподілу":"Only what is in «Ready to assign» gets assigned","Зараз немає вільних грошей для розподілу: спершу запишіть дохід або звірте залишок рахунку":"There's no free money to assign right now: record income first or reconcile the account balance","Будь-яку дію можна скасувати кнопкою ↩︎ угорі":"Any action can be undone with ↩︎ at the top","Сплановано за середніми витратами":"Planned by average spending","бракує":"short","Розподілено як минулого місяця":"Assigned like last month","Прибрати всі розподіли за":"Remove all assignments for","Гроші повернуться в «Готово до розподілу":"The money returns to «Ready to assign","Скинути":"Reset","Скинуто розподіл за":"Assignments reset for","Розподіл скинуто":"Assignments reset","остання дія":"last action","Тут з’являються ваші дії: розподіл грошей, транзакції, платежі. Останню можна скасувати":"Your actions appear here: assigning money, transactions, payments. You can undo the last one","↩︎ Скасувати останню дію":"↩︎ Undo last action","↪︎ Повернути":"↪︎ Redo","Історія зберігається, доки програма відкрита":"History is kept while the app is open","Старіший стан можна повернути через ⚙ → «Автокопії":"Restore an older state via ⚙ → «Automatic copies","Почніть із залишку":"Start with your balance","Вкажіть, скільки грошей зараз на рахунку":"Enter how much money is in the account now","після цього їх можна розподіляти":"then you can assign it","Ввести":"Enter","Розподілено на":"Assigned","більше, ніж є":"more than you have","Заберіть цю суму з якоїсь категорії":"Take this amount from a category","Виправити":"Fix","У «Готово до розподілу» мінус":"«Ready to assign» is negative","Грошей на рахунках менше, ніж уже витрачено: наступний дохід спершу покриє цю суму":"There's less money in the accounts than already spent: the next income covers this amount first","погашено 🎉":"paid off 🎉","Перенесіть його":"Move its","щоб закрити й цей борг швидше":"to pay off this debt faster too","Цей рахунок можна закрити":"This account can be closed","Боргів більше немає: відкладайте ці":"No more debts: put these","міс у «Подушку безпеки":"mo into the «Emergency fund","Перенести":"Move","У подушку":"To emergency fund","Закрити":"Close","ще не сплановано":"not planned yet","Розподіліть гроші за вашими звичними витратами за останні місяці — потім можна підправити":"Assign money based on your usual spending of recent months — you can adjust afterwards","Спланувати":"Plan","не вистачить грошей":"money won't last","Заплановані платежі більші за залишок, найменше буде":"Scheduled payments exceed the balance, lowest will be","Витрачено понад план":"Overspent","та ще":"and","Ці гроші вже віднято від «Готово до розподілу». «Покрити» обнулить ці категорії":"This money is already taken from «Ready to assign». «Cover» resets these categories to zero","Покрити":"Cover","Зробіть резервну копію":"Make a backup","Дані зберігаються лише на цьому пристрої":"Data is stored only on this device","остання копія була":"last backup was","дн. тому":"days ago","Пізніше":"Later","Змінено порядок категорій":"Category order changed","Покрито перевитрату":"Overspending covered","Категорії обнулено":"Categories reset to zero","Перейменовано групу":"Group renamed","Видалити групу":"Delete group","Спочатку створіть іншу групу":"Create another group first","У групі":"The group has","Куди їх перенести":"Where to move them","Перенести й видалити групу":"Move and delete the group","Видалено групу":"Group deleted","Групу видалено, категорії перенесено":"Group deleted, categories moved","Групу видалено":"Group deleted","Змінено порядок груп":"Group order changed","перенесено на":"moved to","Борги закрито, ціль":"Debts paid off, goal","міс тепер іде на":"mo now goes to","роб. днів":"workdays","роб. дні":"workdays","роб. день":"workday","× місячна зарплата":"× monthly salary","× річна зарплата":"× annual salary","Дохід з 20-го числа рахується на наступний місяць":"Income from the 20th counts toward next month","Дохід з 25-го числа рахується на наступний місяць":"Income from the 25th counts toward next month","Дохід з 20-го — на наступний місяць":"Income from the 20th — toward next month","Дохід з 25-го — на наступний місяць":"Income from the 25th — toward next month","Мова":"Language","Перекласти назви стандартних категорій":"Translate the standard category names","Назви, які ви змінювали самі, залишаться як є":"Names you changed yourself stay as they are","Перекласти":"Translate","Залишити":"Keep","Мову змінено":"Language changed","Назви категорій перекладено":"Category names translated","напр. Новий телефон":"e.g. new phone","наступний місяць":"next month","Наступний місяць":"Next month","Попередній місяць":"Previous month","Напр.: Кава":"e.g. Coffee","Сума покупки":"Purchase amount","Стерти":"Delete","Попередній період":"Previous period","Наступний період":"Next period","Валюта":"Currency","курс":"rate","Курс":"Rate","Найчастіші":"Most frequent","Вимк.":"Off","разом":"total","Витрати й погашення боргів.":"Spending and debt repayments."}};
+const I18N = window.I18N_EXT || { de:{}, en:{} };
 const I18N_NAMES = {"Обов'язкові":{"de":"Fixkosten","en":"Fixed costs"},"Оренда":{"de":"Miete","en":"Rent"},"Комунальні послуги":{"de":"Nebenkosten","en":"Utilities"},"Інтернет і мобільний":{"de":"Internet & Handy","en":"Internet & phone"},"Страхування":{"de":"Versicherungen","en":"Insurance"},"Транспорт":{"de":"Mobilität","en":"Transport"},"Щоденні витрати":{"de":"Alltag","en":"Everyday"},"Продукти":{"de":"Lebensmittel","en":"Groceries"},"Кафе та доставка":{"de":"Café & Lieferdienst","en":"Cafés & delivery"},"Побутові товари":{"de":"Haushalt","en":"Household"},"Одяг":{"de":"Kleidung","en":"Clothing"},"Здоров'я та аптека":{"de":"Gesundheit & Apotheke","en":"Health & pharmacy"},"Нерегулярні витрати":{"de":"Unregelmäßige Ausgaben","en":"Irregular expenses"},"Подарунки":{"de":"Geschenke","en":"Gifts"},"Техніка та ремонт":{"de":"Technik & Reparaturen","en":"Tech & repairs"},"Річні платежі":{"de":"Jährliche Zahlungen","en":"Annual payments"},"Навчання":{"de":"Bildung","en":"Education"},"Онлайн-покупки":{"de":"Online-Shopping","en":"Online shopping"},"Посилки та пошта":{"de":"Pakete & Post","en":"Parcels & post"},"Комісії банку":{"de":"Bankgebühren","en":"Bank fees"},"Інше":{"de":"Sonstiges","en":"Other"},"Цілі та накопичення":{"de":"Ziele & Sparen","en":"Goals & savings"},"Подушка безпеки":{"de":"Notgroschen","en":"Emergency fund"},"Внесок на житло":{"de":"Eigenkapital Wohnung","en":"Home deposit"},"Відпустка":{"de":"Urlaub","en":"Vacation"},"Інвестиції":{"de":"Investitionen","en":"Investments"},"Задоволення":{"de":"Freizeit","en":"Fun"},"Розваги":{"de":"Unterhaltung","en":"Entertainment"},"Підписки":{"de":"Abos","en":"Subscriptions"},"Хобі":{"de":"Hobbys","en":"Hobbies"},"Мої категорії":{"de":"Meine Kategorien","en":"My categories"},"Обіди та перекуси":{"de":"Mittagessen & Snacks","en":"Lunch & snacks"},"Перекази рідним":{"de":"Geld an Familie","en":"Money to family"},"Донати":{"de":"Spenden","en":"Donations"},"Документи та держпослуги":{"de":"Dokumente & Behörden","en":"Documents & public services"},"Краса та догляд":{"de":"Schönheit & Pflege","en":"Beauty & care"},"Борги":{"de":"Schulden","en":"Debts"},"Погашення":{"de":"Tilgung","en":"Repayment"}};
 const LANGS = { uk:"Українська", de:"Deutsch", en:"English" };
 const detectLang = () => { const n = String(navigator.language || "uk").slice(0, 2).toLowerCase(); return n === "de" ? "de" : n === "uk" || n === "ru" ? "uk" : "en"; };
@@ -988,14 +1122,28 @@ function setDateWords(){
 }
 setDateWords(); buildTR(); document.documentElement.lang = LANG;
 if (TR){ trTree(document.body); document.title = L("Мій бюджет"); }
+// у версії-сайті переклади лежать окремим файлом i18n.js і вантажаться лише для німецької чи англійської
+const dictReady = l => l === "uk" || !!(I18N[l] && Object.keys(I18N[l]).length);
+let langLoading = null;
+function ensureLang(l){
+  if (dictReady(l)) return Promise.resolve(true);
+  return langLoading || (langLoading = new Promise(res => {
+    const sc = document.createElement("script"); sc.src = "i18n.js";
+    sc.onload = () => { if (window.I18N_EXT) Object.assign(I18N, window.I18N_EXT); langLoading = null; res(dictReady(l)); };
+    sc.onerror = () => { langLoading = null; res(false); };
+    document.head.appendChild(sc);
+  }));
+}
 function setLang(l){
   if (!LANGS[l] || l === LANG) return;
+  if (!dictReady(l)){ ensureLang(l).then(okL => { if (!okL){ try { toast("Не вдалося завантажити переклад — перевірте інтернет"); } catch(_){} return; } setLang(l); if (S.meta) refresh(); else renderSetup(); }); return; }
   untrTree(); LANG = l; try { localStorage.setItem("budget-lang", l); } catch(_){}
   document.documentElement.lang = l; setDateWords(); buildTR();
   NF = new Intl.NumberFormat(LOC(), { minimumFractionDigits:2, maximumFractionDigits:2 });
   NF0 = new Intl.NumberFormat(LOC(), { maximumFractionDigits:0 }); NF1 = new Intl.NumberFormat(LOC(), { maximumFractionDigits:1 });
   document.title = L("Мій бюджет"); if (TR) trTree(document.body);
 }
+if (!dictReady(LANG)) ensureLang(LANG).then(okL => { if (!okL) return; buildTR(); document.title = L("Мій бюджет"); trTree(document.body); if (S.meta) refresh(); });
 const pad2 = n => String(n).padStart(2, "0");
 const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate()); };
 const curMonth = () => todayStr().slice(0, 7);
@@ -1378,7 +1526,7 @@ function futureOf(id){                    // майбутні операції �
 /* =====================================================================
    Speicher: Claude-db (privat pro Nutzer) mit Fallback localStorage
    ===================================================================== */
-const LS_KEY = "budget-app-v1", APP_VER = "2026-11-30.5";
+const LS_KEY = "budget-app-v1", APP_VER = "2026-12-01.1";
 const store = { kind:null, metaRef:null, txCol:null };
 const dirty = new Set(); let saveTimer = null, saving = false, fatal = false;
 /* ---------- Rückgängig / Wiederholen ----------
@@ -1615,16 +1763,21 @@ async function pinHash(salt, pin){
 }
 const rndHex = n => [...(window.crypto && crypto.getRandomValues ? crypto.getRandomValues(new Uint8Array(n)) : Array.from({ length:n }, () => Math.random() * 256 | 0))].map(b => (b & 255).toString(16).padStart(2, "0")).join("");
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))), unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+// у програмі з App Store — системний Face ID через модуль NativeBiometric; на сайті — ключ доступу (WebAuthn)
+const NBIO = () => !!(NATIVE && window.Capacitor && ((Capacitor.Plugins && Capacitor.Plugins.NativeBiometric) || (typeof Capacitor.isPluginAvailable === "function" && Capacitor.isPluginAvailable("NativeBiometric"))));
 async function bioAvailable(){
+  if (NATIVE){ if (!NBIO()) return false; try { const r = await capCall("NativeBiometric", "isAvailable", {}); return !!(r && r.isAvailable); } catch(_){ return false; } }
   try { return !NATIVE && window.self === window.top && !!window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch(_){ return false; }
 }
 async function bioRegister(){
+  if (NATIVE){ await capCall("NativeBiometric", "verifyIdentity", { reason: L("Увімкнути вхід за Face ID"), title: L("Мій бюджет"), useFallback: false }); return "native"; }
   const cred = await navigator.credentials.create({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: "Мій бюджет" },
     user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "budget", displayName: "Мій бюджет" }, pubKeyCredParams: [{ type:"public-key", alg:-7 }, { type:"public-key", alg:-257 }],
     authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" }, timeout: 60000 } });
   return b64u(cred.rawId);
 }
 async function bioCheck(id){
+  if (NATIVE || id === "native"){ await capCall("NativeBiometric", "verifyIdentity", { reason: L("Відкрити «Мій бюджет»"), title: L("Мій бюджет"), useFallback: false }); return true; }
   const r = await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ type:"public-key", id: unb64(id) }], userVerification: "required", timeout: 60000 } });
   return !!r;
 }
@@ -1697,6 +1850,7 @@ function boot(){
   if (!S.meta) return renderSetup();
   migrate(); migrate3();
   $("nav").hidden = false; refresh();
+  setTimeout(urlAdd, 60);
 }
 function refresh(){
   WK.c = {};
@@ -1708,8 +1862,9 @@ function refresh(){
   const posted = runScheduled();
   document.querySelectorAll(".nav button[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
   $("glow").className = "glow" + (S.tab === "budget" || S.tab === "acc" ? "" : " small");
+  const pv = (el => el && !HIDE ? +el.dataset.c : null)($("view").querySelector(".amount[data-c]"));   // що було на екрані до оновлення
   ({ budget:renderBudget, tx:renderTx, acc:renderAcc, rep:renderRep })[S.tab]();
-  navBadges();
+  navBadges(); motion(pv);
   if (posted) toast("Записано регулярних транзакцій: " + posted);
 }
 /* Лічильники: рахунки, що треба звірити; операції без категорії; перевитрати цього місяця */
@@ -1765,8 +1920,8 @@ const ringFor = (prog, warn) => prog == null ? "" : '<span class="ring" style="b
 const ACC_ICON = { checking:"🏦", savings:"🐷", cash:"💵", credit:"💳", debt:"🧾" };
 function bigAmount(c, cls){
   if (HIDE) return '<div class="amount num">' + MASK + '<span class="c"> €</span></div>';     // без кольору: знак теж не видно
-  const s = eur(c), i = s.lastIndexOf(",");
-  return '<div class="amount num ' + (cls || "") + '">' + s.slice(0, i) + '<span class="c">' + s.slice(i) + '</span></div>';
+  const s = eur(c), i = s.lastIndexOf(DEC());
+  return '<div class="amount num ' + (cls || "") + '" data-c="' + c + '">' + (i < 0 ? s : s.slice(0, i) + '<span class="c">' + s.slice(i) + '</span>') + '</div>';
 }
 function topBar(title, neoHide){
   const hasUndo = undoStack.length || redoStack.length || (undoPending && !undoPending.silent);
@@ -1776,7 +1931,7 @@ function topBar(title, neoHide){
     '<button class="iconbtn" data-act="settings" aria-label="Налаштування">' + IC.gear + '</button>';
 }
 const lookOf = () => { const l = (S.meta && S.meta.look) || "warm"; return l === "mono" ? "bento" : l; };      // «warm» = новий дизайн (типово), «apple», «neo»
-function applyTheme(){ const l = lookOf(), b = document.body.classList; b.toggle("apple", l !== "neo"); b.toggle("warm", l === "warm"); b.toggle("bento", l === "bento"); b.toggle("mono", false); }
+function applyTheme(){ const l = lookOf(), b = document.body.classList; b.toggle("apple", l !== "neo"); b.toggle("warm", l === "warm"); b.toggle("bento", l === "bento"); b.toggle("ios", l === "apple"); b.toggle("mono", false); }
 const monthPill = () => '<div class="mpill"><button data-act="mPrev" aria-label="попередній місяць">‹</button><span>' + monthLabel(S.month) + '</span><button data-act="mNext" aria-label="наступний місяць">›</button></div>';
 const actBtn = (act, icon, label, on, dis) => '<button class="act' + (on ? " on" : "") + '" data-act="' + act + '"' + (dis ? " disabled" : "") + '><i>' + icon + '</i>' + label + '</button>';
 
@@ -1822,7 +1977,7 @@ const dueLabel = m => MSHORT[+m.slice(5,7)-1] + " " + m.slice(0,4);
 function targetHint(c, p){
   if (c.pay && p.planDone) return "За планом уже погашено ✓";
   if (c.pay && p.projected) return "Залишок за планом " + eur(p.debt) + (p.under > 0 ? " · зарезервувати ще " + eur(p.under) : " ✓");
-  if (c.pay) return p.debt ? "Борг " + eur(p.debt) + (p.under > 0 ? " · зарезервувати ще " + eur(p.under) : p.paid ? " · сплачено " + eur(p.paid) : "") : "Боргу немає ✓";
+  if (c.pay) return p.debt ? "Борг " + eur(p.debt) + (p.under > 0 ? " · зарезервувати ще " + eur(p.under) : p.paid ? (c.target && c.target.type === "monthly" && p.paid >= c.target.amt - 1 ? " · ✓ сплачено " : " · сплачено ") + eur(p.paid) : "") : "Боргу немає ✓";
   const tg = c.target; if (!tg || !tg.amt) return "";
   const pct = " · " + Math.round((p.prog || 0) * 100) + "%";
   if (tg.type === "monthly") return (tg.refill ? "До " : "Ціль ") + eur(tg.amt) + "/міс." + (p.under > 0 ? " · ще " + eur(p.under) : " ✓");
@@ -1870,8 +2025,13 @@ function upSheet(id){
   openSheet("Найближчі платежі", `
     <div class="card" style="text-align:center"><div class="muted" style="font-size:12.5px">Зараз на «${esc(a.name)}»</div><div class="big num">${eur(F.start)}</div>
       <div style="font-size:13px;margin-top:4px" class="${F.low ? "neg" : "muted"}">${F.low ? "⚠ " + dayMon(F.first.e.date) + " грошей не вистачить, найменше: " + eur(F.low.bal) : F.rows.length ? "Найменше за " + UP_DAYS + " днів: " + eur(minBal) : ""}</div></div>
+    <div class="card vzc" id="upFc" hidden></div>
     ${F.rows.length ? '<div class="list">' + rows + '</div>' : '<p class="muted">На ' + UP_DAYS + ' днів уперед нічого не заплановано. Майбутню операцію додайте з датою наперед, регулярну — через 🔁.</p>'}
-    <p class="muted" style="font-size:12.5px;margin-top:10px">Враховано майбутні операції та регулярні платежі на ${UP_DAYS} днів${F.floor ? ", кредитний ліміт " + eur(-F.floor) : ""}.</p>`);
+    <p class="muted" style="font-size:12.5px;margin-top:10px">Враховано майбутні операції та регулярні платежі на ${UP_DAYS} днів${F.floor ? ", кредитний ліміт " + eur(-F.floor) : ""}.</p>`, el => {
+    const box = q(el, "#upFc"); if (!F.rows.length) return;
+    const fc = forecastHtml("upFc", [id], Math.max(240, box.clientWidth - 32 || 300), F.floor); if (!fc) return;
+    box.hidden = false; box.innerHTML = '<div class="vz-h"><div><h3>Залишок по днях</h3></div></div>' + vzBox("upFc", fc.svg); vzBind(box);
+  });
 }
 function nextIncome(){                  // найближчий запланований дохід (майбутня операція або регулярний платіж)
   const today = todayStr(); let best = null;
@@ -2048,6 +2208,7 @@ function renderTx(){
   segBind($("fKind"), v => { S.txKind = v; S.txLimit = 60; renderTx(); });
   segBind($("fPer"), v => { S.txPer = v; S.txLimit = 60; renderTx(); });
   if ($("fFrom")){ const dset = () => { let a = $("fFrom").value, b = $("fTo").value; if (!a || !b) return; if (a > b) [a, b] = [b, a]; S.txFrom = a; S.txTo = b; S.txLimit = 60; renderTx(); }; $("fFrom").onchange = dset; $("fTo").onchange = dset; }
+  if (list.length) try { SW.peek(); } catch(_){}
   let st; $("fSearch").oninput = e => { clearTimeout(st); const v = e.target.value; st = setTimeout(() => { S.search = v; if (S.tab !== "tx") return; renderTx(); const i = $("fSearch"); if (i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); };
 }
 
@@ -2059,21 +2220,22 @@ function renderAcc(){
   accs.forEach(a => { const b = bal[a.id] = accBalance(a.id); if (isD(a)) debts += b; else money += b; });
   const total = money + debts, P = compute(curMonth()).per;
   let h = '<div class="hero"><div class="lbl" style="margin-top:0">Чиста вартість</div>' + bigAmount(total, total < 0 ? "neg" : "") +
-    '<div class="sub num">' + (debts ? "Гроші " + eur(money) + " · Борги " + eur(-debts) : "Усі рахунки") + '</div></div>';
+    '<div class="sub num">' + (debts ? "Гроші " + eur(money) + " · Борги " + eur(-debts) : "Усі рахунки") + '</div>' + (worthSeries(12).length >= 2 ? '<button class="linkbtn hero-lnk" data-act="worth">📈 Як змінювались гроші й борги</button>' : "") + '</div>';
   h += '<div class="actions">' + actBtn("addAcc", IC.plus, "Рахунок") + actBtn("addDebt", IC.debt, "Борг") + actBtn("xferTx", IC.swap, "Переказ") + actBtn("txAll", IC.card, "Операції") + '</div>';
   const row = (a, dim) => {
     const b = bal[a.id], d = isD(a), fu = d ? null : futureOf(a.id);
     const lim = a.limit || 0, used = -b, limBar = lim && used > 0 ? '<div class="pb ' + (used > lim ? "neg" : used > lim * .8 ? "warn" : "lim") + '"><i style="width:' + Math.round(clamp01(used / lim) * 100) + '%"></i></div>' : "";
     const rsv = d ? Math.max(0, P[a.payCat].available) : 0;
     if (d && a.needsCheck) return '<div class="row-i" data-act="openDebt" data-id="' + a.id + '">' + avatar(ACC_ICON[a.type] || "🧾", hue(a.id)) + '<div class="m"><div class="t">' + esc(a.name) + '</div><div class="st w" style="color:var(--warn-t,var(--warn))">⚠ Суму боргу не звірено: торкніться → «Звірити борг»</div></div><div class="r"><div class="v num">?</div></div></div>';
-    const sub = d ? [endOf[a.id] ? "Закриється " + MONTHS[+endOf[a.id].slice(5, 7) - 1] + " " + endOf[a.id].slice(0, 4) + " · " + inMonths(endOf[a.id]) : "", lim ? "Ліміт " + eur(lim) + " · вільно " + eur(Math.max(0, lim - used)) : "", rsv ? "резерв " + eur(rsv) : ""].filter(Boolean).join(" · ") || "Без плану погашення"
+    const sub = d ? [endOf[a.id] ? "Закриється " + MONTHS[+endOf[a.id].slice(5, 7) - 1] + " " + endOf[a.id].slice(0, 4) + " · " + inMonths(endOf[a.id]) : "", lim ? "Ліміт " + eur(lim) + " · вільно " + eur(Math.max(0, lim - used)) : "", rsv ? "резерв " + eur(rsv) : ""].filter(Boolean).join(" · ") || (owedOf[a.id] > 0 ? "Без плану погашення" : "")
       : lim ? (b < 0 ? "У мінусі " + eur(-b) + " з ліміту " + eur(lim) + (b < -lim ? " · перевищено!" : "") : (ACC_TYPES[a.type] || "").split(" (")[0] + " · ліміт " + eur(lim) + ", доступно " + eur(b + lim)) : (ACC_TYPES[a.type] || "").split(" (")[0];
     const bar = d ? (lim ? limBar : progOf[a.id] != null && b < 0 ? '<div class="pb"><i style="width:' + Math.round(progOf[a.id] * 100) + '%"></i></div>' : "") : limBar;
-    return '<div class="row-i' + (dim ? " hidden-cat" : "") + '" data-act="' + (d && !dim ? "openDebt" : "openAcc") + '" data-id="' + a.id + '">' + avatar(ACC_ICON[a.type] || "🏦", dim ? "#8b92a1" : hue(a.id)) + '<div class="m"><div class="t">' + esc(a.name) + '</div><div class="st' + (d || lim ? " w" : "") + '">' +
+    const ds = d && !dim ? stOf[a.id] : null;
+    return '<div class="row-i' + (dim ? " hidden-cat" : "") + '" data-act="' + (d && !dim ? "openDebt" : "openAcc") + '" data-id="' + a.id + '">' + avatar(ACC_ICON[a.type] || "🏦", dim ? "#8b92a1" : hue(a.id)) + '<div class="m"><div class="t">' + esc(a.name) + '</div>' + (ds ? '<div class="st dps ' + ds.cls + '">' + ds.txt + '</div>' : "") + '<div class="st' + (d || lim ? " w" : "") + '">' +
       sub + (fu ? '<span class="futl"> · заплановано ' + (fu.sum > 0 ? "+" : "") + eur(fu.sum) + " з " + shortDate(fu.next) + '</span>' : "") + (!d && !dim ? ((f) => f.first ? '<span class="negl"> · ⚠ ' + shortDate(f.first.e.date) + ': ' + eur(f.low.bal) + '</span>' : "")(accForecast(a.id)) : "") + '</div>' + bar + '</div><div class="r"><div class="v num ' + (b < 0 ? "neg" : "") + '">' + eur(b) + '</div></div></div>';
   };
   const cash = accs.filter(a => !a.closed && !isD(a)), dl = accs.filter(a => !a.closed && isD(a)), closed = accs.filter(a => a.closed);
-  const F = dl.length ? debtForecast() : null, endOf = {}, progOf = {}; if (F) F.debts.forEach(d => { progOf[d.a.id] = d.prog; if (d.owed > 0 && d.end) endOf[d.a.id] = d.end; });
+  const F = dl.length ? debtForecast() : null, endOf = {}, progOf = {}, stOf = {}, owedOf = {}; if (F) F.debts.forEach(d => { progOf[d.a.id] = d.prog; owedOf[d.a.id] = d.owed; stOf[d.a.id] = debtMonthStatus(d.a, d, P); if (d.owed > 0 && d.end) endOf[d.a.id] = d.end; });
   const goals = allCats().filter(c => !c.hidden && !c.pay && c.target && c.target.amt && (c.target.type === "date" || c.target.type === "balance"));
   let saved = 0; goals.forEach(c => { saved += Math.max(0, P[c.id].available); });
   const goalRow = c => { const p = P[c.id], tg = c.target, pct = Math.round(clamp01(Math.max(0, p.available) / tg.amt) * 100);
@@ -2089,6 +2251,15 @@ function renderAcc(){
   if (closed.length) h += '<div class="sec-h"><span class="n muted">Закриті</span></div><div class="list">' + closed.map(a => row(a, true)).join("") + '</div>';
   h += '<p class="muted" style="font-size:12.5px;margin:14px 6px">Раз на тиждень звіряйте залишок із банком: торкніться рахунку → «Звірити».</p>';
   $("view").innerHTML = h;
+  // прогноз залишку грошей на 35 днів — під списком «Гроші»
+  for (const k in VZ) delete VZ[k]; vzHiders = [];
+  const ids = cash.map(a => a.id), lst = $("view").querySelector(".list");
+  if (ids.length && lst){
+    const W = Math.max(240, $("view").clientWidth - 32), fc = forecastHtml("fcAll", ids, W, ids.length === 1 ? -((accById(ids[0]).limit) || 0) : 0);
+    if (fc){ const d = document.createElement("div"); d.className = "card vzc fc-card"; d.dataset.act = "fcAcc"; d.dataset.id = ids.join(",");
+      d.innerHTML = '<div class="vz-h"><div><h3>Прогноз на ' + UP_DAYS + ' днів</h3><div class="vz-sub">З урахуванням запланованих операцій і регулярних платежів. Найменше: <b class="num' + (fc.low.bal < 0 ? " neg" : "") + '">' + eur(fc.low.bal) + '</b> (' + shortDate(fc.low.d) + ') · через ' + UP_DAYS + ' днів: <b class="num">' + eur(fc.end.bal) + '</b></div></div></div>' + vzBox("fcAll", fc.svg);
+      lst.after(d); vzBind(d); }
+  }
 }
 
 /* ---------- Berichte: Daten ---------- */
@@ -2376,7 +2547,7 @@ function groupParts(bc, max){                         // витрати за г�
     if (gi < (max || 5)) parts.push({ name: g.name, value: v, color: "var(--g" + (gi + 1) + ")", gids:[g.id] }); else { folded += v; fg.push(g.id); }
   });
   const other = Math.max(0, total - known) + folded;
-  if (other > 0) parts.push({ name: "Інше", value: other, color: "var(--v-other)", gids: fg.length ? fg : null });
+  if (other > 0) parts.push({ name: L("Інше"), value: other, color: "var(--v-other)", gids: fg.length ? fg : null });
   parts.forEach(p => { p.share = Math.round(p.value / total * 100); });
   return { parts, total };
 }
@@ -2548,7 +2719,7 @@ function renderRep(){
   const title = P.n === 1 ? capMonth(P.end) : monShort(P.ms[0]) + " – " + monShort(P.end);
   let h = '<div class="seg rp-seg" id="rpSeg">' + [["m","Місяць"],["q","3 місяці"],["y","Рік"]].map(([k, l]) => '<button data-v="' + k + '"' + ((S.repP || "m") === k ? ' class="on"' : "") + '>' + l + '</button>').join("") + '</div>' +
     '<div class="rp-per"><button class="mini" data-act="rpShift" data-id="-1" aria-label="Попередній період">‹</button><b>' + title + '</b><button class="mini" data-act="rpShift" data-id="1" aria-label="Наступний період">›</button></div>' +
-    (P.n === 1 ? '<button class="linkbtn rp-sumb" data-act="sumSheet" data-id="' + P.end + '">📅 Коротко про ' + MONTHS[+P.end.slice(5, 7) - 1] + '</button>' : "");
+    (P.n === 1 ? '<button class="linkbtn rp-sumb" data-act="sumSheet" data-id="' + P.end + '">📅 Коротко про ' + MONTHS[+P.end.slice(5, 7) - 1] + '</button>' : P.n === 12 ? '<button class="linkbtn rp-sumb" data-act="yearSum" data-id="' + P.end.slice(0, 4) + '">📅 Підсумок року ' + P.end.slice(0, 4) + '</button>' : "");
   if (!R.inc && !R.spend && !R.debt && !R.unc.n){
     h += '<div class="card empty" style="text-align:center"><b>За цей період записів немає.</b><br>Додайте витрату кнопкою ＋ або завантажте виписку з банку: ⚙ → «Імпорт виписки з банку».</div>';
     $("view").innerHTML = h; bindRepNav(); return;
@@ -2606,6 +2777,10 @@ function renderRep(){
           '<div class="rp-mb"><i style="width:' + w(o.inc) + ';background:var(--v1)"></i></div><div class="rp-mb"><i style="width:' + w(o.spend) + ';background:var(--v2)"></i>' + (o.debt ? '<i style="width:' + w(o.debt) + ';background:var(--g5)"></i>' : "") + '</div>' +
           '<div class="rp-ms num">' + [o.inc ? "дохід " + eur0(o.inc) : "", o.spend ? "витрати " + eur0(o.spend) : "", o.debt ? "борги " + eur0(o.debt) : ""].filter(Boolean).join(" · ") + '</div></div>'; }).join("") + '</div>';
   }
+  // 5б Гроші й борги за 12 місяців
+  { const wh = worthHtml("worth", Math.max(240, vzLastW - 32)); if (wh) h += '<div class="card vzc">' + wh + '</div>'; }
+  // 5в Регулярні платежі в місяць і рік
+  { const SS = schedStats(); if (SS.exp.length) h += '<div class="card rp-subs" data-act="sched"><div class="vz-h"><div><h3>🔁 Регулярні витрати</h3><div class="vz-sub"><b class="num">' + eur(SS.mExp) + '</b> на місяць · <b class="num">' + eur(SS.mExp * 12) + '</b> на рік' + (SS.up.length ? ' · <span class="negl">' + SS.up.length + ' ' + plural(SS.up.length, "подорожчав", "подорожчали", "подорожчали") + '</span>' : "") + '</div></div><span class="chev">' + IC.chev + '</span></div></div>'; }
   // 6 Борги коротко
   const F = debtForecast();
   if (F && F.total > 0) h += '<div class="card rp-debt"><div class="vz-h"><div><h3>Борги</h3><div class="vz-sub">Залишок зараз: <b class="num">' + eur(F.total) + '</b>' + (F.free ? " · без боргів: " + lc(MONTHS[+F.free.slice(5, 7) - 1]) + " " + F.free.slice(0, 4) : "") + '</div></div></div><button class="btn sec wide" data-act="snow">🎯 Як швидше закрити борги</button></div>';
@@ -2702,10 +2877,10 @@ function openSheet(title, html, onMount){
   sheetEl = document.createElement("div"); sheetEl.className = "ov";
   sheetEl.innerHTML = '<div class="sheet" role="dialog"><div class="hd"><b>' + esc(title) + '</b><button class="mini" data-x>✕</button></div>' + html + '</div>';
   sheetEl.addEventListener("click", e => { if (e.target === sheetEl || e.target.closest("[data-x]")) closeSheet(); });
-  document.body.appendChild(sheetEl);
+  document.body.appendChild(sheetEl); document.documentElement.classList.add("sheet-open");
   if (onMount) onMount(sheetEl.querySelector(".sheet"));
 }
-function closeSheet(){ if (sheetEl){ sheetEl.remove(); sheetEl = null; } }
+function closeSheet(){ if (sheetEl){ sheetEl.remove(); sheetEl = null; } document.documentElement.classList.remove("sheet-open"); }
 function confirmSheet(text, okLabel, fn){
   openSheet("Підтвердження", '<p>' + esc(text) + '</p><div class="row"><button class="btn sec" data-x>Скасувати</button><button class="btn danger" id="cOk">' + esc(okLabel) + '</button></div>',
     el => el.querySelector("#cOk").onclick = () => { closeSheet(); fn(); });
@@ -2723,6 +2898,18 @@ function catOptions(sel, withRta){
 function accOptions(sel, filter){ return S.meta.accounts.filter(a => (!a.closed && (!filter || filter(a))) || a.id === sel).map(a => '<option value="' + a.id + '"' + (a.id === sel ? " selected" : "") + '>' + esc(a.name) + '</option>').join(""); }
 
 /* ---------- Transaktion erfassen/bearbeiten ---------- */
+/* Чи сплачено борг цього місяця (переказ на рахунок боргу в поточному місяці) */
+function debtMonthStatus(a, d, P){
+  if (!d || d.owed <= 0) return { cls:"ok", txt:"Боргу немає ✓" };
+  const m = curMonth(), mn = capMonth(m), paid = ((P || {})[a.payCat] || {}).paid || 0, amt = d.plan ? d.plan.amt : 0, s = debtSched(a.id);
+  if (amt && paid >= amt - 1) return { cls:"ok", txt:"✓ " + mn + " сплачено", full:"✓ " + mn + " сплачено · " + eur(paid) };
+  if (paid > 0) return { cls:"warn", txt: mn + ": сплачено " + eur(paid) + (amt ? " · ще " + eur(amt - paid) : "") };
+  if (s && s.next.slice(0, 7) > m) return { cls:"", txt:"Наступний платіж " + shortDate(s.next) + " · автоплатіж" };
+  if (!amt) return null;
+  const last = allTx().filter(t => t.to === a.id && !t.sys && !t.hist && t.amt < 0 && t.date < m + "-01").sort((x, y) => x.date < y.date ? 1 : -1)[0];
+  const due = s && s.next.slice(0, 7) === m ? s.next : last ? m + "-" + String(Math.min(+last.date.slice(8, 10), daysIn(m))).padStart(2, "0") : null;
+  return { cls: due && due < todayStr() ? "warn" : "", txt: mn + ": до сплати " + eur(amt) + (due ? (s ? " · автоплатіж " : " · зазвичай ") + shortDate(due) : "") };
+}
 /* Картка кредиту, як у цілей: скільки залишилось, прогрес, коли закриється, «якщо платити інакше» */
 function debtSheet(id){
   const a = accById(id); if (!a || !a.payCat || !catById(a.payCat)) return accSheet(id);
@@ -2735,10 +2922,12 @@ function debtSheet(id){
   openSheet(a.name, `
     <div class="card" style="text-align:center"><div class="muted" style="font-size:12.5px">${owed > 0 ? "Залишилось сплатити" : "Борг погашено ✓"}</div><div class="big num">${eur(owed)}</div>
       <div class="pb" style="margin:10px 0 6px"><i style="width:${pct}%"></i></div><div class="muted" style="font-size:13px">Сплачено ${eur(d.paid)} · ${pct} %</div>
+      ${(st => st && owed > 0 ? '<div class="dps-c ' + st.cls + '">' + (st.full || st.txt) + '</div>' : "")(debtMonthStatus(a, d, compute(curMonth()).per))}
       ${lim ? '<div class="muted" style="font-size:13px;margin-top:4px">Кредитний ліміт ' + eur(lim) + ' · вільно ' + eur(Math.max(0, lim - owed)) + (owed > lim ? ' · <b style="color:var(--neg)">перевищено на ' + eur(owed - lim) + '</b>' : "") + '</div>' : ""}</div>
     ${a.needsCheck ? '<div class="info" style="margin-bottom:12px">Суму боргу ще не звірено. Натисніть «⚙ Звірити борг» унизу й введіть суму з додатка ' + esc(a.name) + '.</div>' : ""}
     <div class="stats"><div><small>Платіж</small>${base ? eur(base.amt) : "—"}</div><div><small>Платежів</small>${rows.length || "—"}</div><div><small>Останній</small>${endTxt}</div></div>
     <div class="muted" style="font-size:13px;margin:-2px 4px 12px">${!owed ? "" : !base ? "Плану погашення ще немає: виберіть суму нижче й збережіть її як план." : last ? "Закриєте " + inMonths(last) + (auto ? " · автоплатіж" : "") + (base.first === 0 ? " · цього місяця вже сплачено" : "") : ""}</div>
+    ${(L2 => L2.length ? '<h3 class="lh">Останні платежі</h3><div class="list">' + L2.map(t => '<div class="row-i" data-act="editTx" data-id="' + t.id + '">' + avatar("✓", "#34c759") + '<div class="m"><div class="t">' + dayLabel(t.date) + '</div><div class="st">' + esc((accById(t.acc) || {}).name || "") + '</div></div><div class="r"><div class="v num">' + eur(-t.amt) + '</div></div></div>').join("") + '</div>' : "")(allTx().filter(t => t.to === id && !t.sys && !t.hist && t.amt < 0 && t.date <= todayStr()).sort((x, y) => x.date < y.date ? 1 : -1).slice(0, 6))}
     ${rows.length > 1 ? '<div class="card vzc"><h3>Як зменшуватиметься борг</h3><div id="dChart"></div></div>' : ""}
     ${owed > 0 ? '<div class="card vzc"><h3>Якщо платити інакше</h3><div class="f" style="margin:0"><label>Платити на місяць, €</label><input type="text" id="dAmt" inputmode="decimal" value="' + amtStr(suggest) + '"></div><div id="dRes" class="info" style="margin:8px 0 0"></div><button class="btn sec wide" id="dSave" style="margin-top:10px">Зробити це планом погашення</button></div>' : ""}
     ${rows.length ? '<div class="card vzc"><h3>Графік платежів</h3>' + vzTable(["Місяць", "Платіж", "Залишок"], rows.slice(0, 36).map(r => [monthLabel(r.m), eur(r.pay), eur(r.left)])) + '</div>' : ""}
@@ -2832,6 +3021,7 @@ function txSheet(id, preset, schedId){
       <div class="fx-bar" id="tFxBar" hidden>${Object.keys(CUR).map(k => '<button type="button" data-cur="' + k + '">' + CUR[k] + " " + k + '</button>').join("")}</div>
       <div class="fx-rate" id="tFxRate" hidden><span>1 € =</span><input type="text" inputmode="decimal" id="tRate" aria-label="Курс" placeholder="курс"><b id="tFxSym"></b><button type="button" class="btn sec small" id="tRateGet">Курс сьогодні</button><div class="fx-eur" id="tFxEur"></div></div>
       <div class="wkhint" id="tWork"></div>
+      <div class="qrow qtop tplrow" id="tTpl" aria-label="Шаблони"></div>
       <div class="qrow qtop" id="tQuick" aria-label="Найчастіші"></div>
       <div class="seg" id="tKind"><button data-v="out">Витрата</button><button data-v="in">Дохід</button><button data-v="xfer">Переказ</button></div></div>
     <div id="tForm">
@@ -2848,18 +3038,19 @@ function txSheet(id, preset, schedId){
       ${t ? "" : '<div class="txr"><i>' + TXI.rep + '</i><div class="b"><label for="tRep">Повторювати</label><select id="tRep">' + (sc ? "" : '<option value="">Ні</option>') + Object.entries(FREQ).map(([k, l]) => '<option value="' + k + '"' + (sc && sc.freq === k ? " selected" : "") + '>' + l + '</option>').join("") + '</select></div></div>'}
     </div>
     <div class="txfoot"><button class="btn wide" id="tSave">Зберегти</button></div>
-    ${isNew ? '<button class="btn sec wide" id="tAgain">Зберегти і додати ще</button>' : '<button class="btn sec wide" id="tCopy">⧉ Повторити сьогодні</button><button class="btn danger wide" id="tDel" style="margin-top:8px">Видалити</button>'}
+    ${isNew ? '<button class="btn sec wide" id="tAgain">Зберегти і додати ще</button>' + (sc ? "" : '<button type="button" class="linkbtn tpl-tg" id="tTplSave" aria-pressed="false">☆ Зберегти також як шаблон</button>') : '<button class="btn sec wide" id="tCopy">⧉ Повторити сьогодні</button>' + (t && !t.to && !t.sys && !sc ? '<button class="btn sec wide" id="tTplMk" style="margin-top:8px">⭐ Зберегти як шаблон</button>' : "") + '<button class="btn danger wide" id="tDel" style="margin-top:8px">Видалити</button>'}
     </div>
     <div id="tPick" hidden><div class="ptop"><button type="button" class="btn sec" id="tPickX">‹ Назад</button><input type="text" id="tPickQ" placeholder="Пошук категорії" autocomplete="off"></div><div id="tPickL"></div></div>`, el => {
     const catSel = q(el,"#tCat"), accSel = q(el,"#tAcc"), toSel = q(el,"#tTo"), repSel = q(el,"#tRep");
     let split = v.cat === "split" && v.split ? v.split.map(x => ({ cat:x.cat, amt:Math.abs(x.amt) })) : null;     // розділення на кілька категорій
+    let catTouched = !isNew || !!(preset && preset.cat), autoCat = null, tplOn = false;                                   // категорію вибрано вручну / підставлено за сумою
     let fx = v.fx ? { cur: v.fx.cur, rate: v.fx.rate } : null;                                                           // інша валюта: сума в ній + курс
     const fxOn = () => !!(fx && fx.cur !== "EUR" && kind !== "xfer");
     const curAmt = () => { const r = parseAmt(q(el,"#tAmt").value) || 0; return fxOn() ? (fx.rate > 0 ? Math.round(r / fx.rate) : 0) : r; };
     const paintFx = () => {
       const on = fxOn(), am = q(el,"#tAmt"), cur = on ? fx.cur : "EUR";
       q(el,"#tCur").textContent = CUR[cur] + " " + cur + " ▾"; q(el,"#tCur").parentNode.hidden = kind === "xfer";
-      am.dataset.sym = CUR[cur]; am.placeholder = "0,00 " + CUR[cur]; if (am.refit) am.refit();
+      am.dataset.sym = CUR[cur]; am.placeholder = "0" + DEC() + "00 " + CUR[cur]; if (am.refit) am.refit();
       q(el,"#tFxRate").hidden = !on;
       if (on){ q(el,"#tFxSym").textContent = CUR[cur]; const ri = q(el,"#tRate"); if (document.activeElement !== ri) ri.value = fx.rate ? rateStr(fx.rate) : "";
         const raw = parseAmt(am.value) || 0; q(el,"#tFxEur").textContent = !fx.rate ? "Впишіть курс або натисніть «Курс сьогодні»" : raw ? "= " + eur(curAmt()) + " буде записано" : ""; }
@@ -2912,7 +3103,7 @@ function txSheet(id, preset, schedId){
         else {
           const m = date.slice(0, 7), p = compute(m).per[c.id];
           const base = p.available - (t && !t.to && t.cat === c.id && t.date.slice(0, 7) === m ? t.amt : 0);   // beim Bearbeiten den alten Betrag herausrechnen
-          box.textContent = "Доступно: " + eur(base) + (a ? " → залишиться " + eur(base - a) : "");
+          box.textContent = (autoCat === c.id ? "✨ Як зазвичай для цієї суми · " : "") + "Доступно: " + eur(base) + (a ? " → залишиться " + eur(base - a) : "");
           if (base - a < 0) box.className = "info neg";
         }
       }
@@ -2949,6 +3140,26 @@ function txSheet(id, preset, schedId){
       const cur = q(el,"#tPayee").value.trim(), list = t || kind === "xfer" ? [] : payeeTop(kind === "out");
       q(el,"#tQuick").innerHTML = list.map(p => '<button type="button" data-p="' + esc(p) + '"' + (p === cur ? ' class="on"' : "") + '>' + esc(chipName(p)) + '</button>').join("");
     };
+    // шаблони: один дотик заповнює все — суму, одержувача, категорію й рахунок
+    const tpls = () => isNew && !payMode && !sc ? (S.meta.tpl || []).filter(x => x.amt > 0) : [];
+    const paintTpl = () => { const L = tpls(); q(el,"#tTpl").innerHTML = L.map(x => '<button type="button" data-tpl="' + esc(x.id) + '">⭐ ' + esc(tplName(x)) + ' · ' + eur(x.amt) + '</button>').join(""); };
+    const applyTpl = x => {
+      setKind(x.kind === "in" ? "in" : "out");
+      const am = q(el,"#tAmt"); am.value = amtStr(x.amt); delete am.dataset.auto; am.dispatchEvent(new Event("input"));
+      q(el,"#tPayee").value = x.payee || "";
+      if (x.cat && (catById(x.cat) || x.cat === "rta")) catSel.value = x.cat;
+      if (x.acc && accById(x.acc) && !accById(x.acc).closed) accSel.value = x.acc;
+      catTouched = true; autoCat = null; paintPayees(); paintCats();
+      el.querySelectorAll("#tTpl [data-tpl]").forEach(b => b.classList.toggle("on", b.dataset.tpl === x.id));
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    };
+    // категорія за звичною сумою (якщо одержувач ще не підказав свою)
+    const suggestByAmt = () => {
+      if (!isNew || catTouched || split || kind !== "out" || fxOn()) return;
+      const a = curAmt(), c = amtCat(a, q(el,"#tDate").value || today);
+      if (c && c !== catSel.value){ catSel.value = c; autoCat = c; paintCats(); }
+      else if (!c && autoCat && catSel.value === autoCat){ catSel.value = ""; autoCat = null; paintCats(); }
+    };
     // Kategorie-Auswahl: Liste nach Gruppen mit dem verfügbaren Betrag, aufgebaut aus denselben Optionen wie das Auswahlfeld
     const paintPick = () => {
       const f = q(el,"#tPickQ").value.trim().toLowerCase(), per = compute((q(el,"#tDate").value || today).slice(0, 7)).per;
@@ -2976,7 +3187,7 @@ function txSheet(id, preset, schedId){
       paintCats();
     };
     const applyPayee = () => {
-      const pn = q(el,"#tPayee").value.trim(), c = S.meta.payeeCat[pn]; if (c && kind !== "xfer" && (kind === "in" || c !== "rta") && (catById(c) || c === "rta")) catSel.value = c;
+      const pn = q(el,"#tPayee").value.trim(), c = S.meta.payeeCat[pn]; if (c && kind !== "xfer" && (kind === "in" || c !== "rta") && (catById(c) || c === "rta")){ catSel.value = c; catTouched = true; autoCat = null; }
       const am = q(el,"#tAmt");
       if (!t && pn && kind !== "xfer" && !parseAmt(am.value) && !fxOn()){
         const last = allTx().filter(x => x.payee === pn && !x.to && !x.sys && (kind === "in" ? x.amt > 0 : x.amt < 0)).sort((x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : y.ts - x.ts).slice(0, 2);
@@ -2988,7 +3199,8 @@ function txSheet(id, preset, schedId){
     if (isNew && preset && preset.rep) repSel.value = preset.rep;
     segBind(q(el,"#tKind"), setKind); setKind(kind);
     if (isNew && preset && preset.cat){ catSel.value = preset.cat; paintCats(); }
-    q(el,"#tCats").onclick = e => { const b = e.target.closest("button"); if (!b) return; catSel.value = b.dataset.c; paintCats(); };
+    q(el,"#tCats").onclick = e => { const b = e.target.closest("button"); if (!b) return; catSel.value = b.dataset.c; catTouched = true; autoCat = null; paintCats(); };
+    paintTpl(); q(el,"#tTpl").onclick = e => { const b = e.target.closest("[data-tpl]"); if (!b) return; const x = (S.meta.tpl || []).find(y => y.id === b.dataset.tpl); if (x) applyTpl(x); };
     q(el,"#tPayees").onclick = e => { const b = e.target.closest("button"); if (!b) return; q(el,"#tPayee").value = b.dataset.p; applyPayee(); paintPayees(); };
     q(el,"#tQuick").onclick = e => {
       const b = e.target.closest("button"); if (!b) return;
@@ -3000,7 +3212,7 @@ function txSheet(id, preset, schedId){
       sv.type = "button"; sv.className = "mini ok"; sv.textContent = "Зберегти"; sv.onclick = () => q(el,"#tSave").click(); hd.insertBefore(sv, hd.querySelector("[data-x]")); }
     q(el,"#tPayee").addEventListener("change", applyPayee); q(el,"#tPayee").addEventListener("input", paintPayees);
     q(el,"#tCatBtn").onclick = () => showPick(true); q(el,"#tPickX").onclick = () => showPick(false); q(el,"#tPickQ").addEventListener("input", paintPick);
-    q(el,"#tPickL").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; catSel.value = b.dataset.c; showPick(false); paintCats(); };
+    q(el,"#tPickL").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; catSel.value = b.dataset.c; catTouched = true; autoCat = null; showPick(false); paintCats(); };
     q(el,"#tSplitOn").onclick = () => { split = [{ cat: catSel.value || "", amt: 0 }, { cat: "", amt: 0 }]; paintSplit(); info(); const s2 = el.querySelectorAll(".sp-cat")[catSel.value ? 1 : 0]; if (s2) s2.focus(); };
     q(el,"#tSplit").addEventListener("change", e => { const i = e.target.dataset.i; if (e.target.classList.contains("sp-cat")){ split[+i].cat = e.target.value; } });
     q(el,"#tSplit").addEventListener("input", e => { if (!e.target.classList.contains("sp-amt")) return; split[+e.target.dataset.i].amt = parseAmt(e.target.value) || 0; splitStat(); });
@@ -3022,9 +3234,12 @@ function txSheet(id, preset, schedId){
       finally { btn.disabled = false; btn.textContent = "Курс сьогодні"; }
     };
     paintFx();
-    catSel.onchange = paintCats; accSel.onchange = info; toSel.onchange = info; if (repSel) repSel.onchange = info;
+    catSel.onchange = () => { catTouched = true; autoCat = null; paintCats(); }; accSel.onchange = info; toSel.onchange = info; if (repSel) repSel.onchange = info;
     amtGhost(q(el,"#tAmt"));
     q(el,"#tAmt").addEventListener("input", info);
+    q(el,"#tAmt").addEventListener("input", suggestByAmt);
+    if (q(el,"#tTplSave")) q(el,"#tTplSave").onclick = e => { tplOn = !tplOn; e.currentTarget.textContent = (tplOn ? "⭐" : "☆") + " Зберегти також як шаблон"; e.currentTarget.setAttribute("aria-pressed", String(tplOn)); e.currentTarget.classList.toggle("on", tplOn); };
+    if (q(el,"#tTplMk")) q(el,"#tTplMk").onclick = () => { const r = addTpl(t); toast(r === 1 ? "Шаблон збережено: він є в новій транзакції й при утриманні ＋" : r === 0 ? "Такий шаблон уже є" : "Шаблонів уже 12 — видаліть зайві в ⚙ → «Шаблони»"); };
     q(el,"#tAmt").addEventListener("input", e => { if (e.isTrusted) delete e.target.dataset.auto; }); q(el,"#tDate").addEventListener("change", info);
     el.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { q(el,"#tDate").value = b.dataset.d; info(); });
     if (isNew && !(payMode && v.amt)){
@@ -3079,8 +3294,9 @@ function txSheet(id, preset, schedId){
       if (t && t.imp) n.imp = t.imp;                                   // зберегти ознаку імпорту (захист від дублів)
       if (fxOn() && !n.to){ n.fx = { cur: fx.cur, amt: raw, rate: fx.rate }; (S.meta.fx = S.meta.fx || {})[fx.cur] = { rate: fx.rate, date: today }; markDirty("meta"); }
       if (t && t.hist){ const bs = budgetStartDate(); if (bs && date < bs) n.hist = true; }   // історія до початку бюджету лишається історією
-      putTx(n);
+      putTx(n); haptic();
       if (isNew && toDebt) coverDebtPayment(n);
+      if (tplOn && kind !== "xfer") addTpl(n);
       note((t ? "Змінено: " : "") + what);
       closeSheet(); refresh(); toast(t ? "Збережено" : toDebt ? "Платіж записано: " + eur(a) : "Додано " + eur(a));
       if (again) txSheet(null, { kind, acc:n.acc, date });
@@ -3117,8 +3333,14 @@ function recurCandidates(){        // однаковий одержувач що
   return out.sort((a, b) => a.amt - b.amt).slice(0, 8);
 }
 function schedSheet(){
-  const list = S.meta.sched.filter(s => s.next && FREQ[s.freq]).sort((a, b) => a.next < b.next ? -1 : 1), cand = recurCandidates();
-  openSheet("Регулярні платежі", (list.length
+  const list = S.meta.sched.filter(s => s.next && FREQ[s.freq]).sort((a, b) => a.next < b.next ? -1 : 1), cand = recurCandidates(), SS = schedStats();
+  const topY = SS.exp.slice().sort((a, b) => SS.pm(b) - SS.pm(a)).slice(0, 3);
+  const sum = SS.exp.length || SS.debts.length || SS.inc.length ? '<div class="ss-sum"><div><small>Витрати на місяць</small><b class="num">' + eur(SS.mExp) + '</b></div><div><small>Витрати на рік</small><b class="num">' + eur(SS.mExp * 12) + '</b></div>' +
+      (SS.mDebt ? '<div><small>Платежі за боргами</small><b class="num">' + eur(SS.mDebt) + '</b><small>на місяць</small></div>' : "") + (SS.mInc ? '<div><small>Надходження</small><b class="num">' + eur(SS.mInc) + '</b><small>на місяць</small></div>' : "") + '</div>' +
+    (WK.on() && SS.mExp && workRate(curMonth()) ? '<p class="muted" style="font-size:13px;margin:-4px 0 10px">⏱ Регулярні витрати коштують ≈ ' + workStr(SS.mExp, curMonth()) + ' вашої роботи щомісяця.</p>' : "") +
+    (topY.length > 1 ? '<p class="muted" style="font-size:13px;margin:0 0 10px">Найдорожчі за рік: ' + topY.map(x => esc(schedTitle(x).replace(/<[^>]+>/g, "")) + " " + eur(SS.pm(x) * 12)).join(" · ") + '. Перевірте, чи всім цим ще користуєтеся.</p>' : "") +
+    (SS.up.length ? '<div class="warnbox" style="margin:0 0 12px;display:block">' + SS.up.map(u => '<div class="ss-up">⬆ ' + esc(schedTitle(u.s).replace(/<[^>]+>/g, "")) + ': подорожчало з ' + eur(u.from) + ' до ' + eur(u.to) + ' (з ' + shortDate(u.since) + ')</div>').join("") + '</div>' : "") : "";
+  openSheet("Регулярні платежі", sum + (list.length
       ? '<div class="list" style="margin-bottom:12px">' + list.map(s => schedRow(s, 'data-sid="' + s.id + '"')).join("") + '</div>'
       : '<p class="muted" style="margin-top:0">Оренда, зарплата, підписки: додайте їх один раз, і програма сама запише транзакцію в потрібний день.</p>') +
     '<button class="btn wide" id="scAdd">＋ Новий регулярний платіж</button>' +
@@ -3849,10 +4071,13 @@ function settingsSheet(){
       <div class="lk-set" id="sLockBox"${lockCfg() ? "" : " hidden"}></div>
       <label class="li" for="sHide"><i>${IC.eye}</i><span class="t">Приховати суми<small>Щоб показати екран іншим. Лише на цьому пристрої</small></span><input type="checkbox" class="tg" id="sHide" role="switch"${HIDE ? " checked" : ""}></label>
       ${li("sRules", IC.tag, "Правила категорій", (n => n ? n + " " + plural(n, "одержувач", "одержувачі", "одержувачів") + ": куди програма сама кладе їхні витрати" : "Що програма запам’ятала про одержувачів")(Object.keys(S.meta.payeeCat || {}).length))}
+      ${li("sTpl", IC.plus, "Шаблони", (n => n ? n + " " + plural(n, "шаблон", "шаблони", "шаблонів") + " · утримуйте ＋, щоб додати одним дотиком" : "Часті покупки одним дотиком")((S.meta.tpl || []).length))}
+      ${li("sShort", IC.swap, "Швидке додавання з iPhone", "Кнопка на початковому екрані або команда Siri")}
       ${li("sHelp", IC.help, "Як це працює")}
     </div>
     <h3 class="lh">Дані</h3>
     <div class="card lst">
+      ${li("sMove", IC.swap, "Перенести дані", "Між сайтом і Claude або на інший пристрій")}
       ${li("sExp", IC.down, "Зберегти резервну копію", local ? (inf.lastBackup ? "Остання: " + new Date(inf.lastBackup).toLocaleDateString(LOC()) : "Копію ще не робили") + ". На iPhone — «Зберегти у Файли»" : "Файл, з якого все можна відновити")}
       <label class="li" id="sImpRow"><i>${IC.up}</i><span class="t">Відновити або додати з файлу<small>Резервна копія або файл з новими даними</small></span>${chev}<input type="file" id="sImp" accept="application/json,.json" hidden></label>
       <label class="li" id="sBankRow"><i>${IC.up}</i><span class="t">Імпорт виписки з банку<small>CSV з онлайн-банкінгу: ING, Sparkasse, N26, DKB …</small></span>${chev}<input type="file" id="sBank" accept=".csv,text/csv,text/plain,text/comma-separated-values" hidden></label>
@@ -3861,7 +4086,7 @@ function settingsSheet(){
     ${baks.length ? '<h3 class="lh">Автокопії на цьому пристрої</h3><div class="card lst">' + baks.map((b, i) => '<button type="button" class="li" data-bak="' + i + '"><i>' + IC.clock + '</i><span class="t">Стан на початок ' + dayMon(b.day) + '<small>Програма запам’ятовує дані щодня під час першого відкриття</small></span>' + chev + '</button>').join("") + '</div>' : ""}
     <div class="card lst">${li("sReset", IC.trash, "Видалити всі дані", "", "danger")}</div>
     <p class="st-foot">Версія ${APP_VER}<br>${local ? (NATIVE ? "Дані зберігаються на цьому пристрої й потрапляють у резервну копію iPhone. На інший пристрій їх переносить резервна копія." : "Дані зберігаються лише в цьому браузері на цьому пристрої. Іконка на початковому екрані та Safari мають окремі дані: перенести їх можна резервною копією.") : "Синхронізовано: " + (lastSync ? fmtWhen(lastSync) : "—") + "<br>Дані у вашому приватному сховищі, інші люди їх не бачать."}</p>`, el => {
-    segBind(q(el,"#sLang"), lv => { S.meta.lang = lv; markDirty("meta"); setLang(lv); note("Мову змінено"); refresh(); settingsSheet(); setTimeout(offerRename, 50); });
+    segBind(q(el,"#sLang"), lv => ensureLang(lv).then(okL => { if (!okL) return toast("Не вдалося завантажити переклад — перевірте інтернет"); S.meta.lang = lv; markDirty("meta"); setLang(lv); note("Мову змінено"); refresh(); settingsSheet(); setTimeout(offerRename, 50); }));
     segBind(q(el,"#sTheme"), tv => { S.meta.look = tv; delete S.meta.theme; markDirty("meta"); note("Змінено дизайн"); applyTheme(); refresh(); });
     q(el,"#sHide").onchange = e => setHide(e.target.checked);
     const lkPaint = async () => {
@@ -3919,9 +4144,10 @@ function settingsSheet(){
     wkPaint();
     segBind(q(el,"#sInc"), v => { v = +v; if (v) S.meta.incNext = v; else delete S.meta.incNext; markDirty("meta"); note(v ? "Дохід з " + v + "-го — на наступний місяць" : "Дохід — у місяці надходження"); refresh(); });
     q(el,"#sHelp").onclick = helpSheet;
+    q(el,"#sTpl").onclick = tplSheet; q(el,"#sShort").onclick = shortcutSheet;
     q(el,"#sRules").onclick = () => rulesSheet();
     q(el,"#sFresh").onclick = freshSheet;
-    q(el,"#sExp").onclick = exportBackup;
+    q(el,"#sExp").onclick = exportBackup; q(el,"#sMove").onclick = moveSheet;
     q(el,"#sBank").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f){ closeSheet(); csvImport(f); } };
     q(el,"#sCsv").onclick = () => {
       const H = { uk:["Дата","Рахунок","Одержувач","Категорія","Нотатка","Сума"], de:["Datum","Konto","Empfänger","Kategorie","Notiz","Betrag"], en:["Date","Account","Payee","Category","Memo","Amount"] };
@@ -4089,7 +4315,7 @@ function nextStep(C){
 function backupTip(){
   if (store.kind !== "local") return "";
   const inf = localInfo(), now = Date.now(), base = inf.lastBackup || inf.first || now;
-  if (now - base < 10 * 864e5 || now < (inf.snooze || 0) || allTx().length < 5) return "";
+  if (now - base < 7 * 864e5 || now < (inf.snooze || 0) || allTx().length < 5) return "";
   return '<div class="tip"><div class="tt"><b>Зробіть резервну копію.</b> Дані зберігаються лише на цьому пристрої' + (inf.lastBackup ? ", остання копія була " + Math.floor((now - inf.lastBackup) / 864e5) + " дн. тому." : ".") +
     '</div><div class="tb"><button class="btn small" data-act="backupNow">Зберегти</button><button class="btn sec small" data-act="backupLater">Пізніше</button></div></div>';
 }
@@ -4191,12 +4417,446 @@ document.addEventListener("click", e => {
     case "repTbl": S.repTbl = S.repTbl || {}; S.repTbl[id] = !S.repTbl[id]; refresh(); break;
     case "repAll": S.repAll = !S.repAll; refresh(); break;
     case "rpShift": S.month = addMonth(S.month, (+id) * (REP_N[S.repP] || 1)); refresh(); break;
+    case "yearSum": yearSumSheet(+id); break;
+    case "worth": worthSheet(); break;
+    case "fcAcc": { const ids = (id || "").split(",").filter(Boolean); if (ids.length === 1) upSheet(ids[0]); break; }
     case "rpMonth": S.repP = "m"; S.month = id; refresh(); window.scrollTo(0, 0); break;
     case "repCat": catTrendSheet(id); break;
     case "repPayee": { const name = REP.payees[+id]; if (name != null){ const P = repPeriod(); S.search = name; S.accFilter = ""; S.catFilter = ""; S.txKind = "out";
       if (P.n === 1){ S.txPer = "m"; S.txM = P.end; } else { S.txPer = "r"; S.txFrom = P.ms[0] + "-01"; S.txTo = monthEnd(P.end); } S.tab = "tx"; window.scrollTo(0, 0); refresh(); } break; }
   }
 });
+/* ---------- Рух як в iOS: поява вкладки, сума «докручується» до нового значення ---------- */
+const MOTION = { key: "" };
+function motion(pv){
+  const v = $("view"), key = S.tab + "|" + (S.tab === "budget" || S.tab === "rep" ? S.month : "");
+  const still = navigator.webdriver || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (key !== MOTION.key && !still){ v.classList.remove("tab-in"); void v.offsetWidth; v.classList.add("tab-in"); }
+  const el = v.querySelector(".amount[data-c]");
+  if (el && !HIDE && !still && key === MOTION.key && pv != null && !isNaN(pv) && pv !== +el.dataset.c) countUp(el, pv, +el.dataset.c);
+  MOTION.key = key;
+}
+function countUp(el, from, to){
+  const t0 = performance.now(), D = 480, fmt = c => { const s2 = eur(c), i = s2.lastIndexOf(DEC()); return i < 0 ? s2 : s2.slice(0, i) + '<span class="c">' + s2.slice(i) + '</span>'; };
+  const step = now => { if (!el.isConnected) return; const k = Math.max(0, Math.min(1, (now - t0) / D)), e = 1 - Math.pow(1 - k, 3); el.innerHTML = fmt(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); };
+  el.innerHTML = fmt(from); requestAnimationFrame(step);
+}
+/* ---------- Лінійний графік з від’ємними значеннями (гроші й борги, прогноз залишку) ---------- */
+function rangeScale(lo, hi, want){            // центи → «круглі» поділки в євро; нуль завжди на осі
+  lo = Math.min(0, lo); hi = Math.max(0, hi); if (hi - lo < 100) hi = lo + 100;
+  const raw = (hi - lo) / 100 / (want || 3), p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  const a = Math.floor(lo / 100 / step + 1e-9) * step, b = Math.ceil(hi / 100 / step - 1e-9) * step, ticks = [];
+  for (let v = a; v <= b + step / 2; v += step) ticks.push(Math.round(v * 100) / 100);
+  return { lo: a * 100, hi: b * 100, ticks };
+}
+function lineVz(id, o){                        // o: { W, H, n, xLab(i), series:[{ color, vals, fcFrom }], ref:{ v }, mark:{ i, s, text }, tip(i), label, start, fill }
+  const all = o.series.flatMap(sr => sr.vals.filter(v => v != null)).concat(o.ref ? [o.ref.v] : []);
+  const sc = rangeScale(Math.min(...all), Math.max(...all), 3), big = Math.max(Math.abs(sc.lo), Math.abs(sc.hi));
+  const tl = e => tickLabel(e, big), lp = Math.max(26, Math.round(10 + Math.max(...sc.ticks.map(e => tl(e).length)) * 6.3));
+  const W = o.W, H = o.H || 180, mg = [lp, 14, 16, 24], pw = W - mg[0] - mg[1], ph = H - mg[2] - mg[3], n = o.n;
+  const X = i => mg[0] + (n > 1 ? i / (n - 1) : .5) * pw, Y = v => mg[2] + ph - (v - sc.lo) / ((sc.hi - sc.lo) || 1) * ph;
+  let s = "";
+  sc.ticks.forEach(e => { const y = Math.round(Y(e * 100)) + .5; s += '<line x1="' + mg[0] + '" x2="' + (W - mg[1]) + '" y1="' + y + '" y2="' + y + '" class="' + (e === 0 ? "ax" : "g") + '"/><text x="' + (mg[0] - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" class="tk">' + tl(e) + '</text>'; });
+  if (o.ref && o.ref.v){ const y = Math.round(Y(o.ref.v)) + .5; s += '<line x1="' + mg[0] + '" x2="' + (W - mg[1]) + '" y1="' + y + '" y2="' + y + '" class="ref"/>'; }
+  const iv = i => { const t = o.xLab(i) || "", w = t.length * 6.2 + 4, x = X(i); return i === 0 ? [x, x + w] : i === n - 1 ? [x - w, x] : [x - w / 2, x + w / 2]; }, placed = [];
+  const free = i => o.xLab(i) && !placed.some(j => { const a = iv(i), b = iv(j); return a[0] < b[1] + 10 && b[0] < a[1] + 10; });
+  [0, n - 1].concat(o.mark ? [o.mark.i] : []).forEach(i => { if (i >= 0 && i < n && free(i)) placed.push(i); });
+  for (let i = 1; i < n - 1; i++) if (free(i)) placed.push(i);
+  placed.forEach(i => { s += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? "start" : i === n - 1 ? "end" : "middle") + '" class="tk">' + esc(o.xLab(i)) + '</text>'; });
+  o.series.forEach(sr => {
+    const pts = sr.vals.map((v, i) => v == null ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)), fc = sr.fcFrom == null ? n : sr.fcFrom;
+    const act = pts.slice(0, fc + 1).filter(Boolean), fut = pts.slice(fc).filter(Boolean);
+    if (o.fill && act.length > 1){ const y0 = Y(Math.max(sc.lo, Math.min(0, sc.hi))).toFixed(1); s += '<polygon points="' + act[0].split(",")[0] + "," + y0 + " " + act.join(" ") + " " + act[act.length - 1].split(",")[0] + "," + y0 + '" style="fill:' + sr.color + ';opacity:.1"/>'; }
+    if (act.length > 1) s += '<polyline points="' + act.join(" ") + '" class="ln" style="stroke:' + sr.color + '"/>';
+    if (fut.length > 1) s += '<polyline points="' + fut.join(" ") + '" class="ln fc" style="stroke:' + sr.color + '"/>';
+    const li = sr.vals.length - 1; if (sr.vals[li] != null && !o.mark) s += '<circle cx="' + X(li).toFixed(1) + '" cy="' + Y(sr.vals[li]).toFixed(1) + '" r="4.5" class="dot" style="fill:' + sr.color + '"/>';
+  });
+  if (o.mark){ const sr = o.series[o.mark.s || 0], v = sr.vals[o.mark.i], x = X(o.mark.i), y = Y(v), right = x > W - mg[1] - 80;
+    s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" class="dot" style="fill:' + sr.color + '"/><text x="' + (right ? x - 8 : x + 8).toFixed(1) + '" y="' + Math.min(H - mg[3] - 4, Math.max(12, y + (y > mg[2] + ph / 2 ? -9 : 16))).toFixed(1) + '" text-anchor="' + (right ? "end" : "start") + '" class="lab">' + esc(o.mark.text) + '</text>'; }
+  s += '<line class="vz-cross" y1="' + mg[2] + '" y2="' + (mg[2] + ph) + '" style="display:none"/>' + o.series.map((sr, k) => '<circle class="vz-dot" data-s="' + k + '" r="4.5" style="fill:' + sr.color + ';display:none"/>').join("");
+  VZ[id] = { W, n, x: X, idx: xp => Math.round((xp - mg[0]) / pw * (n - 1)), start: o.start != null ? o.start : n - 1, series: o.series.map(sr => ({ y: i => sr.vals[i] == null ? null : Y(sr.vals[i]) })), tip: o.tip };
+  return vzSvg(W, H, s, o.label);
+}
+/* ---------- Гроші й борги за місяцями (кінець місяця; поточний — на сьогодні) ---------- */
+function worthSeries(maxN){             // точки: кінці місяців (або тижнів, поки бюджет молодший за 3 місяці); остання — сьогодні
+  const nowM = curMonth(), today = todayStr(), sd = budgetStartDate() || today; let m0 = addMonth(nowM, -((maxN || 12) - 1)); if (sd.slice(0, 7) > m0) m0 = sd.slice(0, 7);
+  let pts = []; for (let m = m0; m <= nowM; m = addMonth(m, 1)) pts.push({ m, end: m === nowM ? today : monthEnd(m), lab: MSHORT[+m.slice(5, 7) - 1], tt: monthLabel(m) });
+  if (pts.length < 3){ pts = []; for (let d = addDays(sd, 6); d < today; d = addDays(d, 7)) pts.push({ end: d, lab: shortDate(d), tt: dayLabel(d), wk: true }); pts.push({ end: today, lab: "сьогодні", tt: "Сьогодні", wk: true }); }
+  const isD = {}, money = pts.map(() => 0), debt = pts.map(() => 0);
+  S.meta.accounts.forEach(a => { isD[a.id] = debtAcc(a.id); });
+  for (const t of allTx()){
+    if (t.hist || t.date > today) continue;
+    const add = (id, v) => { if (!id || !v || !(id in isD)) return; for (let i = pts.length - 1; i >= 0 && t.date <= pts[i].end; i--) (isD[id] ? debt : money)[i] += v; };
+    add(t.acc, t.amt); add(t.to, -t.amt);
+  }
+  return pts.map((x, i) => Object.assign(x, { money: money[i], owed: -debt[i], net: money[i] + debt[i] }));
+}
+function worthHtml(id, W){
+  const ser = worthSeries(12); if (ser.length < 2) return "";
+  const n = ser.length, d0 = ser[0], d1 = ser[n - 1], dn = d1.net - d0.net, hasD = ser.some(x => x.owed > 0), wk = ser[0].wk;
+  const series = [{ color:"var(--v1)", vals: ser.map(x => x.money) }].concat(hasD ? [{ color:"var(--g5)", vals: ser.map(x => Math.max(0, x.owed)) }] : []);
+  const svg = lineVz(id, { W, n, series, xLab: i => ser[i].lab + (!wk && (i === 0 || i === n - 1 || ser[i].m.slice(5, 7) === "01") ? " " + ser[i].m.slice(2, 4) : ""), label: "Гроші й борги",
+    tip: i => ({ title: ser[i].tt, rows: [{ color:"var(--v1)", value: eur(ser[i].money), name:"гроші" }].concat(hasD ? [{ color:"var(--g5)", value: eur(ser[i].owed), name:"борги" }] : [], [{ value: eur(ser[i].net), name:"чиста вартість" }]) }) });
+  return '<div class="vz-h"><div><h3>Гроші й борги</h3><div class="vz-sub">Чиста вартість <b class="num' + (d1.net < 0 ? " neg" : "") + '">' + eur(d1.net) + '</b> · ' + (wk ? "з " + shortDate(budgetStartDate()) : "за " + (n - 1) + " міс.") + ': <b class="num ' + (dn >= 0 ? "pos" : "neg") + '">' + (dn > 0 ? "+" : "") + eur(dn) + '</b></div></div></div>' +
+    '<div class="vz-lg"><span><i class="line" style="background:var(--v1)"></i>Гроші на рахунках</span>' + (hasD ? '<span><i class="line" style="background:var(--g5)"></i>Борги</span>' : "") + '</div>' + vzBox(id, svg);
+}
+function worthSheet(){
+  openSheet("Як змінювались гроші й борги", '<div class="card vzc" id="wsBox"></div><div id="wsTb"></div><p class="muted" style="font-size:12.5px">Залишки на кінець кожного місяця (поки бюджету менше трьох місяців — кожного тижня), остання точка — сьогодні. Чиста вартість = гроші мінус борги.</p>', el => {
+    const box = q(el, "#wsBox"); box.innerHTML = worthHtml("worthS", Math.max(240, box.clientWidth - 32)) || '<p class="muted">Потрібні дані хоча б за два місяці.</p>'; vzBind(box);
+    const ser = worthSeries(12); if (ser.length >= 2) q(el, "#wsTb").innerHTML = vzTable([ser[0].wk ? "Дата" : "Місяць", "Гроші", "Борги", "Чиста"], ser.slice().reverse().map(x => [x.tt, eur(x.money), eur(x.owed), eur(x.net)]));
+  });
+}
+/* ---------- Прогноз залишку по днях (майбутні операції й регулярні платежі) ---------- */
+function dailyForecast(ids, days){
+  const today = todayStr(), set = new Set(ids), N = days || UP_DAYS; let bal = ids.reduce((x, id) => x + accBalance(id), 0);
+  const ev = upcomingEvents(N).map(e => ({ date: e.date, d: (set.has(e.acc) ? e.amt : 0) - (e.to && set.has(e.to) ? e.amt : 0) })).filter(e => e.d);
+  const pts = []; for (let i = 0; i <= N; i++){ const d = addDays(today, i); ev.forEach(e => { if (e.date === d) bal += e.d; }); pts.push({ d, bal }); }
+  return { pts, ev: ev.length };
+}
+function forecastHtml(id, ids, W, floor){
+  const F = dailyForecast(ids); if (!F.ev) return "";
+  const p = F.pts, n = p.length; let lo = 0; p.forEach((x, i) => { if (x.bal < p[lo].bal) lo = i; });
+  const svg = lineVz(id, { W, H: 160, n, series:[{ color:"var(--v1)", vals: p.map(x => x.bal) }], ref: floor ? { v: floor } : null, fill: true,
+    mark: { i: lo, s: 0, text: (p[lo].bal < (floor || 0) ? "⚠ " : "мін. ") + eur0(p[lo].bal) }, start: lo, label: "Прогноз залишку по днях",
+    xLab: i => i === 0 ? "сьогодні" : shortDate(p[i].d), tip: i => ({ title: dayLabel(p[i].d), rows: [{ color:"var(--v1)", value: eur(p[i].bal), name:"очікуваний залишок" }] }) });
+  return { svg, low: p[lo], end: p[n - 1] };
+}
+/* ---------- Регулярні платежі в місяць і рік; що подорожчало ---------- */
+const FREQ_K = { weekly:52/12, biweekly:26/12, monthly:1, quarterly:1/3, yearly:1/12 };
+function schedStats(){
+  const L = S.meta.sched.filter(s => s.next && FREQ[s.freq]), pm = s => Math.round(Math.abs(s.amt) * FREQ_K[s.freq]);
+  const exp = L.filter(s => s.amt < 0 && !s.to), debts = L.filter(s => s.to && debtAcc(s.to)), inc = L.filter(s => s.amt > 0 && !s.to);
+  const sum = a => a.reduce((x, s2) => x + pm(s2), 0), up = [];
+  exp.forEach(s2 => {                           // подорожчало: остання оплата помітно дорожча за першу за рік
+    const k = s2.payee ? merchKey({ payee: s2.payee, memo:"" }) || normTxt(s2.payee) : ""; if (!k) return;
+    const L2 = allTx().filter(t => !t.to && t.amt < 0 && !t.sys && t.date >= addDays(todayStr(), -400) && t.date <= todayStr() && (merchKey(t) || normTxt(t.payee)) === k).sort((a, b) => a.date < b.date ? -1 : 1);
+    if (L2.length >= 2 && -L2[L2.length - 1].amt > -L2[0].amt * 1.02 + 9) up.push({ s: s2, from: -L2[0].amt, to: -L2[L2.length - 1].amt, since: L2[0].date });
+  });
+  return { exp, debts, inc, mExp: sum(exp), mDebt: sum(debts), mInc: sum(inc), pm, up };
+}
+/* ---------- Підсумок року ---------- */
+function yearSumSheet(y){
+  const nowM = curMonth(), ms = []; for (let k = 1; k <= 12; k++){ const m = y + "-" + String(k).padStart(2, "0"); if (m <= nowM) ms.push(m); }
+  const R = periodData(ms), left = R.inc - R.spend - R.debt, act = ms.filter(m => R.mon[m].inc || R.mon[m].spend || R.mon[m].debt);
+  if (!act.length) return openSheet("Підсумок року " + y, '<p class="muted">За цей рік записів немає.</p>');
+  const lm = m => R.mon[m].inc - R.mon[m].spend - R.mon[m].debt, srt = act.slice().sort((a, b) => lm(b) - lm(a)), best = srt[0], worst = srt[srt.length - 1];
+  const top = Object.keys(R.byCat).filter(id => catById(id) && R.byCat[id] > 0).sort((a, b) => R.byCat[b] - R.byCat[a]).slice(0, 5), mx = top.length ? R.byCat[top[0]] : 1;
+  let big = null, n = 0; for (const t of allTx()){ if (t.sys || t.date.slice(0, 4) !== String(y) || t.date > todayStr()) continue; n++; if (!t.to && t.amt < 0 && !(catById(t.cat) || {}).pay && (!big || t.amt < big.amt)) big = t; }
+  const P = periodData(ms.map(m => addMonth(m, -12))), cmp = P.spend > 0 ? Math.round((R.spend - P.spend) / P.spend * 100) : null;
+  openSheet("Підсумок року " + y, '<div class="ms-grid"><div><small>Дохід</small><b class="num">' + eur(R.inc) + '</b></div><div><small>Витрати</small><b class="num">' + eur(R.spend) + '</b></div>' +
+    '<div><small>Борги сплачено</small><b class="num">' + eur(R.debt) + '</b></div><div class="' + (left < 0 ? "neg" : "pos") + '"><small>' + (left < 0 ? "Не вистачило" : "Залишилось") + '</small><b class="num">' + eur(Math.abs(left)) + '</b></div></div>' +
+    '<ul class="ms-l">' + (R.inc > 0 && left > 0 ? '<li>Ви зберегли ' + Math.round(left / R.inc * 100) + ' % доходу</li>' : "") +
+      '<li>У середньому на місяць: витрати ' + eur(Math.round(R.spend / act.length)) + (R.debt ? ", борги " + eur(Math.round(R.debt / act.length)) : "") + '</li>' +
+      (act.length > 1 ? '<li>Найкращий місяць: ' + capMonth(best) + ' (' + (lm(best) > 0 ? "+" : "") + eur(lm(best)) + ')</li><li>Найважчий: ' + capMonth(worst) + ' (' + (lm(worst) > 0 ? "+" : "") + eur(lm(worst)) + ')</li>' : "") +
+      (big ? '<li>Найбільша покупка: ' + esc(big.payee || (catById(big.cat) || {}).name || "—") + ' — ' + eur(-big.amt) + ' (' + shortDate(big.date) + ')</li>' : "") +
+      (cmp !== null ? '<li>Витрати ' + (cmp === 0 ? "такі самі, як" : (cmp < 0 ? "менші на " : "більші на ") + Math.abs(cmp) + " %, ніж") + ' за ті самі місяці ' + (y - 1) + '</li>' : "") +
+      '<li>Записано операцій: ' + n + '</li></ul>' +
+    (top.length ? '<div class="card"><h3 style="margin:0 0 10px">Найбільше витрат</h3>' + top.map(id => { const c = catById(id); return '<div class="rp-c" data-ycat="' + id + '"><div class="rp-ch"><span>' + catIcon(c) + " " + esc(c.name) + '</span><b class="num">' + eur(R.byCat[id]) + '</b></div><div class="rp-cb"><i style="width:' + Math.max(2, Math.round(R.byCat[id] / mx * 100)) + '%;background:var(--v1)"></i></div></div>'; }).join("") + '</div>' : ""), el => {
+    el.querySelectorAll("[data-ycat]").forEach(r => r.onclick = () => catTrendSheet(r.dataset.ycat));
+  });
+}
+/* ---------- Перенесення даних між сайтом, Claude та іншими пристроями: код у буфері обміну або файл ---------- */
+const b64e = u8 => { let x = ""; for (let i = 0; i < u8.length; i += 0x8000) x += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(x); };
+async function packData(){
+  const bytes = new TextEncoder().encode(JSON.stringify({ app:"my-budget", v:1, exported:new Date().toISOString(), meta:S.meta, tx:S.tx }));
+  if (window.CompressionStream){ try { const st = new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip")); return "MB1:" + b64e(new Uint8Array(await new Response(st).arrayBuffer())); } catch(_){} }
+  return "MB0:" + b64e(bytes);
+}
+async function unpackData(str){
+  str = String(str || "").trim();
+  if (str[0] === "{") return JSON.parse(str);
+  const m = /^MB([01]):([A-Za-z0-9+/=\s]+)$/.exec(str); if (!m) throw new Error("bad");
+  const bin = atob(m[2].replace(/\s+/g, "")), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  let bytes = u8;
+  if (m[1] === "1"){ if (!window.DecompressionStream) throw new Error("old"); bytes = new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function askImport(o, src){
+  if (!o || !o.meta || !o.tx || !Array.isArray(o.meta.groups)) return toast("Це не схоже на дані цієї програми");
+  const n = Object.values(o.tx).reduce((x, a) => x + (Array.isArray(a) ? a.length : 0), 0);
+  openSheet("Перенести дані", '<p style="margin-top:0">У ' + esc(src) + ': ' + o.meta.accounts.length + ' ' + plural(o.meta.accounts.length, "рахунок", "рахунки", "рахунків") + ', ' + n + ' ' + plural(n, "операція", "операції", "операцій") + (o.exported ? ', збережено ' + new Date(o.exported).toLocaleDateString(LOC()) : "") + '.</p>' +
+    '<button class="btn wide" id="mvRep">Замінити все цими даними</button><p class="muted" style="font-size:13px;margin:6px 4px 14px">Поточні дані на цьому пристрої зникнуть і стануть такими самими, як там. Підходить, щоб почати користуватися новою версією.</p>' +
+    '<button class="btn sec wide" id="mvMerge">Додати до моїх</button><p class="muted" style="font-size:13px;margin:6px 4px 0">Нічого не видаляється: додадуться рахунки, категорії й операції, яких тут ще немає.</p>', el => {
+    q(el, "#mvRep").onclick = () => loadState(o, "Дані перенесено"); q(el, "#mvMerge").onclick = () => mergeState(o, "Додано перенесені дані");
+  });
+}
+function moveSheet(){
+  const here = store.kind === "db" ? "у Claude" : NATIVE ? "у програмі" : "на сайті";
+  openSheet("Перенести дані", '<p class="muted" style="margin:0 0 12px;font-size:14px">Сайт і версія в Claude зберігають дані окремо. Скопіюйте все тут і вставте там — або навпаки. Ви зараз ' + here + '.</p>' +
+    '<h3 class="lh" style="margin-top:4px">Звідси</h3><div class="card lst"><button type="button" class="li" id="mvCopy"><i>' + IC.down + '</i><span class="t">Скопіювати всі дані<small>Код потрапить у буфер обміну — вставте його в іншій версії</small></span></button>' +
+    '<button type="button" class="li" id="mvFile"><i>' + IC.file + '</i><span class="t">Зберегти файлом<small>AirDrop, «Файли», пошта</small></span></button></div>' +
+    '<textarea id="mvOut" class="mv-ta" readonly hidden aria-label="Код з даними"></textarea>' +
+    '<h3 class="lh">Сюди</h3><textarea id="mvIn" class="mv-ta" placeholder="Вставте сюди скопійований код" aria-label="Вставте код з даними"></textarea>' +
+    '<button class="btn wide" id="mvGo" disabled>Далі</button>' +
+    '<label class="btn sec wide mv-file">Відкрити файл<input type="file" id="mvIf" accept="application/json,.json" hidden></label>', el => {
+    q(el, "#mvCopy").onclick = async () => {
+      const code = await packData(), okc = await copyText(code), out = q(el, "#mvOut");
+      if (okc) toast("Скопійовано (" + Math.round(code.length / 1024) + " КБ). Відкрийте іншу версію → ⚙ → «Перенести дані» → вставте");
+      else { out.hidden = false; out.value = code; out.focus(); out.select(); toast("Виділено — натисніть «Копіювати»"); }
+    };
+    q(el, "#mvFile").onclick = exportBackup;
+    const inp = q(el, "#mvIn"), go = q(el, "#mvGo");
+    inp.addEventListener("input", () => { go.disabled = inp.value.trim().length < 20; });
+    go.onclick = async () => { let o; try { o = await unpackData(inp.value); } catch(e){ return toast(e && e.message === "old" ? "Цей браузер застарий для стисненого коду — збережіть дані файлом" : "Код неповний або пошкоджений — скопіюйте ще раз"); } askImport(o, "коді"); };
+    q(el, "#mvIf").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { askImport(JSON.parse(await f.text()), "файлі «" + f.name + "»"); } catch(_){ toast("Файл не схожий на резервну копію цього застосунку"); } };
+  });
+}
+/* ---------- Шаблони швидкого додавання ---------- */
+const tplName = x => x.name || x.payee || ((catById(x.cat) || {}).name) || "Шаблон";
+function addTpl(t){                       // 1 — додано, 0 — такий уже є, -1 — забагато
+  const L = S.meta.tpl = S.meta.tpl || [], kind = t.amt > 0 ? "in" : "out", amt = Math.abs(t.amt), cat = t.cat && t.cat !== "split" ? t.cat : "";
+  if (L.some(x => x.kind === kind && x.amt === amt && (x.payee || "") === (t.payee || "") && (x.cat || "") === cat)) return 0;
+  if (L.length >= 12) return -1;
+  L.push({ id: rid(), kind, amt, payee: t.payee || "", cat, acc: t.acc }); markDirty("meta"); note("Шаблон: " + tplName(L[L.length - 1]) + " " + eur(amt));
+  return 1;
+}
+function addFromTpl(x){                   // одразу записати транзакцію з шаблону (сьогодні), з кнопкою «Скасувати»
+  const open = S.meta.accounts.filter(a => !a.closed), acc = x.acc && accById(x.acc) && !accById(x.acc).closed ? x.acc : (open.find(a => !debtAcc(a.id)) || open[0] || {}).id;
+  if (!acc){ toast("Спочатку додайте рахунок"); return; }
+  const cat = x.cat && (catById(x.cat) || x.cat === "rta") ? x.cat : null;
+  const n = { id: rid(), ts: Date.now(), date: todayStr(), amt: x.kind === "in" ? x.amt : -x.amt, acc, cat, payee: x.payee || "", memo: "" };
+  putTx(n); note("Додано з шаблону: " + tplName(x) + " " + eur(x.amt)); haptic(); closeSheet(); refresh(); toast("Додано: " + tplName(x) + " " + eur(x.amt));
+}
+function tplSuggest(){                    // часті покупки з однаковою сумою (3+ рази за 4 місяці), яких ще немає в шаблонах
+  const since = addDays(todayStr(), -120), by = {};
+  for (const t of allTx()){ if (t.to || t.sys || t.split || !t.payee || !t.cat || t.amt >= 0 || !catById(t.cat) || catById(t.cat).pay || t.date < since || t.date > todayStr()) continue; const k = t.payee + "|" + t.amt + "|" + t.cat; (by[k] = by[k] || { t, n:0 }).n++; }
+  const have = new Set((S.meta.tpl || []).map(x => x.payee + "|" + (x.kind === "in" ? x.amt : -x.amt) + "|" + x.cat));
+  return Object.keys(by).filter(k => by[k].n >= 3 && !have.has(k)).sort((a, b) => by[b].n - by[a].n).slice(0, 5).map(k => by[k]);
+}
+function tplSheet(){
+  const L = S.meta.tpl || [], sug = tplSuggest();
+  const row = (x, i) => '<div class="row-i" style="cursor:default">' + avatar(x.cat && catById(x.cat) ? catIcon(catById(x.cat)) : "⭐", x.cat ? hue(x.cat) : "#8b92a1") +
+    '<div class="m"><div class="t">' + esc(tplName(x)) + '</div><div class="st">' + (x.kind === "in" ? "Дохід" : "Витрата") + (x.cat && catById(x.cat) ? " · " + esc(catById(x.cat).name) : "") + (x.acc && accById(x.acc) ? " · " + esc(accById(x.acc).name) : "") + '</div></div>' +
+    '<div class="r"><div class="v num">' + eur(x.amt) + '</div></div><button type="button" class="mini" data-tdel="' + i + '" aria-label="Видалити шаблон">×</button></div>';
+  openSheet("Шаблони", (L.length ? '<div class="list">' + L.map(row).join("") + '</div>' : '<p class="muted" style="margin-top:0">Шаблонів ще немає.</p>') +
+    '<div class="card" style="margin-top:12px;font-size:14px"><b>Як користуватися</b><br>• Утримуйте ＋ унизу — з’явиться список шаблонів, один дотик записує покупку на сьогодні.<br>• У новій транзакції шаблони стоять під сумою.<br>• Новий шаблон: відкрийте будь-яку транзакцію → «⭐ Зберегти як шаблон», або позначте «☆ Зберегти також як шаблон» під час додавання.</div>' +
+    (sug.length ? '<h3 class="lh" style="margin-top:18px">Часто купуєте</h3><div class="list">' + sug.map((o, i) => '<div class="row-i" data-tsug="' + i + '">' + avatar(catIcon(catById(o.t.cat)), hue(o.t.cat)) + '<div class="m"><div class="t">' + esc(o.t.payee) + '</div><div class="st">' + o.n + " " + plural(o.n, "раз", "рази", "разів") + ' за 4 місяці</div></div><div class="r"><div class="v num">' + eur(Math.abs(o.t.amt)) + '</div></div><span class="chip">＋</span></div>').join("") + '</div>' : ""), el => {
+    el.querySelectorAll("[data-tdel]").forEach(b => b.onclick = () => { const x = L[+b.dataset.tdel]; S.meta.tpl = L.filter(y => y !== x); markDirty("meta"); note("Видалено шаблон: " + tplName(x)); tplSheet(); toast("Шаблон видалено"); });
+    el.querySelectorAll("[data-tsug]").forEach(r => r.onclick = () => { const r1 = addTpl(sug[+r.dataset.tsug].t); tplSheet(); toast(r1 === 1 ? "Шаблон додано" : r1 === 0 ? "Такий шаблон уже є" : "Шаблонів уже 12"); });
+  });
+}
+function tplMenu(){                       // утримання ＋: шаблони одним дотиком
+  const L = (S.meta.tpl || []).filter(x => x.amt > 0);
+  if (!L.length) return tplSheet();
+  openSheet("Швидко додати", '<p class="muted" style="margin:0 0 10px;font-size:13.5px">Запишеться на сьогодні. Скасувати можна кнопкою в сповіщенні.</p><div class="list">' +
+    L.map((x, i) => '<button type="button" class="row-i tpl-i" data-ti="' + i + '">' + avatar(x.cat && catById(x.cat) ? catIcon(catById(x.cat)) : "⭐", x.cat ? hue(x.cat) : "#8b92a1") + '<span class="m"><span class="t">' + esc(tplName(x)) + '</span>' + (x.cat && catById(x.cat) ? '<span class="st">' + esc(catById(x.cat).name) + '</span>' : "") + '</span><span class="r"><span class="v num' + (x.kind === "in" ? " pos" : "") + '">' + (x.kind === "in" ? "+" : "−") + eur(x.amt) + '</span></span></button>').join("") +
+    '</div><button class="btn sec wide" id="tmNew" style="margin-top:12px">＋ Нова транзакція</button><button type="button" class="linkbtn" id="tmEdit" style="display:block;margin:10px auto 0">Керувати шаблонами</button>', el => {
+    el.querySelectorAll("[data-ti]").forEach(b => b.onclick = () => addFromTpl(L[+b.dataset.ti]));
+    q(el,"#tmNew").onclick = () => { closeSheet(); txSheet(null); };
+    q(el,"#tmEdit").onclick = tplSheet;
+  });
+}
+/* ---------- Категорія за звичною сумою: та сама сума 2+ рази й майже завжди в одній категорії ---------- */
+function amtCat(a, date){
+  if (!(a >= 100)) return null;
+  const since = addDays(todayStr(), -400), day = +String(date || todayStr()).slice(8, 10), cnt = {}, w = {}; let n = 0;
+  for (const x of allTx()){
+    if (x.to || x.sys || x.split || x.amt !== -a || !x.cat || x.cat === "rta" || x.date < since) continue;
+    const c = catById(x.cat); if (!c || c.pay || c.hidden) continue;
+    n++; cnt[x.cat] = (cnt[x.cat] || 0) + 1; w[x.cat] = (w[x.cat] || 0) + 1 + (Math.abs(+x.date.slice(8, 10) - day) <= 3 ? .5 : 0);
+  }
+  const best = Object.keys(w).sort((p, q2) => w[q2] - w[p])[0];
+  return best && cnt[best] >= 2 && cnt[best] / n >= .75 ? best : null;
+}
+/* ---------- Швидке додавання з iPhone (Команди, Siri): ?add&amt=3,20&payee=Кафе&cat=Кафе&save=1 або ?tpl=Кава&save=1 ---------- */
+function urlAdd(){
+  let qs; try { qs = new URLSearchParams(location.search); } catch(_){ return; }
+  if (!qs.has("add") && !qs.has("tpl")) return;
+  try { history.replaceState(null, "", location.pathname + location.hash); } catch(_){}
+  if (!S.meta) return;
+  const low = v => String(v || "").trim().toLowerCase(), save = qs.get("save") === "1";
+  if (qs.has("tpl")){
+    const x = (S.meta.tpl || []).find(y => y.id === qs.get("tpl") || low(tplName(y)) === low(qs.get("tpl")));
+    if (!x){ toast("Шаблон «" + qs.get("tpl") + "» не знайдено"); return; }
+    if (save) return addFromTpl(x);
+    return txSheet(null, { kind: x.kind, amt: x.kind === "in" ? x.amt : -x.amt, acc: x.acc, cat: x.cat, payee: x.payee });
+  }
+  const kind = qs.get("kind") === "in" ? "in" : "out", raw = qs.get("amt") ? parseAmt(qs.get("amt")) : 0, amt = raw > 0 ? raw : 0;
+  const cq = low(qs.get("cat")), aq = low(qs.get("acc"));
+  const cat = cq ? (allCats().find(c => c.id === qs.get("cat") || low(c.name) === cq) || allCats().find(c => low(c.name).includes(cq)) || {}).id : "";
+  const acc = aq ? (S.meta.accounts.find(a => !a.closed && (a.id === qs.get("acc") || low(a.name) === aq)) || {}).id : "";
+  const x = { kind, amt, payee: (qs.get("payee") || "").slice(0, 60), cat: cat || (qs.get("payee") ? S.meta.payeeCat[qs.get("payee")] || "" : ""), acc };
+  if (save && amt) return addFromTpl(Object.assign({ name: x.payee || ((catById(x.cat) || {}).name) || "Витрата" }, x));
+  txSheet(null, { kind, amt: kind === "in" ? amt : -amt, acc: acc || undefined, cat: x.cat || "", payee: x.payee, memo: (qs.get("memo") || "").slice(0, 120) });
+}
+function shortcutSheet(){
+  const web = store.kind === "local" && !NATIVE && /^https?:/.test(location.protocol), base = location.origin + location.pathname, TL = (S.meta.tpl || []).filter(x => x.amt > 0);
+  const lnk = (label, url) => '<div class="sc-l"><div class="sc-t">' + esc(label) + '</div><div class="sc-u"><code>' + esc((() => { try { return decodeURI(url); } catch(_){ return url; } })()) + '</code><button type="button" class="btn sec small" data-copy="' + esc(url) + '">Копіювати</button></div></div>';
+  const standalone = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  openSheet("Швидке додавання з iPhone", (web ? '' : '<div class="warnbox" style="margin:0 0 12px">Посилання працюють лише у версії-сайті (GitHub Pages). Тут, у Claude, швидше утримувати ＋ унизу — з’являться шаблони.</div>') +
+    '<div class="card" style="font-size:14px"><b>Як зробити кнопку або команду Siri</b><ol style="margin:8px 0 0 18px;padding:0"><li>Відкрийте програму «Команди» → ＋.</li><li>«Додати дію» → «Відкрити URL».</li><li>Вставте одне з посилань нижче.</li><li>Назвіть команду, напр. «Кава». Тепер можна сказати Siri «Кава» або додати команду на початковий екран чи у віджет.</li></ol></div>' +
+    (standalone ? '<p class="muted" style="font-size:13px">Увага: посилання відкривається в Safari. Програма з початкового екрана зберігає дані окремо від Safari, тому команда працюватиме, якщо ви користуєтеся бюджетом саме в Safari. Інакше — утримуйте ＋ у програмі.</p>' : '') +
+    '<h3 class="lh">Посилання</h3>' + lnk("Нова витрата (відкриє форму)", base + "?add") +
+    lnk("Витрата з сумою, напр. 3,20 € у «Кафе»", base + "?add&amt=3" + DEC() + "20&payee=" + encodeURIComponent(L("Кафе"))) +
+    TL.map(x => lnk("⭐ " + tplName(x) + " " + eur(x.amt) + " — записати одразу", base + "?tpl=" + encodeURIComponent(tplName(x)) + "&save=1")).join("") +
+    '<p class="muted" style="font-size:12.5px;margin-top:10px">Параметри: amt — сума, payee — одержувач, cat — категорія, acc — рахунок, kind=in — дохід, save=1 — записати без форми.</p>', el => {
+    el.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copyText(b.dataset.copy).then(ok => toast(ok ? "Скопійовано" : "Виділіть посилання й скопіюйте вручну")));
+  });
+}
+async function copyText(txt){
+  try { await navigator.clipboard.writeText(txt); return true; } catch(_){}
+  try { const ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch(_){ return false; }
+}
+/* Вібровідгук: Android — vibrate; iPhone (Safari 18+) — перемикач-«switch», клік по якому дає легкий відгук */
+const haptic = (() => { let lab = null;
+  return () => {
+    try { if (NATIVE && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Haptics){ Capacitor.Plugins.Haptics.impact({ style:"LIGHT" }); return; } } catch(_){}
+    try { if (navigator.vibrate && navigator.vibrate(8)) return; } catch(_){}
+    try { if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+      if (!lab){ lab = document.createElement("label"); lab.setAttribute("aria-hidden", "true"); lab.style.cssText = "position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
+        const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1; lab.appendChild(i); document.body.appendChild(lab); }
+      lab.click(); } catch(_){}
+  }; })();
+/* ---------- Свайпи: рядок вліво/вправо — дії, місяць — свайпом по заголовку, аркуш — донизу, щоб закрити ---------- */
+function copyTx(o){ txSheet(null, { kind: o.to ? "xfer" : o.amt > 0 ? "in" : "out", amt:o.amt, acc:o.acc, to:o.to, cat:o.cat || "", payee:o.payee || "", memo:o.memo || "", date: todayStr() }); }
+function swActs(act, id){
+  const toTx = fn => () => { fn(); S.tab = "tx"; S.txLimit = 60; window.scrollTo(0, 0); refresh(); };
+  if (act === "editTx"){
+    const f = findTx(id); if (!f || f.t.sys) return null; const t = f.t;
+    return { L: { cls:"acc", ic:"⧉", lab:"Повторити", fn: () => copyTx(t) },
+             R: { cls:"del", ic:"🗑", lab:"Видалити", kill:true, fn: () => { delTx(t.id); note("Видалено: " + (t.to ? "переказ" : t.payee || (catById(t.cat)||{}).name || "транзакцію") + " " + eur(Math.abs(t.amt))); refresh(); toast("Видалено"); } } };
+  }
+  if (act === "openCat"){
+    const c = catById(id); if (!c) return null;
+    return { L: c.pay ? null : { cls:"ok", ic:"＋", lab:"Витрата", fn: () => txSheet(null, { kind:"out", cat:id }) },
+             R: { cls:"gray", ic:"☰", lab: c.pay ? "Платежі" : "Транзакції", fn: toTx(() => { if (c.pay){ S.accFilter = c.pay; S.catFilter = ""; } else { S.catFilter = id; S.accFilter = ""; } }) } };
+  }
+  if (act === "openAcc" || act === "openDebt"){
+    const a = accById(id); if (!a) return null;
+    return { L: act === "openAcc" && !a.closed ? { cls:"ok", ic:"＋", lab:"Витрата", fn: () => txSheet(null, { kind:"out", acc:id }) } : null,
+             R: { cls:"gray", ic:"☰", lab:"Операції", fn: toTx(() => { S.accFilter = id; S.catFilter = ""; }) } };
+  }
+  return null;
+}
+function swZone(z){            // горизонтальний свайп по заголовку місяця: вліво — наступний, вправо — попередній
+  if ((z.matches(".hero") || z.matches(".bt-main")) && S.tab === "budget" && z.querySelector(".mpill")) return d => { S.month = addMonth(S.month, d); refresh(); };
+  if ((z.matches(".rp-sum") || z.matches(".rp-per")) && S.tab === "rep") return d => { S.month = addMonth(S.month, d * (REP_N[S.repP] || 1)); refresh(); };
+  if (z.matches(".tx-pnav") && S.tab === "tx") return d => { S.txM = addMonth(S.txM || curMonth(), d); S.txLimit = 60; renderTx(); };
+  return null;
+}
+const SW = (() => {
+  const W = 84, EASE = "cubic-bezier(.2,.8,.2,1)";
+  let g = null, openW = null, swallow = 0;
+  const buzz = () => haptic();
+  const rowOf = w => w.querySelector(":scope > .row-i");
+  function setX(w, x){
+    w.x = x; rowOf(w).style.transform = x ? "translateX(" + x + "px)" : "";
+    if (w.bL) w.bL.style.width = Math.max(0, x) + "px";
+    if (w.bR) w.bR.style.width = Math.max(0, -x) + "px";
+    const full = Math.abs(x) > w.offsetWidth * .55; [w.bL, w.bR].forEach(b => b && b.classList.toggle("full", full)); return full;
+  }
+  function anim(w, x, after){
+    const els = [rowOf(w), w.bL, w.bR].filter(Boolean);
+    els.forEach(el => { el.style.transition = (el === els[0] ? "transform" : "width") + " .26s " + EASE; });
+    setX(w, x); setTimeout(() => { els.forEach(el => { el.style.transition = ""; }); if (after) after(); }, 270);
+  }
+  function unwrap(w, smooth){
+    if (!w) return; if (openW === w) openW = null;
+    const done = () => { if (!w.isConnected) return; const r = rowOf(w); if (r){ r.style.transform = ""; w.replaceWith(r); } else w.remove(); };
+    if (smooth && w.isConnected && w.x) anim(w, 0, done); else done();
+  }
+  function wrap(row, acts){
+    const w = document.createElement("div"); w.className = "sw-wrap"; w.acts = acts; w.x = 0; row.before(w);
+    ["L", "R"].forEach(k => { const a = acts[k]; if (!a) return;
+      const b = document.createElement("button"); b.type = "button"; b.className = "sw-bg " + (k === "L" ? "l " : "r ") + a.cls; b.style.width = "0px";
+      b.innerHTML = '<span><i>' + a.ic + '</i>' + esc(a.lab) + '</span>'; b.setAttribute("aria-label", a.lab);
+      b.onclick = ev => { ev.stopPropagation(); run(w, k); }; w.appendChild(b); w["b" + k] = b; });
+    w.appendChild(row); return w;
+  }
+  function run(w, k){
+    const a = w.acts[k]; if (!a) return; buzz(); if (openW === w) openW = null;
+    if (a.kill) anim(w, k === "R" ? -w.offsetWidth : w.offsetWidth, () => {
+      w.style.height = w.offsetHeight + "px"; w.style.transition = "height .2s " + EASE;
+      requestAnimationFrame(() => { w.style.height = "0px"; }); setTimeout(a.fn, 200); });
+    else anim(w, 0, () => { unwrap(w); a.fn(); });
+  }
+  function start(x, y, target){
+    if (openW && !openW.isConnected) openW = null;
+    const sh = target.closest && target.closest(".sheet");
+    if (sh){
+      const hd = sh.querySelector(".hd");
+      if (hd && sh.scrollTop <= 0 && y < hd.getBoundingClientRect().bottom && !target.closest("button,input,select,textarea,a")) g = { kind:"sheet", sh, x0:x, y0:y, dy:0 };
+      return;
+    }
+    if (target.closest(".ov")) return;
+    if (openW && !openW.contains(target)){ unwrap(openW, true); if (target.closest("#view")){ swallow = Date.now(); return; } }   // тап в іншому місці списку лише закриває рядок; вкладки й кнопки — працюють
+    if (x < 20) return;                                   // край екрана — системний жест «назад»
+    if (target.closest(".sw-bg")) return;
+    const row = target.closest("#view .row-i[data-act]");
+    if (row){
+      const own = row.parentElement && row.parentElement.classList.contains("sw-wrap") ? row.parentElement : null;
+      const acts = own ? own.acts : swActs(row.dataset.act, row.dataset.id);
+      if (acts && (acts.L || acts.R)) g = { kind:"row", row, acts, w: own, base: own ? own.x : 0, x0:x, y0:y, mode:null, full:false };
+      return;
+    }
+    const z = target.closest("#view .hero, #view .bt-main, #view .rp-sum, #view .rp-per, #view .tx-pnav");
+    if (z && !target.closest("input,select,textarea")){ const dir = swZone(z); if (dir) g = { kind:"zone", z, dir, x0:x, y0:y, dx:0, mode:null }; }
+  }
+  function move(x, y, ev){
+    if (!g) return; const dx = x - g.x0, dy = y - g.y0;
+    if (g.kind === "sheet"){
+      g.dy = Math.max(0, dy);
+      if (g.dy > 3){ g.sh.classList.add("drag"); g.sh.style.transform = "translateY(" + g.dy + "px)"; if (ev.cancelable) ev.preventDefault(); }
+      return;
+    }
+    if (!g.mode){
+      if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+      g.mode = Math.abs(dx) > Math.abs(dy) * 1.15 ? "h" : "v";
+      if (g.mode === "v"){ g = null; return; }
+      if (g.kind === "row" && !g.w){ if (openW) unwrap(openW); g.w = wrap(g.row, g.acts); }
+      if (g.kind === "row") openW = g.w;
+    }
+    if (ev.cancelable) ev.preventDefault();
+    if (g.kind === "zone"){ g.dx = dx; g.z.style.transition = "none"; g.z.style.transform = "translateX(" + (dx * .35) + "px)"; g.z.style.opacity = String(1 - Math.min(.35, Math.abs(dx) / 700)); return; }
+    let nx = g.base + dx;
+    if (nx > 0 && !g.acts.L) nx = Math.min(nx / 5, 14); if (nx < 0 && !g.acts.R) nx = Math.max(nx / 5, -14);
+    const full = setX(g.w, nx); if (full !== g.full){ g.full = full; if (full) buzz(); }
+  }
+  function end(){
+    if (!g) return; const G = g; g = null;
+    if (G.kind === "sheet"){
+      G.sh.classList.remove("drag"); if (G.dy <= 3) return; swallow = Date.now();
+      if (G.dy > 110){ G.sh.style.transition = "transform .2s ease-in"; G.sh.style.transform = "translateY(110%)"; setTimeout(closeSheet, 190); }
+      else { G.sh.style.transition = "transform .28s " + EASE; G.sh.style.transform = ""; setTimeout(() => { G.sh.style.transition = ""; }, 300); }
+      return;
+    }
+    if (!G.mode){ if (G.kind === "row" && G.w){ unwrap(G.w, true); swallow = Date.now(); } return; }   // тап по відкритому рядку — закрити
+    swallow = Date.now();
+    if (G.kind === "zone"){
+      G.z.style.transition = "transform .25s " + EASE + ", opacity .25s"; G.z.style.transform = ""; G.z.style.opacity = "";
+      if (Math.abs(G.dx) > 60){ buzz(); G.dir(G.dx < 0 ? 1 : -1); } return;
+    }
+    const w = G.w, x = w.x || 0;
+    if (G.full) return run(w, x > 0 ? "L" : "R");
+    if (x < -W / 2 && G.acts.R) anim(w, -W); else if (x > W / 2 && G.acts.L) anim(w, W); else anim(w, 0, () => unwrap(w));
+  }
+  const cancel = () => { if (!g) return; if (g.mode === "h" || g.kind === "sheet") return end();
+    if (g.kind === "zone"){ g.z.style.transform = ""; g.z.style.opacity = ""; } g = null; };   // браузер почав прокрутку — жест скасовано
+  document.addEventListener("pointerdown", e => { if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return; start(e.clientX, e.clientY, e.target); }, { passive:true });
+  document.addEventListener("pointermove", e => { if (g && e.isPrimary) move(e.clientX, e.clientY, e); }, { passive:true });
+  document.addEventListener("pointerup", e => { if (e.isPrimary) end(); }, { passive:true });
+  document.addEventListener("pointercancel", e => { if (e.isPrimary) cancel(); }, { passive:true });
+  document.addEventListener("click", e => { if (swallow && Date.now() - swallow < 450 && !e.target.closest(".sw-bg")){ e.stopPropagation(); e.preventDefault(); } swallow = 0; }, true);
+  window.addEventListener("scroll", () => { if (openW && !g) unwrap(openW, true); }, { passive:true });
+  return {
+    peek(){                     // один раз показати, що рядки можна гортати
+      if (navigator.webdriver && !window.__peek) return;
+      try { if (localStorage.getItem("budget-swhint")) return; } catch(_){ return; }
+      const row = document.querySelector('#view .row-i[data-act="editTx"]'); if (!row || openW) return;
+      const acts = swActs("editTx", row.dataset.id); if (!acts) return;
+      try { localStorage.setItem("budget-swhint", "1"); } catch(_){}
+      setTimeout(() => { if (!row.isConnected || openW) return; const w = wrap(row, acts); anim(w, -70, () => setTimeout(() => anim(w, 0, () => unwrap(w)), 500)); }, 600);
+      toast("Порада: проведіть по транзакції вліво — видалити, вправо — повторити", { label:"OK", fn: () => {} });
+    }
+  };
+})();
+{ const add = $("navAdd"); let lt = null, fired = false, x0 = 0, y0 = 0;          // утримання ＋ — шаблони
+  add.addEventListener("pointerdown", e => { fired = false; x0 = e.clientX; y0 = e.clientY; clearTimeout(lt); lt = setTimeout(() => { if (!S.meta) return; fired = true; haptic(); tplMenu(); }, 480); });
+  add.addEventListener("pointermove", e => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 10) clearTimeout(lt); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => add.addEventListener(ev, () => clearTimeout(lt)));
+  add.addEventListener("click", e => { if (fired){ fired = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  add.addEventListener("contextmenu", e => e.preventDefault()); }
 document.querySelectorAll(".nav button[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; if (S.tab !== "tx"){ S.catFilter = ""; } window.scrollTo(0, 0); refresh(); });
 function primeKeyboard(){            // iPhone показує клавіатуру лише з дотику: на мить фокусуємо невидиме поле, потім — суму
   let k = document.getElementById("kbPrime");
@@ -4212,7 +4872,7 @@ let vzRz; window.addEventListener("resize", () => { clearTimeout(vzRz); vzRz = s
 document.addEventListener("visibilitychange", () => { if (document.hidden && dirty.size) flush(); });
 
 init();
-if (window.__expose) window.__app = { S, accBalance, allTx, findTx, catById, allCats, compute, undoLast, putTx, todayStr, refresh, workStr, setHide };   // nur für automatische Tests
+if (window.__expose) window.__app = { S, accBalance, allTx, findTx, catById, allCats, compute, undoLast, putTx, todayStr, refresh, workStr, setHide, worthSeries, schedStats, dailyForecast, amtCat, packData, unpackData };   // nur für automatische Tests
 })();
 </script>
 <script>
