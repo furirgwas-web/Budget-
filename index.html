@@ -932,6 +932,11 @@ body:not(.apple) .sheet .card.lst{background:var(--card2)}
 .hero-lnk{display:block;margin:10px auto 0;font-size:14px}
 body.apple .hero-lnk{margin:10px 0 0}
 .fc-card{margin-top:12px;cursor:pointer}
+.fc-l{margin-top:8px}.fc-r{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13.5px}
+.fc-r .fc-i{flex:none;width:22px;text-align:center}.fc-r .fc-n{flex:1;min-width:0;display:flex;flex-direction:column}.fc-r .fc-n>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fc-r .fc-n small{color:var(--muted);font-size:12px}
+.fc-r{align-items:center}
+.fc-r b{font-weight:600}.fc-r b.pos{color:var(--pos)}.fc-daily{border-top:1px solid var(--line)}.fc-more{font-size:12.5px;padding:4px 0 0 60px}.fc-note{font-size:12px;margin:8px 0 0}
+
 .rp-subs{cursor:pointer}.rp-subs .vz-h{align-items:center}.rp-subs .chev{color:var(--muted)}
 .ss-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.ss-sum div{background:var(--card2);border-radius:16px;padding:10px 12px}.ss-sum small{display:block;font-size:12px;color:var(--muted)}.ss-sum b{font-size:17px}
 .ss-up{font-size:13px;color:var(--warn-t,var(--warn))}
@@ -1604,7 +1609,7 @@ function futureOf(id){                    // майбутні операції �
 /* =====================================================================
    Speicher: Claude-db (privat pro Nutzer) mit Fallback localStorage
    ===================================================================== */
-const LS_KEY = "budget-app-v1", APP_VER = "2026-12-02.1";
+const LS_KEY = "budget-app-v1", APP_VER = "2026-12-03.1";
 const store = { kind:null, metaRef:null, txCol:null };
 const dirty = new Set(); let saveTimer = null, saving = false, fatal = false;
 /* ---------- Rückgängig / Wiederholen ----------
@@ -2109,7 +2114,7 @@ function upSheet(id){
     <p class="muted" style="font-size:12.5px;margin-top:10px">Враховано майбутні операції та регулярні платежі на ${UP_DAYS} днів${F.floor ? ", кредитний ліміт " + eur(-F.floor) : ""}.</p>`, el => {
     const box = q(el, "#upFc"); if (!F.rows.length) return;
     const fc = forecastHtml("upFc", [id], Math.max(240, box.clientWidth - 32 || 300), F.floor); if (!fc) return;
-    box.hidden = false; box.innerHTML = '<div class="vz-h"><div><h3>Залишок по днях</h3></div></div>' + vzBox("upFc", fc.svg); vzBind(box);
+    box.hidden = false; box.innerHTML = '<div class="vz-h"><div><h3>Залишок по днях</h3></div></div>' + vzBox("upFc", fc.svg) + forecastInfo(fc); vzBind(box);
   });
 }
 function nextIncome(){                  // найближчий запланований дохід (майбутня операція або регулярний платіж)
@@ -2429,7 +2434,7 @@ function renderAcc(){
   if (ids.length && lst){
     const W = Math.max(240, $("view").clientWidth - 32), fc = forecastHtml("fcAll", ids, W, ids.length === 1 ? -((accById(ids[0]).limit) || 0) : 0);
     if (fc){ const d = document.createElement("div"); d.className = "card vzc fc-card"; d.dataset.act = "fcAcc"; d.dataset.id = ids.join(",");
-      d.innerHTML = '<div class="vz-h"><div><h3>Прогноз на ' + UP_DAYS + ' днів</h3><div class="vz-sub">З урахуванням запланованих операцій і регулярних платежів. Найменше: <b class="num' + (fc.low.bal < 0 ? " neg" : "") + '">' + eur(fc.low.bal) + '</b> (' + shortDate(fc.low.d) + ') · через ' + UP_DAYS + ' днів: <b class="num">' + eur(fc.end.bal) + '</b></div></div></div>' + vzBox("fcAll", fc.svg);
+      d.innerHTML = '<div class="vz-h"><div><h3>Прогноз на ' + UP_DAYS + ' днів</h3><div class="vz-sub">Найменше: <b class="num' + (fc.low.bal < 0 ? " neg" : "") + '">' + eur(fc.low.bal) + '</b> (' + shortDate(fc.low.d) + ') · ' + shortDate(fc.end.d) + ': <b class="num">' + eur(fc.end.bal) + '</b></div></div></div>' + vzBox("fcAll", fc.svg) + forecastInfo(fc);
       lst.after(d); vzBind(d); }
   }
 }
@@ -4820,19 +4825,100 @@ function worthSheet(){
   });
 }
 /* ---------- Прогноз залишку по днях (майбутні операції й регулярні платежі) ---------- */
+/* ---------- Прогноз залишку ----------
+   Заплановане (майбутні операції, регулярні платежі) + оцінка з історії: звичний дохід (зарплата), платежі за планами боргів,
+   витрати, що повторюються щомісяця, і звичайні щоденні витрати. */
+function fcEstimates(ids, N){
+  const today = todayStr(), until = addDays(today, N), set = new Set(ids), nowM = curMonth(), out = [];
+  const done = [1, 2, 3].map(k => addMonth(nowM, -k)), from = done[2] + "-01";
+  const key = t => merchKey(t) || "#" + (t.cat || "");
+  const schedKeys = new Set(S.meta.sched.filter(x => x.next && FREQ[x.freq]).map(x => merchKey({ payee: x.payee || "", memo: x.memo || "" })).filter(Boolean));
+  const futureKeys = allTx().filter(t => t.date > today && t.date <= addDays(until, 10)).map(t => [key(t), t.date]);
+  const med = a => { const b = a.slice().sort((x, y) => x - y), i = b.length >> 1; return b.length % 2 ? b[i] : Math.round((b[i - 1] + b[i]) / 2); };
+  const G = {};                                   // payee → { inc|exp, months: { m: { sum, day } }, name }
+  const L = allTx().filter(t => !t.sys && !t.to && t.date >= from && t.date <= today && set.has(t.acc) && t.amt && !(catById(t.cat) || {}).pay);
+  L.forEach(t => {
+    const inc = t.amt > 0 && t.cat === "rta", exp = t.amt < 0; if (!inc && !exp) return;
+    const k = (inc ? "+" : "-") + key(t), g = G[k] = G[k] || { inc, months:{}, name: t.payee || t.memo || (catById(t.cat) || {}).name || "", cat:t.cat }, m = t.date.slice(0, 7);
+    const e = g.months[m] = g.months[m] || { sum:0, n:0, day:+t.date.slice(8, 10) }; e.sum += Math.abs(t.amt); e.n++; e.day = Math.min(e.day, +t.date.slice(8, 10));
+  });
+  const recur = new Set();
+  for (const k in G){
+    const g = G[k], hit = done.filter(m => g.months[m]), need = g.inc ? 2 : 3; if (hit.length < need || hit.some(m => g.months[m].n > 2)) continue;   // магазин, куди ходите часто, — не регулярний платіж
+    const sums = hit.map(m => g.months[m].sum), amt = med(sums); if (!amt || sums.some(v => Math.abs(v - amt) > amt * (g.inc ? .5 : .3))) continue;
+    if (!g.inc && amt < 500) continue;              // дрібні покупки (кава щодня) — це щоденні витрати, а не регулярний платіж
+    recur.add(k); const pk = k.slice(1); if (schedKeys.has(pk)) continue;
+    const day = med(hit.map(m => g.months[m].day));
+    for (let mm = nowM; mm <= until.slice(0, 7); mm = addMonth(mm, 1)){
+      if (mm === nowM && g.months[nowM]) continue;  // цього місяця вже було
+      let d = mm + "-" + String(Math.min(day, daysIn(mm))).padStart(2, "0");
+      if (d <= today){ if (mm !== nowM || d < addDays(today, -5)) continue; d = addDays(today, 1); }   // запізнюється на кілька днів — чекаємо завтра
+      if (d > until || futureKeys.some(([fk, fd]) => fk === pk && Math.abs(daysBetween(fd, d)) <= 10)) continue;
+      out.push({ date:d, d: g.inc ? amt : -amt, est: g.inc ? "inc" : "rec", name: g.name });
+    }
+  }
+  // борги з планом без автоплатежу: звичний день оплати і рахунок, з якого платили
+  const F = debtForecast(), P = compute(nowM).per;
+  if (F) F.debts.forEach(dd => {
+    if (!dd.plan || dd.plan.auto || dd.owed <= 0) return;
+    const last = allTx().filter(t => t.to === dd.a.id && !t.sys && t.amt < 0 && t.date <= today).sort((x, y) => x.date < y.date ? 1 : -1)[0];
+    const src = last ? last.acc : ids.length === 1 ? ids[0] : null; if (!src || !set.has(src)) return;
+    const day = last ? +last.date.slice(8, 10) : 1; let left = dd.owed;
+    for (let mm = nowM; mm <= until.slice(0, 7) && left > 0; mm = addMonth(mm, 1)){
+      if (mm < dd.plan.from) continue;
+      let amt = Math.min(left, dd.plan.amt); if (mm === nowM) amt = Math.min(left, Math.max(0, dd.plan.amt - ((P[dd.a.payCat] || {}).paid || 0)));
+      if (amt <= 0) continue; left -= amt;
+      let d = mm + "-" + String(Math.min(day, daysIn(mm))).padStart(2, "0"); if (d <= today) d = addDays(today, 1);
+      if (d > until) continue;
+      if (allTx().some(t => t.to === dd.a.id && t.date > today && t.date.slice(0, 7) === mm)) continue;   // платіж уже внесено наперед
+      out.push({ date:d, d:-amt, est:"debt", name: dd.a.name });
+    }
+  });
+  // щоденні витрати: медіана витрат за завершені місяці без регулярних платежів
+  const mon = {}; L.forEach(t => { const m = t.date.slice(0, 7); if (!done.includes(m)) return; const k = (t.amt > 0 && t.cat === "rta" ? "+" : "-") + key(t);
+    if (recur.has(k) || schedKeys.has(k.slice(1)) || t.cat === "rta") return; mon[m] = (mon[m] || 0) - t.amt; });
+  const ms = done.filter(m => mon[m] > 0), daily = ms.length >= 2 ? Math.max(0, Math.round(med(ms.map(m => mon[m] / daysIn(m))))) : 0;
+  return { ev: out.sort((a, b) => a.date < b.date ? -1 : 1), daily };
+}
+const daysBetween = (a, b) => Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 864e5);
 function dailyForecast(ids, days){
-  const today = todayStr(), set = new Set(ids), N = days || UP_DAYS; let bal = ids.reduce((x, id) => x + accBalance(id), 0);
-  const ev = upcomingEvents(N).map(e => ({ date: e.date, d: (set.has(e.acc) ? e.amt : 0) - (e.to && set.has(e.to) ? e.amt : 0) })).filter(e => e.d);
-  const pts = []; for (let i = 0; i <= N; i++){ const d = addDays(today, i); ev.forEach(e => { if (e.date === d) bal += e.d; }); pts.push({ d, bal }); }
-  return { pts, ev: ev.length };
+  const today = todayStr(), set = new Set(ids), N = days || UP_DAYS; let bal = ids.reduce((x, id) => x + accBalance(id), 0), plan = bal;
+  const ev = upcomingEvents(N).map(e => ({ date: e.date, d: (set.has(e.acc) ? e.amt : 0) - (e.to && set.has(e.to) ? e.amt : 0), name: e.sched ? e.sched.payee || "" : e.tx ? e.tx.payee || "" : "", sched: !!e.sched })).filter(e => e.d);
+  const E = fcEstimates(ids, N), pts = [];
+  for (let i = 0; i <= N; i++){
+    const d = addDays(today, i);
+    ev.forEach(e => { if (e.date === d){ bal += e.d; plan += e.d; } });
+    E.ev.forEach(e => { if (e.date === d) bal += e.d; });
+    if (i > 0) bal -= E.daily;
+    pts.push({ d, bal, plan });
+  }
+  return { pts, ev: ev.length, est: E.ev, daily: E.daily, sch: ev };
 }
 function forecastHtml(id, ids, W, floor){
-  const F = dailyForecast(ids); if (!F.ev) return "";
+  const F = dailyForecast(ids); if (!F.ev && !F.est.length && !F.daily) return "";
   const p = F.pts, n = p.length; let lo = 0; p.forEach((x, i) => { if (x.bal < p[lo].bal) lo = i; });
-  const svg = lineVz(id, { W, H: 160, n, series:[{ color:"var(--v1)", vals: p.map(x => x.bal) }], ref: floor ? { v: floor } : null, fill: true,
+  const two = F.est.length || F.daily;
+  const evOn = d => F.sch.filter(e => e.date === d).map(e => ({ n: e.name || "Заплановано", v: e.d })).concat(F.est.filter(e => e.date === d).map(e => ({ n: (e.name || "") + " ≈", v: e.d })));
+  const svg = lineVz(id, { W, H: 160, n, series:[{ color:"var(--v1)", vals: p.map(x => x.bal) }].concat(two ? [{ color:"var(--muted)", vals: p.map(x => x.plan), fcFrom:0 }] : []), ref: floor ? { v: floor } : null, fill: true,
     mark: { i: lo, s: 0, text: (p[lo].bal < (floor || 0) ? "⚠ " : "мін. ") + eur0(p[lo].bal) }, start: lo, label: "Прогноз залишку по днях",
-    xLab: i => i === 0 ? "сьогодні" : shortDate(p[i].d), tip: i => ({ title: dayLabel(p[i].d), rows: [{ color:"var(--v1)", value: eur(p[i].bal), name:"очікуваний залишок" }] }) });
-  return { svg, low: p[lo], end: p[n - 1] };
+    xLab: i => i === 0 ? "сьогодні" : shortDate(p[i].d), tip: i => ({ title: dayLabel(p[i].d), rows: [{ color:"var(--v1)", value: eur(p[i].bal), name:"очікуваний залишок" }]
+      .concat(two ? [{ color:"var(--muted)", value: eur(p[i].plan), name:"лише заплановане" }] : []).concat(evOn(p[i].d).slice(0, 3).map(e => ({ color:"transparent", value: (e.v > 0 ? "+" : "") + eur(e.v), name: e.n }))) }) });
+  return { svg, low: p[lo], end: p[n - 1], F };
+}
+function forecastInfo(fc){                 // що саме враховано: коротко, по групах
+  const F = fc.F, N = fc.F.pts.length - 1, rows = [];
+  const row = (ic, t, sub, v, est) => '<div class="fc-r"><span class="fc-i">' + ic + '</span><span class="fc-n"><span>' + t + '</span>' + (sub ? '<small>' + sub + '</small>' : "") + '</span><b class="num' + (v > 0 ? " pos" : "") + '">' + (est ? "≈ " : "") + (v > 0 ? "+" : "−") + eur(Math.abs(v)) + '</b></div>';
+  const dates = L2 => { const u = [...new Set(L2.map(e => e.date))]; return u.slice(0, 3).map(shortDate).join(", ") + (u.length > 3 ? "…" : ""); };
+  const sum = L2 => L2.reduce((x, e) => x + e.d, 0);
+  if (F.sch.length) rows.push(row("📅", L("Заплановано"), F.sch.length + " · " + dates(F.sch), sum(F.sch)));
+  const inc = {}; F.est.filter(e => e.est === "inc").forEach(e => (inc[e.name] = inc[e.name] || []).push(e));
+  for (const k in inc) rows.push(row("💶", '<span data-noi18n>' + esc(k || L("Дохід")) + '</span>', dates(inc[k]), sum(inc[k]), true));
+  const rec = F.est.filter(e => e.est === "rec"), dbt = F.est.filter(e => e.est === "debt");
+  if (rec.length) rows.push(row("🔁", L("Щомісячні платежі"), [...new Set(rec.map(e => e.name))].length + " · " + dates(rec), sum(rec), true));
+  if (dbt.length) rows.push(row("🧾", L("Платежі за боргами"), [...new Set(dbt.map(e => e.name))].length + " · " + dates(dbt), sum(dbt), true));
+  if (F.daily) rows.push(row("🛒", L("Звичайні витрати"), eur(F.daily) + " " + L("на день"), -F.daily * N, true));
+  return (rows.length ? '<div class="fc-l">' + rows.join("") + '</div>' : "") +
+    (F.est.length || F.daily ? '<p class="muted fc-note">≈ — оцінка з ваших операцій за останні 3 місяці. Пунктир — лише заплановане.</p>' : "");
 }
 /* ---------- Регулярні платежі в місяць і рік; що подорожчало ---------- */
 const FREQ_K = { weekly:52/12, biweekly:26/12, monthly:1, quarterly:1/3, yearly:1/12 };
