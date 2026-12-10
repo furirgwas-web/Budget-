@@ -451,6 +451,7 @@ html,body{overflow-x:clip}
 .kpi{position:relative}
 .kpi .d{font-size:12px;margin-top:5px;color:var(--muted);line-height:1.25}
 .kpi .d.good{color:var(--v-good)} .kpi .d.bad{color:var(--v-bad)}
+.spk{position:absolute;right:12px;top:12px}
 .vz-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
 .vz-h h3{margin:0}
 .vz-sub{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.35}
@@ -930,7 +931,22 @@ body:not(.apple) .sheet .card.lst{background:var(--card2)}
 /* ---------- Огляди: гроші й борги, прогноз, регулярні ---------- */
 .hero-lnk{display:block;margin:10px auto 0;font-size:14px}
 body.apple .hero-lnk{margin:10px 0 0}
-.fc-card{margin-top:12px;cursor:pointer}
+.rc-lock{margin-bottom:10px;font-size:13px}
+.rc-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.rc-top .muted{font-size:12.5px}.rc-top b{font-size:22px;font-weight:700}
+.rc-top>div:last-child{text-align:right}.rc-last{font-size:12.5px;color:var(--pos)}.rc-last.old{color:var(--warn-t,var(--warn))}
+.rc-sub{text-align:center;font-size:12.5px;margin:-2px 0 12px;color:var(--pos)}.rc-sub.old{color:var(--warn-t,var(--warn))}
+.rc-p{font-size:12.5px;margin:6px 2px}.rc-h{font-size:15px;margin:18px 2px 2px}
+.rc-ok{font-size:17px;font-weight:650;color:var(--pos);text-align:center;margin:10px 0}
+.rc-diff{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 0;font-size:15px}.rc-diff b{font-size:22px;font-weight:700}.rc-diff .neg{color:var(--neg)}.rc-diff .pos{color:var(--pos)}
+.rc-hints{margin:8px 0 10px}.rc-ht{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.rc-hint{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;cursor:pointer}.rc-hint:first-of-type{border-top:0}
+.rc-hint>i{font-style:normal;width:20px;text-align:center;flex:none}.rc-hint>div{flex:1;min-width:0}.rc-go{color:var(--muted);font-size:18px}
+.rc-list{padding-top:4px;padding-bottom:4px}.rc-r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.rc-r:first-child{border-top:0}
+.rc-r input{width:20px;height:20px;flex:none;accent-color:var(--pos)}.rc-n{flex:1;min-width:0;display:flex;flex-direction:column}.rc-n>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.rc-n small{font-size:12px;color:var(--muted)}.rc-r b{font-weight:600;font-size:14px}.rc-r b.pos{color:var(--pos)}.rc-r:has(input:checked) .rc-n>span{color:var(--muted)}
+.rc-nudge{margin-top:12px;padding-top:6px;padding-bottom:6px}.rc-nr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.rc-nr:first-child{border-top:0}
+.rc-nr>span{font-size:20px}.rc-nr>div{flex:1;min-width:0;display:flex;flex-direction:column}.rc-nr small{font-size:12.5px;color:var(--warn-t,var(--warn))}
+
 .fc-l{margin-top:8px}.fc-r{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13.5px}
 .fc-r .fc-i{flex:none;width:22px;text-align:center}.fc-r .fc-n{flex:1;min-width:0;display:flex;flex-direction:column}.fc-r .fc-n>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fc-r .fc-n small{color:var(--muted);font-size:12px}
 .fc-r{align-items:center}
@@ -1383,11 +1399,9 @@ function newMeta(tpl){
   return { v:1, mig:3, accounts:[], assigned:{}, payeeCat:{}, sched:[],
     lang: LANG, groups: TEMPLATES[tpl].map(([g, cs]) => ({ id:rid(), name:nameL(g), cats: cs.map(n => ({ id:rid(), name:nameL(n), icon:catIcon({ name:n }) })) })) };
 }
-const SYS_PAYEES = ["Початковий баланс", "Коригування при звірці", "Курсова різниця"];
 function normMeta(m){
   m.accounts = m.accounts || []; m.groups = m.groups || []; m.assigned = m.assigned || {}; m.payeeCat = m.payeeCat || {}; m.sched = m.sched || [];
   m.groups.forEach(g => g.cats = g.cats || []);
-  SYS_PAYEES.forEach(k => { if (m.payeeCat[k] === "rta") delete m.payeeCat[k]; });   // колись запам'ятовувались як правила
   return m;
 }
 const allCats = () => S.meta.groups.flatMap(g => g.cats);
@@ -1409,7 +1423,7 @@ function putTx(t){
   const old = findTx(t.id);
   if (old){ S.tx[old.k].splice(old.i, 1); markDirty(old.k); }
   const k = t.date.slice(0, 7); (S.tx[k] = S.tx[k] || []).push(t); markDirty(k);
-  if (t.payee && t.cat && t.cat !== "split" && !t.to && !t.sys) { S.meta.payeeCat[t.payee] = t.cat; markDirty("meta"); }
+  if (t.payee && t.cat && t.cat !== "split" && !t.to) { S.meta.payeeCat[t.payee] = t.cat; markDirty("meta"); }
 }
 function delTx(id){ const f = findTx(id); if (f){ S.tx[f.k].splice(f.i, 1); markDirty(f.k); } }
 function setAssigned(m, catId, cents){
@@ -1610,7 +1624,7 @@ function futureOf(id){                    // майбутні операції �
 /* =====================================================================
    Speicher: Claude-db (privat pro Nutzer) mit Fallback localStorage
    ===================================================================== */
-const LS_KEY = "budget-app-v1", APP_VER = "2026-12-09.1";
+const LS_KEY = "budget-app-v1", APP_VER = "2026-12-10.1";
 const store = { kind:null, metaRef:null, txCol:null };
 const dirty = new Set(); let saveTimer = null, saving = false, fatal = false;
 /* ---------- Rückgängig / Wiederholen ----------
@@ -1705,10 +1719,8 @@ async function flush(){
   try {
     if (store.kind === "local"){
       const json = JSON.stringify({ meta:S.meta, tx:S.tx }); let okLS = true;
-      try { localStorage.setItem(LS_KEY, json); }
-      catch(_){ try { localStorage.removeItem(LS_BAK); localStorage.setItem(LS_KEY, json); } catch(__){ okLS = false; } }   // місце займають автокопії
+      try { localStorage.setItem(LS_KEY, json); } catch(_){ okLS = false; }
       const okN = NATIVE ? await nativeSave(json) : false;
-      if (!okLS && okN) try { localStorage.removeItem(LS_KEY); } catch(_){}    // інакше під час запуску стара копія перекрила б новіший файл
       if (!okLS && !okN) throw { code:"local" };
     } else {
       for (const k of keys){
@@ -1972,6 +1984,7 @@ const SV = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const IC = {
   gear: SV('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
   plus: SV('<path d="M12 5v14M5 12h14"/>'),
+  tag: SV('<path d="M3 4h8l10 10-7 7L4 11z"/><path d="M7.5 8h.01"/>'),
   swap: SV('<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>'),
   spark: SV('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>'),
   edit: SV('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>'),
@@ -2042,11 +2055,9 @@ function renderSetup(){
     <label class="chk"><input type="checkbox" id="sNeg"><span>Рахунок зараз у мінусі (овердрафт)</span></label>
     <button class="btn wide" id="sGo">Почати</button>
     <p class="muted" style="font-size:12.5px;margin:10px 0 0">Інші рахунки та борги (Klarna, кредит) додасте потім у вкладці «Рахунки».</p>
-  </div>
-  <button class="btn sec wide" id="sRestore">Відновити з резервної копії</button>`;
+  </div>`;
   let tpl = "std";
   $("setLang").onclick = e => { const b = e.target.closest("button"); if (!b) return; setLang(b.dataset.v); renderSetup(); };
-  $("sRestore").onclick = restoreSheet;
   $("tplSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; tpl = b.dataset.v; [...$("tplSeg").children].forEach(x => x.classList.toggle("on", x === b)); };
   $("sGo").onclick = () => {
     let bal = $("sBal").value.trim() ? parseAmt($("sBal").value) : 0;
@@ -2058,36 +2069,6 @@ function renderSetup(){
     if (bal) putTx({ id:rid(), date:todayStr(), amt:bal, acc:acc.id, cat:"rta", payee:"Початковий баланс", memo:"", sys:"start" });
     S.tab = "budget"; refresh(); syncCommitted();
   };
-}
-
-/* Новий пристрій, перевстановлення або стерті дані сайту: повернути все з копії, не створюючи порожній бюджет */
-function restoreSheet(){
-  const baks = store.kind === "local" ? readBackups() : [];
-  openSheet("Відновити дані", (baks.length ? '<h3 class="lh" style="margin-top:4px">Автокопії на цьому пристрої</h3><div class="card lst">' + baks.map((b, i) => '<button type="button" class="li" data-bak="' + i + '"><i>' + IC.clock + '</i><span class="t">Стан на початок ' + dayMon(b.day) + '</span></button>').join("") + '</div>' : "") +
-    '<label class="btn wide mv-file" style="margin:0 0 6px">Відкрити файл резервної копії<input type="file" id="rsF" accept="application/json,.json" hidden></label>' +
-    '<h3 class="lh">Або код з іншої версії</h3><textarea id="rsIn" class="mv-ta" placeholder="Вставте сюди скопійований код" aria-label="Вставте код з даними"></textarea>' +
-    '<button class="btn sec wide" id="rsGo" disabled>Відновити</button>', el => {
-    el.querySelectorAll("[data-bak]").forEach(b => b.onclick = () => { const e = baks[+b.dataset.bak]; restoreData(e.data, "Відновлено стан на " + dayMon(e.day)); });
-    q(el, "#rsF").onchange = async e => {
-      const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-      let o; try { o = JSON.parse(await f.text()); } catch(_){ return toast("Файл не схожий на резервну копію цього застосунку"); }
-      restoreData(o, "Дані відновлено");
-    };
-    const inp = q(el, "#rsIn"), go = q(el, "#rsGo");
-    inp.addEventListener("input", () => { go.disabled = inp.value.trim().length < 20; });
-    go.onclick = async () => {
-      let o; try { o = await unpackData(inp.value); } catch(e){ return toast(e && e.message === "old" ? "Цей браузер застарий для стисненого коду — збережіть дані файлом" : "Код неповний або пошкоджений — скопіюйте ще раз"); }
-      restoreData(o, "Дані відновлено");
-    };
-  });
-}
-function restoreData(o, label){
-  if (!o || !o.meta || !o.tx || !Array.isArray(o.meta.groups)) return toast("Це не схоже на дані цієї програми");
-  closeSheet();
-  Object.keys(S.tx).forEach(k => { if (!o.tx[k]){ S.tx[k] = []; markDirty(k); } });
-  S.meta = normMeta(clone(o.meta)); markDirty("meta");
-  Object.keys(o.tx).forEach(k => { S.tx[k] = clone(o.tx[k]); markDirty(k); });
-  S.tab = "budget"; boot(); toast(label);
 }
 
 /* ---------- Budget ---------- */
@@ -2143,12 +2124,8 @@ function upSheet(id){
   openSheet("Найближчі платежі", `
     <div class="card" style="text-align:center"><div class="muted" style="font-size:12.5px">Зараз на «${esc(a.name)}»</div><div class="big num">${eur(F.start)}</div>
       <div style="font-size:13px;margin-top:4px" class="${F.low ? "neg" : "muted"}">${F.low ? "⚠ " + dayMon(F.first.e.date) + " грошей не вистачить, найменше: " + eur(F.low.bal) : F.rows.length ? "Найменше за " + UP_DAYS + " днів: " + eur(minBal) : ""}</div></div>
-    <div class="card vzc" id="upFc" hidden></div>
     ${F.rows.length ? '<div class="list">' + rows + '</div>' : '<p class="muted">На ' + UP_DAYS + ' днів уперед нічого не заплановано. Майбутню операцію додайте з датою наперед, регулярну — через 🔁.</p>'}
     <p class="muted" style="font-size:12.5px;margin-top:10px">Враховано майбутні операції та регулярні платежі на ${UP_DAYS} днів${F.floor ? ", кредитний ліміт " + eur(-F.floor) : ""}.</p>`, el => {
-    const box = q(el, "#upFc"); if (!F.rows.length) return;
-    const fc = forecastHtml("upFc", [id], Math.max(240, box.clientWidth - 32 || 300), F.floor); if (!fc) return;
-    box.hidden = false; box.innerHTML = '<div class="vz-h"><div><h3>Залишок по днях</h3></div></div>' + vzBox("upFc", fc.svg) + forecastInfo(fc); vzBind(box);
   });
 }
 function nextIncome(){                  // найближчий запланований дохід (майбутня операція або регулярний платіж)
@@ -2197,7 +2174,7 @@ function renderBudget(){
     '<div class="sub">Дохід за місяць: <span class="num">' + eur(C.income) + '</span>' + perDay +
     (earlyS > 0 ? '<br><span class="futl" data-act="mNext" role="button" style="cursor:pointer">+' + eur(earlyS) + (earlyPast ? " уже надійшло" : " надійде") + ' — це дохід на ' + lc(MONTHS[+nx.slice(5, 7) - 1]) + ' ›</span>' : "") + (underTotal > 0 ? '<br>До цілей бракує: <span class="num">' + eur(underTotal) + '</span>' : "") + (S.month > curMonth() && S.meta.accounts.some(a => a.payCat && !a.closed) ? '<br><span style="font-size:12.5px">Майбутній місяць: борги пораховано за планом погашення</span>' : "") + '</div>' +
     '<span class="badge ' + (r > 0 ? "" : r < 0 ? "neg" : "pos") + '">' + (r > 0 ? "Дайте завдання кожному євро" : r < 0 ? "Розподілено більше, ніж є" : "Кожен євро має завдання ✓") + '</span>' + heroStats(C) + '</div>';
-  if (!S.edit) h += monthSumCard() + insightsCard();
+  if (!S.edit) h += monthSumCard();
   h += '<div class="actions">' + actBtn("fill", IC.spark, "Заповнити") + actBtn("moveAny", IC.swap, "Перемістити") +
        actBtn("sched", IC.repeat, "Регулярні") + actBtn("toggleEdit", S.edit ? IC.check : IC.edit, S.edit ? "Готово" : "Змінити", S.edit) + '</div>';
   if (!S.edit && WK.on()) h += '<button class="wk-cta" data-act="workCalc">⏱ Скільки годин роботи коштує покупка?</button>';
@@ -2323,11 +2300,12 @@ function txCalHtml(){
   const m = S.txM || (S.txM = curMonth()), acc = S.accFilter || "", cat = calCatOk(), F = flowsBy(10, m, acc, cat), today = todayStr();
   const first = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 1), lead = (first.getDay() + 6) % 7, days = daysIn(m);
   if (!S.txDay || S.txDay.slice(0, 7) !== m) S.txDay = today.slice(0, 7) === m ? today : "";
+  const mx = Math.max(1, ...Object.values(F.R).map(r => Math.max(0, r.out)));
   let g = '<div class="cal">' + WD.slice(1).concat(WD[0]).map((w, i) => '<div class="cal-w' + (i > 4 ? " we" : "") + '">' + esc(w) + '</div>').join("");
   for (let i = 0; i < lead; i++) g += '<div class="cal-d out"></div>';
   for (let d = 1; d <= days; d++){
     const k = m + "-" + String(d).padStart(2, "0"), r = F.R[k], wd = (lead + d - 1) % 7;
-    const inc = r ? r.inc + Math.max(0, -r.out) : 0, out = r ? Math.max(0, r.out) : 0;
+    const inc = r ? r.inc + Math.max(0, -r.out) : 0, out = r ? Math.max(0, r.out) : 0, heat = out ? Math.round(6 + 22 * Math.sqrt(out / mx)) : 0;
     g += '<button type="button" class="cal-d' + (k === today ? " today" : "") + (k === S.txDay ? " sel" : "") + (k > today ? " fut" : "") + (wd > 4 ? " we" : "") + '" data-day="' + k + '" aria-label="' + esc(dayLabel(k)) + '"><span class="cal-n">' + d + '</span>' +
       (inc ? '<span class="cal-i num">+' + cnum(inc) + '</span>' : "") + (out ? '<span class="cal-o num">' + cnum(out) + '</span>' : "") + '</button>';
   }
@@ -2459,17 +2437,11 @@ function renderAcc(){
   h += '<div class="sec-h"><span class="n">Борги</span>' + (dl.length ? '<span class="s num">' + eur(debts) + '</span>' : "") + '</div><div class="list">' +
     (dl.length ? dl.map(a => row(a)).join("") + (debts < 0 ? '<div class="row-i addrow" data-act="snow"><div class="m"><div class="t">🎯 Як швидше закрити борги</div></div></div>' : "") : '<div class="empty">Klarna, розстрочку чи кредит додайте кнопкою «Борг»: програма допоможе планувати погашення.</div>') + '</div>';
   if (closed.length) h += '<div class="sec-h"><span class="n muted">Закриті</span></div><div class="list">' + closed.map(a => row(a, true)).join("") + '</div>';
-  h += '<p class="muted" style="font-size:12.5px;margin:14px 6px">Раз на тиждень звіряйте залишок із банком: торкніться рахунку → «Звірити».</p>';
+  const stale = cash.filter(a => a.type !== "cash" && (reconAgo(a) == null || reconAgo(a) > 7));
+  h += stale.length ? '<div class="card rc-nudge">' + stale.map(a => '<div class="rc-nr" data-act="recon" data-id="' + a.id + '"><span>🏦</span><div><b data-noi18n>' + esc(a.name) + '</b><small>' + reconLabel(a) + '</small></div><button class="btn sec small" tabindex="-1">Звірити</button></div>').join("") + '</div>'
+    : cash.length ? '<p class="muted" style="font-size:12.5px;margin:14px 6px">✓ Усі рахунки звірено з банком за останній тиждень.</p>' : "";
   $("view").innerHTML = h;
-  // прогноз залишку грошей на 35 днів — під списком «Гроші»
-  for (const k in VZ) delete VZ[k]; vzHiders = [];
-  const ids = cash.map(a => a.id), lst = $("view").querySelector(".list");
-  if (ids.length && lst){
-    const W = Math.max(240, $("view").clientWidth - 32), fc = forecastHtml("fcAll", ids, W, ids.length === 1 ? -((accById(ids[0]).limit) || 0) : 0);
-    if (fc){ const d = document.createElement("div"); d.className = "card vzc fc-card"; d.dataset.act = "fcAcc"; d.dataset.id = ids.join(",");
-      d.innerHTML = '<div class="vz-h"><div><h3>Прогноз на ' + UP_DAYS + ' днів</h3><div class="vz-sub">Найменше: <b class="num' + (fc.low.bal < 0 ? " neg" : "") + '">' + eur(fc.low.bal) + '</b> (' + shortDate(fc.low.d) + ') · ' + shortDate(fc.end.d) + ': <b class="num">' + eur(fc.end.bal) + '</b></div></div></div>' + vzBox("fcAll", fc.svg) + forecastInfo(fc);
-      lst.after(d); vzBind(d); }
-  }
+  { const nd = $("view").querySelector(".rc-nudge"), l1 = $("view").querySelector(".list"); if (nd && l1) l1.after(nd); }   // нагадування про звірку — одразу під «Грошима»
 }
 
 /* ---------- Berichte: Daten ---------- */
@@ -2479,6 +2451,7 @@ let vzHiders = [], vzLastW = 0;
 let NF0 = new Intl.NumberFormat(LOC(), { maximumFractionDigits:0 }), NF1 = new Intl.NumberFormat(LOC(), { maximumFractionDigits:1 });
 const nsp = s => s.replace(/[\u00a0\u202f]/g, " ");
 const eur0 = c => HIDE ? MASK + " €" : (c < 0 ? "−" : "") + nsp(NF0.format(Math.abs(Math.round(c / 100)))) + " €";
+const k0 = c => HIDE ? MASK : nsp(NF0.format(Math.round(c / 100)));
 const plural = (n, one, few, many) => { if (LANG !== "uk") return Math.abs(n) === 1 ? one : many; const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
 const capMonth = m => { const s = MONTHS[+m.slice(5, 7) - 1]; return s[0].toUpperCase() + s.slice(1); };
 function repData(m){
@@ -2586,6 +2559,12 @@ const vzBox = (id, svg) => '<div class="vz" data-vz="' + id + '" tabindex="0" ro
 const vzSvg = (W, H, body, label) => '<svg class="vz-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(label) + '">' + body + '</svg>';
 const vzTable = (head, rows) => '<div class="vz-tbw"><table class="vz-tb"><thead><tr>' + head.map((x, i) => '<th' + (i ? ' class="r"' : "") + '>' + x + '</th>').join("") + '</tr></thead><tbody>' +
   rows.map(r => '<tr>' + r.map((x, i) => '<td' + (i ? ' class="r num"' : "") + '>' + x + '</td>').join("") + '</tr>').join("") + '</tbody></table></div>';
+function spark(vals){                        // Mini-Verlauf in der Kachel: Kontextgrau, aktueller Monat als Akzentpunkt
+  if (vals.filter(v => v).length < 2) return "";
+  const w = 60, h = 22, mx = Math.max(...vals), mn = Math.min(...vals), X = i => 4 + i / (vals.length - 1) * (w - 8), Y = v => h - 4 - (v - mn) / ((mx - mn) || 1) * (h - 8);
+  return '<svg class="spk" width="' + w + '" height="' + h + '" aria-hidden="true"><polyline points="' + vals.map((v, i) => X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(" ") +
+    '" fill="none" style="stroke:var(--v-ctx)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + X(vals.length - 1).toFixed(1) + '" cy="' + Y(vals[vals.length - 1]).toFixed(1) + '" r="3" style="fill:var(--v1)"/></svg>';
+}
 /* Tempo der Ausgaben: aufgelaufene Summe je Tag, dieser Monat (Akzent) gegen den Vormonat (Kontextgrau) */
 function debtChart(F, W){
   const ser = F.series, n = ser.length, ni = F.nowIdx;
@@ -2890,7 +2869,7 @@ function monthSum(m){
   return { m, R, prev: Pv.spend, left, top, owed };
 }
 function monthSumHtml(D, card){
-  const { m, R, prev, left, top, owed } = D;
+  const { m, R, prev, left, top, owed } = D, name = MONTHS[+m.slice(5, 7) - 1], pm = MONTHS[+addMonth(m, -1).slice(5, 7) - 1];
   const d = prev ? Math.round((R.spend - prev) / prev * 100) : null;
   return '<div class="ms-grid"><div><small>Дохід</small><b class="num">' + eur(R.inc) + '</b></div><div><small>Витрати</small><b class="num">' + eur(R.spend) + '</b></div>' +
       '<div><small>Борги сплачено</small><b class="num">' + eur(R.debt) + '</b></div><div class="' + (left < 0 ? "neg" : "pos") + '"><small>' + (left < 0 ? "Не вистачило" : "Залишилось") + '</small><b class="num">' + eur(Math.abs(left)) + '</b></div></div>' +
@@ -2912,56 +2891,6 @@ function monthSumCard(){            // перші 10 днів місяця — �
 function monthSumSheet(m){
   const D = monthSum(m);
   openSheet("Підсумок: " + monthLabel(m), D ? monthSumHtml(D, false) + '<button class="btn wide" style="margin-top:12px" data-act="sumOpen" data-id="' + m + '">Детальний звіт</button>' : '<div class="empty">За цей місяць записів немає.</div>');
-}
-/* ---------- Підказки: що незвичного у витратах ----------
-   Темп категорії проти тієї самої дати попередніх місяців, незвично великі покупки, категорії, що ростуть кілька місяців поспіль. */
-function insights(m){
-  const nowM = curMonth(), live = m === nowM, today = todayStr(), dd = live ? +today.slice(8, 10) : 0, out = [];
-  const nm = c => '<b data-noi18n>' + esc(catIcon(c) + " " + c.name) + '</b>';
-  const cats = allCats().filter(c => !c.pay);
-  // 1 темп: цей місяць до сьогодні проти тих самих днів трьох попередніх місяців
-  if (live && dd >= 3){
-    const cur = periodData([m], dd), PR = [1, 2, 3].map(k => addMonth(m, -k)).map(x => ({ full: periodData([x]), part: periodData([x], dd) })).filter(x => x.full.spend > 0);
-    if (PR.length >= 2){
-      const avg = id => PR.reduce((a, x) => a + (x.part.byCat[id] || 0), 0) / PR.length, avgT = PR.reduce((a, x) => a + x.part.spend, 0) / PR.length;
-      if (avgT > 0 && cur.spend > 0){ const d = Math.round((cur.spend - avgT) / avgT * 100);
-        if (Math.abs(d) >= 10) out.push({ t:"all", k: d > 0 ? "warn" : "ok", ic: d > 0 ? "📈" : "📉", w: 5 + Math.min(3, Math.abs(d) / 30), h: '<span>Загалом цього місяця витрачено</span> <b class="num">' + eur0(cur.spend) + '</b> · <b class="num">' + (d > 0 ? "+" : "−") + Math.abs(d) + ' %</b> <span>проти звичного на цю дату</span>' }); }
-      cats.forEach(c => { const v = cur.byCat[c.id] || 0, a = avg(c.id), d = v - a;
-        if (a >= 500 && v >= 1000 && d >= 1500 && v >= a * 1.4) out.push({ t:"pace", k:"warn", ic:"⚠️", w: 3 + Math.min(5, d / 2000), act:"repCat", id:c.id, h: nm(c) + ': <b class="num">' + eur0(v) + '</b> <span>цього місяця</span> · +' + Math.round(d / a * 100) + ' % <span>проти звичного на цю дату</span> (≈ ' + eur0(a) + ')' });
-        else if (a < 500 && v >= 3000) out.push({ t:"pace", k:"warn", ic:"🆕", w: 2 + Math.min(4, v / 3000), act:"repCat", id:c.id, h: nm(c) + ': <b class="num">' + eur0(v) + '</b> <span>цього місяця — зазвичай на цю дату тут майже нічого</span>' });
-        else if (a >= 3000 && a - v >= 3000 && v <= a * .6) out.push({ t:"down", k:"ok", ic:"👍", w: 1 + Math.min(3, (a - v) / 3000), act:"repCat", id:c.id, h: nm(c) + ': <b class="num">' + eur0(v) + '</b> · −' + Math.round((a - v) / a * 100) + ' % <span>проти звичного на цю дату</span>' });
-      });
-    }
-  }
-  // 2 незвично велика покупка: ≥ 50 € і втричі більша за звичайну (медіану) у цій категорії за пів року
-  const from = addMonth(m, -6) + "-01", mEnd = m + "-31", hist = {}, big = [];
-  for (const t of allTx()){
-    if (t.sys || t.to || t.date < from || t.date > mEnd || (live && t.date > today)) continue;
-    tparts(t).forEach(x => { if (!x.cat || x.cat === "rta" || x.amt >= 0) return; const c = catById(x.cat); if (!c || c.pay) return;
-      if (t.date.slice(0, 7) === m) big.push({ t, c, v: -x.amt }); else (hist[x.cat] = hist[x.cat] || []).push(-x.amt); });
-  }
-  const med = a => { const b = a.slice().sort((x, y) => x - y), i = b.length >> 1; return b.length % 2 ? b[i] : (b[i - 1] + b[i]) / 2; };
-  big.filter(x => x.v >= 5000 && hist[x.c.id] && hist[x.c.id].length >= 4 && x.v >= 3 * med(hist[x.c.id])).sort((a, b) => b.v - a.v).slice(0, 2).forEach(x => {
-    out.push({ t:"big", k:"info", ic:"🔎", w: 4 + Math.min(4, x.v / med(hist[x.c.id]) / 3), act:"editTx", id:x.t.id, h: '<span>Незвично велика покупка:</span> <b data-noi18n>' + esc(x.t.payee || x.t.memo || x.c.name) + '</b> <b class="num">' + eur0(x.v) + '</b> (' + nm(x.c) + ', ' + shortDate(x.t.date) + ') — <span>зазвичай тут близько</span> ' + eur0(med(hist[x.c.id])) });
-  });
-  // 3 категорія росте кілька місяців поспіль (завершені місяці)
-  const last = live ? addMonth(m, -1) : m, M4 = [3, 2, 1, 0].map(k => addMonth(last, -k)), D4 = M4.map(x => periodData([x]));
-  if (D4[0].spend > 0) cats.forEach(c => { const v = D4.map(x => x.byCat[c.id] || 0);
-    if (v[0] >= 1000 && v[1] > v[0] * 1.05 && v[2] > v[1] * 1.05 && v[3] > v[2] * 1.05 && v[3] - v[0] >= 2000) out.push({ t:"grow", k:"warn", ic:"📊", w: 4 + Math.min(3, (v[3] - v[0]) / 2000), act:"repCat", id:c.id, h: nm(c) + ' <span>росте третій місяць поспіль:</span> <span class="num">' + v.map(eur0).join(" → ") + '</span>' });
-  });
-  out.sort((a, b) => b.w - a.w);                 // з кожного виду — найважливіша, далі за вагою; не більше 6
-  const pick = [], seen = new Set();
-  out.forEach(x => { if (!seen.has(x.t)){ seen.add(x.t); pick.push(x); } });
-  out.forEach(x => { if (pick.length < 6 && !pick.includes(x)) pick.push(x); });
-  return pick.slice(0, 6).sort((a, b) => b.w - a.w);
-}
-function insightsHtml(L, max){
-  return L.slice(0, max || L.length).map(x => '<div class="ins ' + x.k + '"' + (x.act ? ' data-act="' + x.act + '" data-id="' + x.id + '"' : "") + '><i>' + x.ic + '</i><div>' + x.h + '</div></div>').join("");
-}
-function insightsCard(){                 // на екрані «Бюджет»: дві найважливіші, раз на день можна сховати
-  if (S.month !== curMonth() || S.meta.insSeen === todayStr()) return "";
-  const L = insights(curMonth()); if (!L.length) return "";
-  return '<div class="card ins-card"><div class="ins-h"><b>💡 Підказки</b><button class="linkbtn" data-act="insMore">Усі (' + L.length + ')</button><button class="iconx" data-act="insHide" aria-label="Сховати до завтра">✕</button></div>' + insightsHtml(L, 2) + '</div>';
 }
 /* ---------- Порівняння двох місяців за категоріями ---------- */
 function cmpSheet(a, b){
@@ -3026,8 +2955,6 @@ function renderRep(){
     (left > 0 ? '<div class="rp-l"><span><i style="background:var(--g4)"></i>Залишилось</span><b class="num">+' + eur(left) + pc(left) + '</b></div>' : "") +
     (R.unc.n ? '<div class="rp-unc"><span>⚠ ' + R.unc.n + " " + plural(R.unc.n, "операція", "операції", "операцій") + ' без категорії' + (R.unc.sum ? " на " + eur(R.unc.sum) : "") + ' — ще не враховані</span><button class="chip on" data-act="triage">Розібрати</button></div>' : "") +
     (S.meta.incNext ? '<div class="rp-note">Дохід з ' + S.meta.incNext + '-го числа рахується на наступний місяць.</div>' : "") + '</div>';
-  // 1б Підказки: що незвичного
-  if (P.n === 1){ const IN = insights(P.end); if (IN.length) h += '<div class="card ins-rep"><div class="vz-h"><div><h3>💡 Підказки</h3><div class="vz-sub">' + (P.end === curMonth() ? "Порівняно з тими самими днями попередніх місяців" : "Що було незвичним цього місяця") + '</div></div></div>' + insightsHtml(IN) + '</div>'; }
   // 2 Куди пішли гроші: кільце за групами, під кожною групою — її категорії
   if (R.spend > 0){
     const G = groupParts(R.byCat, R.debt > 0 ? 4 : 5), known = new Set(G.parts.flatMap(p => p.gids || [])); REP.parts = G.parts;
@@ -3045,8 +2972,8 @@ function renderRep(){
     const mx = py[0].sum; REP.payees = py.map(o => Object.keys(o.names).sort((a, b) => o.names[b] - o.names[a])[0]);
     h += '<div class="card"><div class="vz-h"><div><h3>Де витрачали найбільше</h3></div></div>' + py.map((o, i) => '<div class="rp-c" data-act="repPayee" data-id="' + i + '"><div class="rp-ch"><span>' + N(REP.payees[i]) + '</span><b class="num">' + eur(o.sum) + ' <small>' + o.n + " " + plural(o.n, "раз", "рази", "разів") + '</small></b></div><div class="rp-cb"><i style="width:' + Math.max(2, Math.round(o.sum / mx * 100)) + '%;background:var(--v2)"></i></div></div>').join("") + '</div>';
   }
-  // 4 Що змінилося (місяць проти звичного) — для завершених місяців; поточний місяць покривають «Підказки»
-  if (P.n === 1 && P.end !== curMonth()){
+  // 4 Що змінилося (місяць проти звичного)
+  if (P.n === 1){
     const prev = [1, 2, 3].map(k => addMonth(P.end, -k)), PR = prev.map(m => periodData([m])).filter(x => x.spend > 0);
     if (PR.length){
       const avg = id => PR.reduce((s, x) => s + (x.byCat[id] || 0), 0) / PR.length;
@@ -3335,6 +3262,8 @@ function txSheet(id, preset, schedId){
     ${isNew ? '<button class="btn sec wide" id="tAgain">Зберегти і додати ще</button>' + (sc ? "" : '<button type="button" class="linkbtn tpl-tg" id="tTplSave" aria-pressed="false">☆ Зберегти також як шаблон</button>') : '<button class="btn sec wide" id="tCopy">⧉ Повторити сьогодні</button>' + (t && !t.to && !t.sys && !sc ? '<button class="btn sec wide" id="tTplMk" style="margin-top:8px">⭐ Зберегти як шаблон</button>' : "") + '<button class="btn danger wide" id="tDel" style="margin-top:8px">Видалити</button>'}
     </div>
     <div id="tPick" hidden><div class="ptop"><button type="button" class="btn sec" id="tPickX">‹ Назад</button><input type="text" id="tPickQ" placeholder="Пошук категорії" autocomplete="off"></div><div id="tPickL"></div></div>`, el => {
+    if (t && !t.sys){ const ra = [accById(t.acc), t.to && accById(t.to)].find(x => x && x.recon && t.ts <= x.recon.ts && t.date <= x.recon.date);
+      if (ra){ const w = document.createElement("div"); w.className = "info rc-lock"; w.textContent = L("🔒 Операція вже звірена з банком") + " (" + shortDate(ra.recon.date) + "). " + L("Якщо змінити суму чи дату, залишок «" ) + ra.name + L("» перестане збігатися з банком."); const hd = q(el, ".hd"); if (hd) hd.after(w); else el.prepend(w); } }
     const catSel = q(el,"#tCat"), accSel = q(el,"#tAcc"), toSel = q(el,"#tTo"), repSel = q(el,"#tRep");
     let split = v.cat === "split" && v.split ? v.split.map(x => ({ cat:x.cat, amt:Math.abs(x.amt) })) : null;     // розділення на кілька категорій
     let catTouched = !isNew || !!(preset && preset.cat), autoCat = null, tplOn = false;                                   // категорію вибрано вручну / підставлено за сумою
@@ -3976,6 +3905,74 @@ function addAccSheet(presetType){
     };
   });
 }
+/* ---------- Звірка з банком ----------
+   Вводите залишок із банку → видно різницю одразу. Операції після останньої звірки можна позначати «є у виписці»:
+   непозначені — це те, що ще не пройшло банк. Підказки шукають типові причини різниці. */
+function accDelta(t, id){                 // зміна залишку рахунку від операції (у валюті рахунку)
+  const v = t.acc === id ? t.amt : t.to === id ? -t.amt : 0, cur = accCur(id); if (!cur) return v;
+  return t.fx && t.fx.cur === cur ? (v < 0 ? -1 : 1) * Math.abs(t.fx.amt) : Math.round(v * fxRate(cur));
+}
+const reconAgo = a => { const r = a && a.recon; if (!r) return null; return Math.round((new Date(todayStr() + "T12:00") - new Date(r.date + "T12:00")) / 864e5); };
+const reconLabel = a => { const n = reconAgo(a); return n == null ? "ще не звіряли" : n === 0 ? "звірено сьогодні" : n === 1 ? "звірено вчора" : "остання звірка " + shortDate(a.recon.date); };
+function reconSheet(id){
+  const a = accById(id); if (!a) return;
+  const cur = accCur(id), app = cur ? accNative(id) : accBalance(id), f = v => cur ? curStr(v, cur) : eur(v), today = todayStr(), rc = a.recon;
+  const since = allTx().filter(t => !t.hist && t.date <= today && (t.acc === id || t.to === id) && accDelta(t, id) && (rc ? t.ts > rc.ts : t.date >= addDays(today, -14)))
+    .sort((x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : y.ts - x.ts).slice(0, 80);
+  const ok = new Set(), fresh = !allTx().some(t => t.acc === id || t.to === id);
+  const title = t => esc(t.to ? (t.acc === id ? "→ " + ((accById(t.to) || {}).name || "") : "← " + ((accById(t.acc) || {}).name || "")) : t.payee || (catById(t.cat) || {}).name || t.memo || "—");
+  openSheet("Звірка з банком", `
+    <div class="card rc-top"><div><div class="muted">У програмі</div><b class="num">${f(app)}</b></div><div><div class="muted">${a.name ? esc(a.name) : ""}</div><span class="rc-last${reconAgo(a) == null || reconAgo(a) > 7 ? " old" : ""}">${reconLabel(a)}${rc ? " · " + f(rc.bal) : ""}</span></div></div>
+    <div class="f"><label for="rBank">Скільки зараз у банку${cur ? ", " + CUR[cur] : ", €"}</label><input type="text" id="rBank" inputmode="decimal" placeholder="${amtStr(Math.abs(app)) || "0,00"}" autocomplete="off"></div>
+    <label class="chk"><input type="checkbox" id="rNeg"${app < 0 ? " checked" : ""}><span>Залишок у мінусі</span></label>
+    <div id="rRes"></div>
+    ${since.length ? '<h3 class="rc-h">' + (rc ? "Операції після звірки " + shortDate(rc.date) : "Операції за 2 тижні") + '</h3><p class="muted rc-p">Позначте ті, що вже є у виписці банку. Непозначені — ще «в дорозі».</p><div class="card rc-list">' +
+      since.map(t => { const v = accDelta(t, id); return '<label class="rc-r"><input type="checkbox" data-id="' + t.id + '"><span class="rc-n"><span data-noi18n>' + title(t) + '</span><small>' + shortDate(t.date) + (t.sys ? " · " + L("коригування") : "") + '</small></span><b class="num' + (v > 0 ? " pos" : "") + '">' + (v > 0 ? "+" : "") + f(v) + '</b></label>'; }).join("") + '</div>' : ""}`, el => {
+    const bank = () => { const v = parseAmt(q(el,"#rBank").value); if (isNaN(v)) return null; const x = Math.abs(v); return q(el,"#rNeg").checked ? -x : x; };
+    const adjust = (diff, payee, sys) => {
+      if (cur){ const rt = fxRate(cur); if (!rt){ toast("Вкажіть курс " + cur); return false; }
+        putTx({ id:rid(), ts:Date.now(), date:today, amt: Math.round(diff / rt) || Math.sign(diff), acc:id, cat:"rta", payee, memo:"", sys, fx:{ cur, amt:Math.abs(diff), rate:rt } }); }
+      else putTx({ id:rid(), ts:Date.now(), date:today, amt:diff, acc:id, cat:"rta", payee, memo:"", sys });
+      return true;
+    };
+    const done = (real, msg) => { a.recon = { date: today, ts: Date.now(), bal: real }; if (a.needsCheck) delete a.needsCheck; markDirty("meta"); note("Звірено «" + a.name + "»" + (msg ? ": " + msg : "")); closeSheet(); refresh(); toast("Звірено ✓"); };
+    const hints = diff => {                // diff = банк − програма
+      const H = [], L2 = since.map(t => ({ t, v: accDelta(t, id) })), add = (ic, h, t) => { if (H.length < 3 && !H.some(x => x.t === t)) H.push({ ic, h, t }); };
+      L2.forEach((x, i) => L2.slice(i + 1).forEach(y => { if (x.v === y.v && x.v === -diff && (x.t.payee || "") === (y.t.payee || "") && Math.abs(new Date(x.t.date) - new Date(y.t.date)) <= 3 * 864e5) add("⧉", "<span>Записано двічі?</span> <b data-noi18n>" + title(y.t) + "</b> " + f(y.v) + " · " + shortDate(x.t.date) + " / " + shortDate(y.t.date), y.t); }));
+      L2.filter(x => !ok.has(x.t.id) && x.v === -diff && !H.some(h => h.t && h.t.payee === x.t.payee && accDelta(h.t, id) === x.v)).forEach(x => add("⏳", "<span>Ще не пройшла в банку?</span> <b data-noi18n>" + title(x.t) + "</b> " + f(x.v) + " · " + shortDate(x.t.date), x.t));
+      L2.filter(x => 2 * x.v === -diff).forEach(x => add("±", "<span>Може, неправильний знак (дохід замість витрати)?</span> <b data-noi18n>" + title(x.t) + "</b> " + f(x.v), x.t));
+      if (!H.length){ const U = L2.filter(x => !ok.has(x.t.id)).slice(0, 40);
+        U.forEach((x, i) => U.slice(i + 1).forEach(y => { if (H.length < 1 && x.v + y.v === -diff) H.push({ ic:"⏳", h:"<span>Разом ще не пройшли в банку?</span> <b data-noi18n>" + title(x.t) + "</b> " + f(x.v) + " + <b data-noi18n>" + title(y.t) + "</b> " + f(y.v) }); })); }
+      return H;
+    };
+    const paint = () => {
+      const real = bank(), box = q(el,"#rRes");
+      const unc = since.filter(t => !ok.has(t.id)).reduce((x, t) => x + accDelta(t, id), 0), cnt = ok.size;
+      if (real == null){ box.innerHTML = '<p class="muted rc-p">Відкрийте банківський додаток і впишіть залишок, який там показано зараз.</p>'; return; }
+      const diff = real - app, diffCl = real - (app - unc);
+      if (!diff){ box.innerHTML = '<div class="rc-ok">✓ Усе сходиться</div><button class="btn wide" id="rDone">Підтвердити звірку</button>'; q(el,"#rDone").onclick = () => done(real); return; }
+      if (cnt && !diffCl){ box.innerHTML = '<div class="rc-ok">✓ Сходиться без непозначених операцій</div><p class="muted rc-p">Ще «в дорозі»: ' + (since.length - cnt) + ' (' + f(unc) + '). Це нормально — нічого виправляти не треба.</p><button class="btn wide" id="rDone">Підтвердити звірку</button>';
+        q(el,"#rDone").onclick = () => done(real, L("без операцій «в дорозі»")); return; }
+      if (fresh){                          // новий рахунок: просто записати початковий залишок
+        box.innerHTML = '<div class="rc-diff"><span>Різниця</span><b class="num ' + (diff > 0 ? "pos" : "neg") + '">' + (diff > 0 ? "+" : "") + f(diff) + '</b></div><button class="btn wide" id="rStart" style="margin-top:10px">Зберегти як початковий залишок</button><p class="muted rc-p">Гроші з’являться в «Готово до розподілу».</p>';
+        q(el,"#rStart").onclick = () => { q(el,"#rStart").disabled = true; adjust(diff, "Початковий баланс", "start"); done(real, f(real)); }; return;
+      }
+      const H = hints(diff);
+      box.innerHTML = '<div class="rc-diff"><span>Різниця</span><b class="num ' + (diff > 0 ? "pos" : "neg") + '">' + (diff > 0 ? "+" : "") + f(diff) + '</b></div>' +
+        '<p class="muted rc-p">' + (diff > 0 ? "У банку більше, ніж у програмі: можливо, не записано дохід чи повернення." : "У банку менше, ніж у програмі: можливо, не записано витрату, комісію чи списання.") + '</p>' +
+        (H.length ? '<div class="card rc-hints"><div class="rc-ht">Можлива причина</div>' + H.map(x => '<div class="rc-hint"' + (x.t ? ' data-tx="' + x.t.id + '"' : "") + '><i>' + x.ic + '</i><div>' + x.h + '</div>' + (x.t ? '<span class="rc-go">›</span>' : "") + '</div>').join("") + '</div>' : "") +
+        '<button class="btn wide" id="rMiss">＋ Записати пропущену операцію (' + (diff > 0 ? "+" : "") + f(diff) + ')</button>' +
+        '<button class="btn sec wide" id="rAdj" style="margin-top:8px">Просто виправити залишок на ' + (diff > 0 ? "+" : "") + f(diff) + '</button>' +
+        '<p class="muted rc-p" style="margin-top:6px">«Виправити» додасть коригування в «Готово до розподілу» — без категорії.</p>';
+      box.querySelectorAll("[data-tx]").forEach(n => n.onclick = () => { closeSheet(); setTimeout(() => txSheet(n.dataset.tx), 0); });
+      q(el,"#rMiss").onclick = () => { closeSheet(); const amt = cur ? Math.round(diff / (fxRate(cur) || 1)) : diff; setTimeout(() => txSheet(null, { kind: diff > 0 ? "in" : "out", amt, acc: id, date: today }), 0); };
+      q(el,"#rAdj").onclick = () => { if (adjust(diff, "Коригування при звірці", "adj")) done(real, (diff > 0 ? "+" : "") + f(diff)); };
+    };
+    q(el,"#rBank").addEventListener("input", paint); q(el,"#rNeg").onchange = paint;
+    el.querySelectorAll(".rc-r input").forEach(c => c.onchange = () => { if (c.checked) ok.add(c.dataset.id); else ok.delete(c.dataset.id); haptic(); paint(); });
+    paint(); setTimeout(() => { try { q(el,"#rBank").focus(); } catch(_){} }, 250);
+  });
+}
 function accSheet(id){
   const a = accById(id), bal = accBalance(id), d = !!(a.payCat && catById(a.payCat)), fu = futureOf(id), cur = d ? null : accCur(id), nat = cur ? accNative(id) : 0, rt = cur ? fxRate(cur) : 0;
   const fxd = cur && rt ? Math.round(nat / rt) - bal : 0;          // курсова різниця: скільки в євро зараз проти записаного
@@ -3983,8 +3980,8 @@ function accSheet(id){
   openSheet(a.name, `
     <div class="card" style="text-align:center"><div class="muted" style="font-size:12.5px">${d ? "Борг зараз" : "Залишок за записами"}</div><div class="big num"${bal < 0 ? ' style="color:var(--neg)"' : ""}>${cur ? curStr(nat, cur) : eur(d ? -bal : bal)}</div>${cur ? '<div class="muted num" style="font-size:12.5px;margin-top:2px">У бюджеті: ' + eur(bal) + (rt ? ' · курс 1 € = ' + rateStr(rt) + " " + CUR[cur] : "") + '</div>' + (Math.abs(fxd) >= 100 ? '<div class="fxd">За поточним курсом це ' + eur(bal + fxd) + ' (' + (fxd > 0 ? "+" : "") + eur(fxd) + ')<button class="btn sec small" id="aFxAdj">Врахувати курсову різницю</button></div>' : "") : ""}${fu ? '<div class="muted" style="font-size:12.5px;margin-top:2px">Після майбутніх операцій (з ' + shortDate(fu.next) + '): ' + eur(d ? -accBalance(id, true) : accBalance(id, true)) + '</div>' : ""}${d ? '<div class="muted" style="font-size:13px;margin-top:4px">Зарезервовано в бюджеті: <span class="num">' + eur(p.available) + '</span>' + (auto ? "<br>Автоплатіж: " + eur(-auto.amt) + ", " + FREQ[auto.freq].toLowerCase() + ", наступний " + shortDate(auto.next) : "") + '</div>' : ""}</div>
     ${d && !a.closed ? '<button class="btn wide" id="aPay" style="margin-bottom:8px">Записати платіж</button><div class="row" style="margin-bottom:14px"><button class="btn sec" id="aAuto">🔁 ' + (auto ? "Змінити автоплатіж" : "Автоплатіж") + '</button><button class="btn sec" id="aBuy">Покупка в борг</button></div>' : ""}
-    <div class="f"><label>${d ? "Звірити: скільки ви винні за даними кредитора, €" : "Звірити: скільки зараз на рахунку в банку, " + (cur ? CUR[cur] : "€")}</label><div class="row"><input type="text" id="rBal" inputmode="decimal" placeholder="${amtStr(Math.abs(cur ? nat : bal)) || "0,00"}"><button class="btn" style="flex:none" id="rOk">Звірити</button></div></div>
-    ${d ? "" : '<label class="chk"><input type="checkbox" id="rNeg"' + ((cur ? nat : bal) < 0 ? " checked" : "") + '><span>Залишок у мінусі</span></label>'}
+    ${d ? '<div class="f"><label>Звірити: скільки ви винні за даними кредитора, €</label><div class="row"><input type="text" id="rBal" inputmode="decimal" placeholder="' + (amtStr(Math.abs(bal)) || "0,00") + '"><button class="btn" style="flex:none" id="rOk">Звірити</button></div></div>'
+        : '<button class="btn wide" id="aRecon" style="margin-bottom:8px">🏦 Звірити з банком</button><div class="muted rc-sub' + (reconAgo(a) == null || reconAgo(a) > 7 ? " old" : "") + '">' + reconLabel(a) + '</div>'}
     <button class="btn sec wide" id="aTx">☰ Транзакції рахунку</button>
     ${a.closed ? "" : '<div class="row" style="margin-top:8px">' + (d ? "" : '<button class="btn sec" id="aUp">📅 Найближчі платежі</button>') + '<label class="btn sec" style="text-align:center">⬆ Виписка CSV<input type="file" id="aCsv" accept=".csv,text/csv,text/plain,text/comma-separated-values" hidden></label></div>'}
     <div class="sep"></div>
@@ -3993,7 +3990,8 @@ function accSheet(id){
     ${d ? "" : '<div class="f"><label for="aCur">Валюта рахунку</label><select id="aCur">' + curOptions(a.cur || "EUR") + '</select></div><div class="f fx-rate" id="aRateF"' + (cur ? "" : " hidden") + '><span>1 € =</span><input type="text" inputmode="decimal" id="aRate" aria-label="Курс" value="' + (rt ? rateStr(rt) : "") + '"><b id="aRateSym">' + (cur ? CUR[cur] : "") + '</b><button type="button" class="btn sec small" id="aRateGet">Курс сьогодні</button></div>'}
     ${a.type === "debt" ? "" : '<div class="f"><label>Кредитний ліміт (Dispo / ліміт картки), €</label><input type="text" id="aLim" inputmode="decimal" placeholder="немає" value="' + (a.limit ? amtStr(a.limit) : "") + '"></div>'}
     <div class="row"><button class="btn sec" id="aSave">Зберегти</button><button class="btn ${a.closed ? "sec" : "danger"}" id="aClose">${a.closed ? "Відкрити знову" : "Закрити рахунок"}</button></div>`, el => {
-    q(el,"#rOk").onclick = () => {
+    if (q(el,"#aRecon")) q(el,"#aRecon").onclick = () => { closeSheet(); setTimeout(() => reconSheet(id), 0); };
+    if (q(el,"#rOk")) q(el,"#rOk").onclick = () => {
       let real = parseAmt(q(el,"#rBal").value); if (isNaN(real)) return toast("Введіть суму");
       real = Math.abs(real); if (d || q(el,"#rNeg").checked) real = -real;
       if (a.needsCheck){ delete a.needsCheck; markDirty("meta"); }
@@ -4133,6 +4131,7 @@ function triageSheet(){
       if (sug) q(el,"#trYes").onclick = () => apply([t.id], sug);
       if (q(el,"#trBulk")) q(el,"#trBulk").onclick = () => {
         const g = {}; sugAll.forEach(([x, c]) => (g[c] = g[c] || []).push(x));
+        const lines = Object.keys(g).sort((a, b) => g[b].length - g[a].length).map(c => catLabel(c) + " — " + g[c].length);
         openSheet("Розкласти за підказками", '<p>' + sugAll.length + ' ' + plural(sugAll.length, "операцію", "операції", "операцій") + ' буде розкладено так:</p><div class="card lst" style="padding:4px 16px">' +
           Object.keys(g).sort((a, b) => g[b].length - g[a].length).map(c => '<div class="kv"><span>' + esc(catLabel(c)) + '</span><b class="num">' + g[c].length + '</b></div>').join("") +
           '</div><p class="muted" style="font-size:13px">Програма запам’ятає вибір для цих одержувачів. Скасувати можна кнопкою ↩︎.</p><div class="row"><button class="btn sec" data-x>Скасувати</button><button class="btn" id="bOk">Розкласти</button></div>', el2 => el2.querySelector("#bOk").onclick = () => {
@@ -4181,16 +4180,15 @@ function csvRows(text, sep){
 function csvAmt(v){
   let x = String(v == null ? "" : v).replace(/[\s\u00a0€]|EUR/gi, ""); if (!x || !/\d/.test(x)) return null;
   const neg = /^[-−]|[-−]$/.test(x); x = x.replace(/[-−+]/g, "");
-  if (x.lastIndexOf(",") > x.lastIndexOf(".") || /^\d{1,3}(\.\d{3})+$/.test(x)) x = x.replace(/\./g, "").replace(",", "."); else x = x.replace(/,/g, "");   // «1.234» — тисячі, не 1,23
+  if (x.lastIndexOf(",") > x.lastIndexOf(".")) x = x.replace(/\./g, "").replace(",", "."); else x = x.replace(/,/g, "");
   const n = parseFloat(x); return isFinite(n) ? Math.round(n * 100) * (neg ? -1 : 1) : null;
 }
 function csvDate(v){
-  const x = String(v || "").trim(); let m, y, mo, d;
-  if ((m = x.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})/))){ y = m[3].length === 2 ? "20" + m[3] : m[3]; mo = +m[2]; d = +m[1]; }
-  else if ((m = x.match(/^(\d{4})-(\d{2})-(\d{2})/))){ y = m[1]; mo = +m[2]; d = +m[3]; }
-  else if ((m = x.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))){ y = m[3]; mo = +m[1]; d = +m[2]; if (mo > 12){ mo = +m[2]; d = +m[1]; } }   // 31/12/2026 — день спереду
-  else return null;
-  return y.length === 4 && mo >= 1 && mo <= 12 && d >= 1 && d <= daysIn(y + "-" + pad2(mo)) ? y + "-" + pad2(mo) + "-" + pad2(d) : null;
+  const x = String(v || "").trim(); let m;
+  if ((m = x.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})/))) return (m[3].length === 2 ? "20" + m[3] : m[3]) + "-" + pad2(+m[2]) + "-" + pad2(+m[1]);
+  if ((m = x.match(/^(\d{4})-(\d{2})-(\d{2})/))) return m[1] + "-" + m[2] + "-" + m[3];
+  if ((m = x.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) return m[3] + "-" + pad2(+m[1]) + "-" + pad2(+m[2]);
+  return null;
 }
 function csvParse(text){
   text = text.replace(/^\uFEFF/, "");
@@ -4483,7 +4481,7 @@ function settingsSheet(){
     q(el,"#sTpl").onclick = tplSheet; q(el,"#sShort").onclick = shortcutSheet;
     q(el,"#sRules").onclick = () => rulesSheet();
     q(el,"#sFresh").onclick = freshSheet;
-    q(el,"#sExp").onclick = exportBackup; q(el,"#sMove").onclick = transferSheet;
+    q(el,"#sExp").onclick = exportBackup; q(el,"#sMove").onclick = moveSheet;
     q(el,"#sBank").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f){ closeSheet(); csvImport(f); } };
     q(el,"#sCsv").onclick = () => {
       const H = { uk:["Дата","Рахунок","Одержувач","Категорія","Нотатка","Сума"], de:["Datum","Konto","Empfänger","Kategorie","Notiz","Betrag"], en:["Date","Account","Payee","Category","Memo","Amount"] };
@@ -4511,11 +4509,7 @@ function settingsSheet(){
       S.meta = null; undoOff = false;
       undoStack.length = 0; redoStack.length = 0; committed = { meta:null, tx:{} };
       if (store.kind === "db") (async () => { while (saving) await new Promise(r => setTimeout(r, 100)); try { await store.metaRef.delete(); } catch(_){} })();
-      else {
-        clearTimeout(saveTimer); dirty.clear();
-        try { [LS_KEY, LS_BAK, LS_INFO].forEach(k => localStorage.removeItem(k)); } catch(_){}
-        if (NATIVE) nativeSave("");      // порожній файл: nativeLoad поверне null, і старі дані не підхопляться під час запуску
-      }
+      else { clearTimeout(saveTimer); dirty.clear(); try { localStorage.removeItem(LS_KEY); } catch(_){} }
       refresh();
     });
   });
@@ -4630,7 +4624,7 @@ function nextStep(C){
   const tip = (cls, text, act, label, id) => '<div class="tip ' + cls + '"><div class="tt">' + text + '</div><button class="btn small" data-act="' + act + '"' + (id ? ' data-id="' + id + '"' : "") + '>' + label + '</button></div>';
   const cashAccs = S.meta.accounts.filter(a => !a.closed && !(a.payCat && catById(a.payCat)));
   if (cashAccs.length && !allTx().some(t => !t.hist && cashAccs.some(a => a.id === t.acc || a.id === t.to)))
-    return tip("", "<b>Почніть із залишку.</b> Вкажіть, скільки грошей зараз на рахунку «" + esc(cashAccs[0].name) + "»: після цього їх можна розподіляти.", "openAcc", "Ввести", cashAccs[0].id);
+    return tip("", "<b>Почніть із залишку.</b> Вкажіть, скільки грошей зараз на рахунку «" + esc(cashAccs[0].name) + "»: після цього їх можна розподіляти.", "recon", "Ввести", cashAccs[0].id);
   if (C.rta < 0){
     if (allCats().some(c => !c.hidden && C.per[c.id].available > 0)) return tip("neg", "<b>Розподілено на " + eur(-C.rta) + " більше, ніж є.</b> Заберіть цю суму з якоїсь категорії.", "fixRta", "Виправити");
     return '<div class="tip neg"><div class="tt"><b>У «Готово до розподілу» мінус ' + eur(-C.rta) + '.</b> Грошей на рахунках менше, ніж уже витрачено: наступний дохід спершу покриє цю суму.</div></div>';
@@ -4721,9 +4715,8 @@ document.addEventListener("click", e => {
     case "sumOpen": closeSheet(); S.repP = "m"; S.month = id; S.tab = "rep"; window.scrollTo(0, 0); refresh(); break;
     case "sumSheet": monthSumSheet(id); break;
     case "txPrev": S.txM = addMonth(S.txM || curMonth(), -1); S.txLimit = 60; renderTx(); break;
+    case "recon": reconSheet(id); break;
     case "cmpMonths": cmpSheet(id); break;
-    case "insMore": closeSheet(); S.repP = "m"; S.month = curMonth(); S.tab = "rep"; window.scrollTo(0, 0); refresh(); setTimeout(() => { const c = $("view").querySelector(".ins-rep"); if (c) c.scrollIntoView({ block:"start" }); }, 60); break;
-    case "insHide": S.meta.insSeen = todayStr(); markDirty("meta"); refresh(); toast("Підказки сховано до завтра"); break;
     case "calCatX": S.calCat = ""; renderTx(); break;
     case "txYPrev": S.txY = String(+(S.txY || todayStr().slice(0, 4)) - 1); renderTx(); break;
     case "txYNext": S.txY = String(+(S.txY || todayStr().slice(0, 4)) + 1); renderTx(); break;
@@ -4854,102 +4847,6 @@ function worthSheet(){
     const ser = worthSeries(12); if (ser.length >= 2) q(el, "#wsTb").innerHTML = vzTable([ser[0].wk ? "Дата" : "Місяць", "Гроші", "Борги", "Чиста"], ser.slice().reverse().map(x => [x.tt, eur(x.money), eur(x.owed), eur(x.net)]));
   });
 }
-/* ---------- Прогноз залишку по днях (майбутні операції й регулярні платежі) ---------- */
-/* ---------- Прогноз залишку ----------
-   Заплановане (майбутні операції, регулярні платежі) + оцінка з історії: звичний дохід (зарплата), платежі за планами боргів,
-   витрати, що повторюються щомісяця, і звичайні щоденні витрати. */
-function fcEstimates(ids, N){
-  const today = todayStr(), until = addDays(today, N), set = new Set(ids), nowM = curMonth(), out = [];
-  const done = [1, 2, 3].map(k => addMonth(nowM, -k)), from = done[2] + "-01";
-  const key = t => merchKey(t) || "#" + (t.cat || "");
-  const schedKeys = new Set(S.meta.sched.filter(x => x.next && FREQ[x.freq]).map(x => merchKey({ payee: x.payee || "", memo: x.memo || "" })).filter(Boolean));
-  const futureKeys = allTx().filter(t => t.date > today && t.date <= addDays(until, 10)).map(t => [key(t), t.date]);
-  const med = a => { const b = a.slice().sort((x, y) => x - y), i = b.length >> 1; return b.length % 2 ? b[i] : Math.round((b[i - 1] + b[i]) / 2); };
-  const G = {};                                   // payee → { inc|exp, months: { m: { sum, day } }, name }
-  const L = allTx().filter(t => !t.sys && !t.to && t.date >= from && t.date <= today && set.has(t.acc) && t.amt && !(catById(t.cat) || {}).pay);
-  L.forEach(t => {
-    const inc = t.amt > 0 && t.cat === "rta", exp = t.amt < 0; if (!inc && !exp) return;
-    const k = (inc ? "+" : "-") + key(t), g = G[k] = G[k] || { inc, months:{}, name: t.payee || t.memo || (catById(t.cat) || {}).name || "", cat:t.cat }, m = t.date.slice(0, 7);
-    const e = g.months[m] = g.months[m] || { sum:0, n:0, day:+t.date.slice(8, 10) }; e.sum += Math.abs(t.amt); e.n++; e.day = Math.min(e.day, +t.date.slice(8, 10));
-  });
-  const recur = new Set();
-  for (const k in G){
-    const g = G[k], hit = done.filter(m => g.months[m]), need = g.inc ? 2 : 3; if (hit.length < need || hit.some(m => g.months[m].n > 2)) continue;   // магазин, куди ходите часто, — не регулярний платіж
-    const sums = hit.map(m => g.months[m].sum), amt = med(sums); if (!amt || sums.some(v => Math.abs(v - amt) > amt * (g.inc ? .5 : .3))) continue;
-    if (!g.inc && amt < 500) continue;              // дрібні покупки (кава щодня) — це щоденні витрати, а не регулярний платіж
-    recur.add(k); const pk = k.slice(1); if (schedKeys.has(pk)) continue;
-    const day = med(hit.map(m => g.months[m].day));
-    for (let mm = nowM; mm <= until.slice(0, 7); mm = addMonth(mm, 1)){
-      if (mm === nowM && g.months[nowM]) continue;  // цього місяця вже було
-      let d = mm + "-" + String(Math.min(day, daysIn(mm))).padStart(2, "0");
-      if (d <= today){ if (mm !== nowM || d < addDays(today, -5)) continue; d = addDays(today, 1); }   // запізнюється на кілька днів — чекаємо завтра
-      if (d > until || futureKeys.some(([fk, fd]) => fk === pk && Math.abs(daysBetween(fd, d)) <= 10)) continue;
-      out.push({ date:d, d: g.inc ? amt : -amt, est: g.inc ? "inc" : "rec", name: g.name });
-    }
-  }
-  // борги з планом без автоплатежу: звичний день оплати і рахунок, з якого платили
-  const F = debtForecast(), P = compute(nowM).per;
-  if (F) F.debts.forEach(dd => {
-    if (!dd.plan || dd.plan.auto || dd.owed <= 0) return;
-    const last = allTx().filter(t => t.to === dd.a.id && !t.sys && t.amt < 0 && t.date <= today).sort((x, y) => x.date < y.date ? 1 : -1)[0];
-    const src = last ? last.acc : ids.length === 1 ? ids[0] : null; if (!src || !set.has(src)) return;
-    const day = last ? +last.date.slice(8, 10) : 1; let left = dd.owed;
-    for (let mm = nowM; mm <= until.slice(0, 7) && left > 0; mm = addMonth(mm, 1)){
-      if (mm < dd.plan.from) continue;
-      let amt = Math.min(left, dd.plan.amt); if (mm === nowM) amt = Math.min(left, Math.max(0, dd.plan.amt - ((P[dd.a.payCat] || {}).paid || 0)));
-      if (amt <= 0) continue; left -= amt;
-      let d = mm + "-" + String(Math.min(day, daysIn(mm))).padStart(2, "0"); if (d <= today) d = addDays(today, 1);
-      if (d > until) continue;
-      if (allTx().some(t => t.to === dd.a.id && t.date > today && t.date.slice(0, 7) === mm)) continue;   // платіж уже внесено наперед
-      out.push({ date:d, d:-amt, est:"debt", name: dd.a.name });
-    }
-  });
-  // щоденні витрати: медіана витрат за завершені місяці без регулярних платежів
-  const mon = {}; L.forEach(t => { const m = t.date.slice(0, 7); if (!done.includes(m)) return; const k = (t.amt > 0 && t.cat === "rta" ? "+" : "-") + key(t);
-    if (recur.has(k) || schedKeys.has(k.slice(1)) || t.cat === "rta") return; mon[m] = (mon[m] || 0) - t.amt; });
-  const ms = done.filter(m => mon[m] > 0), daily = ms.length >= 2 ? Math.max(0, Math.round(med(ms.map(m => mon[m] / daysIn(m))))) : 0;
-  return { ev: out.sort((a, b) => a.date < b.date ? -1 : 1), daily };
-}
-const daysBetween = (a, b) => Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 864e5);
-function dailyForecast(ids, days){
-  const today = todayStr(), set = new Set(ids), N = days || UP_DAYS; let bal = ids.reduce((x, id) => x + accBalance(id), 0), plan = bal;
-  const ev = upcomingEvents(N).map(e => ({ date: e.date, d: (set.has(e.acc) ? e.amt : 0) - (e.to && set.has(e.to) ? e.amt : 0), name: e.sched ? e.sched.payee || "" : e.tx ? e.tx.payee || "" : "", sched: !!e.sched })).filter(e => e.d);
-  const E = fcEstimates(ids, N), pts = [];
-  for (let i = 0; i <= N; i++){
-    const d = addDays(today, i);
-    ev.forEach(e => { if (e.date === d){ bal += e.d; plan += e.d; } });
-    E.ev.forEach(e => { if (e.date === d) bal += e.d; });
-    if (i > 0) bal -= E.daily;
-    pts.push({ d, bal, plan });
-  }
-  return { pts, ev: ev.length, est: E.ev, daily: E.daily, sch: ev };
-}
-function forecastHtml(id, ids, W, floor){
-  const F = dailyForecast(ids); if (!F.ev && !F.est.length && !F.daily) return "";
-  const p = F.pts, n = p.length; let lo = 0; p.forEach((x, i) => { if (x.bal < p[lo].bal) lo = i; });
-  const two = F.est.length || F.daily;
-  const evOn = d => F.sch.filter(e => e.date === d).map(e => ({ n: e.name || "Заплановано", v: e.d })).concat(F.est.filter(e => e.date === d).map(e => ({ n: (e.name || "") + " ≈", v: e.d })));
-  const svg = lineVz(id, { W, H: 160, n, series:[{ color:"var(--v1)", vals: p.map(x => x.bal) }].concat(two ? [{ color:"var(--muted)", vals: p.map(x => x.plan), fcFrom:0 }] : []), ref: floor ? { v: floor } : null, fill: true,
-    mark: { i: lo, s: 0, text: (p[lo].bal < (floor || 0) ? "⚠ " : "мін. ") + eur0(p[lo].bal) }, start: lo, label: "Прогноз залишку по днях",
-    xLab: i => i === 0 ? "сьогодні" : shortDate(p[i].d), tip: i => ({ title: dayLabel(p[i].d), rows: [{ color:"var(--v1)", value: eur(p[i].bal), name:"очікуваний залишок" }]
-      .concat(two ? [{ color:"var(--muted)", value: eur(p[i].plan), name:"лише заплановане" }] : []).concat(evOn(p[i].d).slice(0, 3).map(e => ({ color:"transparent", value: (e.v > 0 ? "+" : "") + eur(e.v), name: e.n }))) }) });
-  return { svg, low: p[lo], end: p[n - 1], F };
-}
-function forecastInfo(fc){                 // що саме враховано: коротко, по групах
-  const F = fc.F, N = fc.F.pts.length - 1, rows = [];
-  const row = (ic, t, sub, v, est) => '<div class="fc-r"><span class="fc-i">' + ic + '</span><span class="fc-n"><span>' + t + '</span>' + (sub ? '<small>' + sub + '</small>' : "") + '</span><b class="num' + (v > 0 ? " pos" : "") + '">' + (est ? "≈ " : "") + (v > 0 ? "+" : "−") + eur(Math.abs(v)) + '</b></div>';
-  const dates = L2 => { const u = [...new Set(L2.map(e => e.date))]; return u.slice(0, 3).map(shortDate).join(", ") + (u.length > 3 ? "…" : ""); };
-  const sum = L2 => L2.reduce((x, e) => x + e.d, 0);
-  if (F.sch.length) rows.push(row("📅", L("Заплановано"), F.sch.length + " · " + dates(F.sch), sum(F.sch)));
-  const inc = {}; F.est.filter(e => e.est === "inc").forEach(e => (inc[e.name] = inc[e.name] || []).push(e));
-  for (const k in inc) rows.push(row("💶", '<span data-noi18n>' + esc(k || L("Дохід")) + '</span>', dates(inc[k]), sum(inc[k]), true));
-  const rec = F.est.filter(e => e.est === "rec"), dbt = F.est.filter(e => e.est === "debt");
-  if (rec.length) rows.push(row("🔁", L("Щомісячні платежі"), [...new Set(rec.map(e => e.name))].length + " · " + dates(rec), sum(rec), true));
-  if (dbt.length) rows.push(row("🧾", L("Платежі за боргами"), [...new Set(dbt.map(e => e.name))].length + " · " + dates(dbt), sum(dbt), true));
-  if (F.daily) rows.push(row("🛒", L("Звичайні витрати"), eur(F.daily) + " " + L("на день"), -F.daily * N, true));
-  return (rows.length ? '<div class="fc-l">' + rows.join("") + '</div>' : "") +
-    (F.est.length || F.daily ? '<p class="muted fc-note">≈ — оцінка з ваших операцій за останні 3 місяці. Пунктир — лише заплановане.</p>' : "");
-}
 /* ---------- Регулярні платежі в місяць і рік; що подорожчало ---------- */
 const FREQ_K = { weekly:52/12, biweekly:26/12, monthly:1, quarterly:1/3, yearly:1/12 };
 function schedStats(){
@@ -5003,13 +4900,13 @@ async function unpackData(str){
 function askImport(o, src){
   if (!o || !o.meta || !o.tx || !Array.isArray(o.meta.groups)) return toast("Це не схоже на дані цієї програми");
   const n = Object.values(o.tx).reduce((x, a) => x + (Array.isArray(a) ? a.length : 0), 0);
-  openSheet("Перенести дані", '<p style="margin-top:0">У ' + esc(src) + ': ' + (o.meta.accounts || []).length + ' ' + plural((o.meta.accounts || []).length, "рахунок", "рахунки", "рахунків") + ', ' + n + ' ' + plural(n, "операція", "операції", "операцій") + (o.exported ? ', збережено ' + new Date(o.exported).toLocaleDateString(LOC()) : "") + '.</p>' +
+  openSheet("Перенести дані", '<p style="margin-top:0">У ' + esc(src) + ': ' + o.meta.accounts.length + ' ' + plural(o.meta.accounts.length, "рахунок", "рахунки", "рахунків") + ', ' + n + ' ' + plural(n, "операція", "операції", "операцій") + (o.exported ? ', збережено ' + new Date(o.exported).toLocaleDateString(LOC()) : "") + '.</p>' +
     '<button class="btn wide" id="mvRep">Замінити все цими даними</button><p class="muted" style="font-size:13px;margin:6px 4px 14px">Поточні дані на цьому пристрої зникнуть і стануть такими самими, як там. Підходить, щоб почати користуватися новою версією.</p>' +
     '<button class="btn sec wide" id="mvMerge">Додати до моїх</button><p class="muted" style="font-size:13px;margin:6px 4px 0">Нічого не видаляється: додадуться рахунки, категорії й операції, яких тут ще немає.</p>', el => {
     q(el, "#mvRep").onclick = () => loadState(o, "Дані перенесено"); q(el, "#mvMerge").onclick = () => mergeState(o, "Додано перенесені дані");
   });
 }
-function transferSheet(){
+function moveSheet(){
   const here = store.kind === "db" ? "у Claude" : NATIVE ? "у програмі" : "на сайті";
   openSheet("Перенести дані", '<p class="muted" style="margin:0 0 12px;font-size:14px">Сайт і версія в Claude зберігають дані окремо. Скопіюйте все тут і вставте там — або навпаки. Ви зараз ' + here + '.</p>' +
     '<h3 class="lh" style="margin-top:4px">Звідси</h3><div class="card lst"><button type="button" class="li" id="mvCopy"><i>' + IC.down + '</i><span class="t">Скопіювати всі дані<small>Код потрапить у буфер обміну — вставте його в іншій версії</small></span></button>' +
@@ -5300,7 +5197,7 @@ let vzRz; window.addEventListener("resize", () => { clearTimeout(vzRz); vzRz = s
 document.addEventListener("visibilitychange", () => { if (document.hidden && dirty.size) flush(); });
 
 init();
-if (window.__expose) window.__app = { S, accBalance, allTx, findTx, catById, allCats, compute, undoLast, putTx, todayStr, refresh, workStr, setHide, worthSeries, schedStats, dailyForecast, amtCat, packData, unpackData, accNative, insights, periodData, cmpSheet, txSheet, accSheet, closeSheet };   // nur für automatische Tests
+if (window.__expose) window.__app = { S, accBalance, allTx, findTx, catById, allCats, compute, undoLast, putTx, todayStr, refresh, workStr, setHide, worthSeries, schedStats, amtCat, packData, unpackData, accNative, periodData, cmpSheet, txSheet, accSheet, closeSheet, reconSheet };   // nur für automatische Tests
 })();
 </script>
 <script>
