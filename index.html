@@ -931,6 +931,20 @@ body:not(.apple) .sheet .card.lst{background:var(--card2)}
 /* ---------- Огляди: гроші й борги, прогноз, регулярні ---------- */
 .hero-lnk{display:block;margin:10px auto 0;font-size:14px}
 body.apple .hero-lnk{margin:10px 0 0}
+.arch-h{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink,inherit);padding:18px 6px 8px;cursor:pointer}
+.arch-h span:first-child{flex:1;text-align:left}.arch-h svg{width:12px;height:8px;transition:transform .2s;color:var(--muted)}.arch-h.on svg{transform:rotate(180deg)}
+.arch-d{font-size:12px!important;color:var(--muted)}.arch-tip{font-size:12px;margin:8px 6px}
+.arch-b{border:0;background:var(--soft);color:var(--ink,inherit);font:inherit;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;margin-left:6px;cursor:pointer;vertical-align:1px}
+.cele{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:celeIn .25s ease both}
+.cele.out{animation:celeOut .25s ease both}.cele canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cele-c{position:relative;width:min(340px,86vw);background:var(--card,#fff);border-radius:28px;padding:26px 22px 14px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:celePop .5s cubic-bezier(.2,1.4,.4,1) both}
+.cele-e{font-size:64px;line-height:1;animation:celeBounce 1.2s ease .3s both}.cele h2{margin:10px 0 4px;font-size:28px}.cele-t{margin:0 0 14px;font-size:16px}
+.cele-s{display:flex;justify-content:center;gap:18px;margin:4px 0 12px}.cele-s div{display:flex;flex-direction:column}.cele-s b{font-size:20px}.cele-s span{font-size:12px;color:var(--muted)}
+.cele-m{font-size:14px;color:var(--muted);margin:0 0 14px}.cele .btn{margin-bottom:8px}.cele .linkbtn{margin:4px auto 0;display:block}
+@keyframes celeIn{from{opacity:0}to{opacity:1}}@keyframes celeOut{to{opacity:0}}
+@keyframes celePop{from{transform:scale(.6) translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes celeBounce{0%{transform:scale(.3) rotate(-20deg)}50%{transform:scale(1.25) rotate(10deg)}75%{transform:scale(.95)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.cele,.cele-c,.cele-e{animation:none}}
 .rc-lock{margin-bottom:10px;font-size:13px}
 .rc-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.rc-top .muted{font-size:12.5px}.rc-top b{font-size:22px;font-weight:700}
 .rc-top>div:last-child{text-align:right}.rc-last{font-size:12.5px;color:var(--pos)}.rc-last.old{color:var(--warn-t,var(--warn))}
@@ -1624,7 +1638,7 @@ function futureOf(id){                    // майбутні операції �
 /* =====================================================================
    Speicher: Claude-db (privat pro Nutzer) mit Fallback localStorage
    ===================================================================== */
-const LS_KEY = "budget-app-v1", APP_VER = "2026-12-10.1";
+const LS_KEY = "budget-app-v1", APP_VER = "2026-12-11.1";
 const store = { kind:null, metaRef:null, txCol:null };
 const dirty = new Set(); let saveTimer = null, saving = false, fatal = false;
 /* ---------- Rückgängig / Wiederholen ----------
@@ -1962,7 +1976,7 @@ function refresh(){
   $("glow").className = "glow" + (S.tab === "budget" || S.tab === "acc" ? "" : " small");
   const pv = (el => el && !HIDE ? +el.dataset.c : null)($("view").querySelector(".amount[data-c]"));   // що було на екрані до оновлення
   ({ budget:renderBudget, tx:renderTx, acc:renderAcc, rep:renderRep })[S.tab]();
-  navBadges(); motion(pv);
+  navBadges(); motion(pv); payoffWatch();
   if (posted) toast("Записано регулярних транзакцій: " + posted);
 }
 /* Лічильники: рахунки, що треба звірити; операції без категорії; перевитрати цього місяця */
@@ -2419,10 +2433,10 @@ function renderAcc(){
       : lim ? (b < 0 ? "У мінусі " + eur(-b) + " з ліміту " + eur(lim) + (b < -lim ? " · перевищено!" : "") : (ACC_TYPES[a.type] || "").split(" (")[0] + " · ліміт " + eur(lim) + ", доступно " + eur(b + lim)) : (ACC_TYPES[a.type] || "").split(" (")[0];
     const bar = d ? (lim ? limBar : progOf[a.id] != null && b < 0 ? '<div class="pb"><i style="width:' + Math.round(progOf[a.id] * 100) + '%"></i></div>' : "") : limBar;
     const ds = d && !dim ? stOf[a.id] : null;
-    return '<div class="row-i' + (dim ? " hidden-cat" : "") + '" data-act="' + (d && !dim ? "openDebt" : "openAcc") + '" data-id="' + a.id + '">' + avatar(ACC_ICON[a.type] || "🏦", dim ? "#8b92a1" : hue(a.id)) + '<div class="m"><div class="t">' + esc(a.name) + '</div>' + (ds ? '<div class="st dps ' + ds.cls + '">' + ds.txt + '</div>' : "") + '<div class="st' + (d || lim ? " w" : "") + '">' +
+    return '<div class="row-i' + (dim ? " hidden-cat" : "") + '" data-act="' + (d && !dim ? "openDebt" : "openAcc") + '" data-id="' + a.id + '">' + avatar(ACC_ICON[a.type] || "🏦", dim ? "#8b92a1" : hue(a.id)) + '<div class="m"><div class="t">' + esc(a.name) + '</div>' + (ds ? '<div class="st dps ' + ds.cls + '">' + ds.txt + (d && !dim && !accBalance(a.id, true) ? ' <button class="arch-b" data-act="archAcc" data-id="' + a.id + '">🗄 В архів</button>' : "") + '</div>' : "") + '<div class="st' + (d || lim ? " w" : "") + '">' +
       sub + (fu ? '<span class="futl"> · заплановано ' + (fu.sum > 0 ? "+" : "") + eur(fu.sum) + " з " + shortDate(fu.next) + '</span>' : "") + (!d && !dim ? ((f) => f.first ? '<span class="negl"> · ⚠ ' + shortDate(f.first.e.date) + ': ' + eur(f.low.bal) + '</span>' : "")(accForecast(a.id)) : "") + '</div>' + bar + '</div><div class="r">' + (accCur(a.id) ? '<div class="v num ' + (b < 0 ? "neg" : "") + '">' + curStr(accNative(a.id), a.cur) + '</div><div class="st num">≈ ' + eur(b) + '</div>' : '<div class="v num ' + (b < 0 ? "neg" : "") + '">' + eur(b) + '</div>') + '</div></div>';
   };
-  const cash = accs.filter(a => !a.closed && !isD(a)), dl = accs.filter(a => !a.closed && isD(a)), closed = accs.filter(a => a.closed);
+  const cash = accs.filter(a => !a.closed && !isD(a)), dl = accs.filter(a => !a.closed && isD(a)), closed = accs.filter(a => a.closed && !a.deleted);
   const F = dl.length ? debtForecast() : null, endOf = {}, progOf = {}, stOf = {}, owedOf = {}; if (F) F.debts.forEach(d => { progOf[d.a.id] = d.prog; owedOf[d.a.id] = d.owed; stOf[d.a.id] = debtMonthStatus(d.a, d, P); if (d.owed > 0 && d.end) endOf[d.a.id] = d.end; });
   const goals = allCats().filter(c => !c.hidden && !c.pay && c.target && c.target.amt && (c.target.type === "date" || c.target.type === "balance"));
   let saved = 0; goals.forEach(c => { saved += Math.max(0, P[c.id].available); });
@@ -2436,7 +2450,10 @@ function renderAcc(){
     '<div class="row-i addrow" data-act="newGoal"><div class="m"><div class="t">＋ Нова ціль</div></div></div></div>';
   h += '<div class="sec-h"><span class="n">Борги</span>' + (dl.length ? '<span class="s num">' + eur(debts) + '</span>' : "") + '</div><div class="list">' +
     (dl.length ? dl.map(a => row(a)).join("") + (debts < 0 ? '<div class="row-i addrow" data-act="snow"><div class="m"><div class="t">🎯 Як швидше закрити борги</div></div></div>' : "") : '<div class="empty">Klarna, розстрочку чи кредит додайте кнопкою «Борг»: програма допоможе планувати погашення.</div>') + '</div>';
-  if (closed.length) h += '<div class="sec-h"><span class="n muted">Закриті</span></div><div class="list">' + closed.map(a => row(a, true)).join("") + '</div>';
+  if (closed.length){                      // архів: згорнутий; свайп — відновити або видалити
+    h += '<button class="arch-h' + (S.showArch ? " on" : "") + '" data-act="archToggle"><span>🗄 Архів</span><span class="muted">' + closed.length + '</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>';
+    if (S.showArch) h += '<div class="list arch-l">' + closed.sort((x, y) => (y.closedAt || "") < (x.closedAt || "") ? -1 : 1).map(a => row(a, true).replace('data-act="openAcc"', 'data-act="openArch"').replace('<div class="st', '<div class="st arch-d">' + (a.closedAt ? L("В архіві з") + " " + shortDate(a.closedAt) : L("В архіві")) + '</div><div class="st')).join("") + '</div><p class="muted arch-tip">Свайп вправо — відновити, вліво — видалити. Операції видаленого рахунку лишаються в історії.</p>';
+  }
   const stale = cash.filter(a => a.type !== "cash" && (reconAgo(a) == null || reconAgo(a) > 7));
   h += stale.length ? '<div class="card rc-nudge">' + stale.map(a => '<div class="rc-nr" data-act="recon" data-id="' + a.id + '"><span>🏦</span><div><b data-noi18n>' + esc(a.name) + '</b><small>' + reconLabel(a) + '</small></div><button class="btn sec small" tabindex="-1">Звірити</button></div>').join("") + '</div>'
     : cash.length ? '<p class="muted" style="font-size:12.5px;margin:14px 6px">✓ Усі рахунки звірено з банком за останній тиждень.</p>' : "";
@@ -3099,6 +3116,99 @@ function openSheet(title, html, onMount){
   if (onMount) onMount(sheetEl.querySelector(".sheet"));
 }
 function closeSheet(){ if (sheetEl){ sheetEl.remove(); sheetEl = null; } document.documentElement.classList.remove("sheet-open"); }
+function rollDebt(id){          // погашений борг: його платіж іде на наступний найменший борг, сам рахунок — в архів
+          // погашений борг: його платіж іде на наступний найменший борг
+      const a = accById(id); if (!a) return; const cat = catById(a.payCat), amt = (cat && cat.target && cat.target.amt) || 0;
+      const F = debtForecast(), nx = F ? F.debts.filter(d => d.a.id !== id && d.owed > 0 && !d.a.needsCheck).sort((x, y) => x.owed - y.owed)[0] : null;
+      if (nx && amt){ const nc = catById(nx.a.payCat), cur = nc.target && nc.target.type === "monthly" ? nc.target.amt : (nx.plan ? nx.plan.amt : 0); nc.target = Object.assign({ type:"monthly", amt: cur + amt }, nc.target && nc.target.from ? { from: nc.target.from } : {}); const au = debtSched(nx.a.id); if (au && au.freq === "monthly") au.amt = -(cur + amt); }
+      let pillow = null;
+      if (!nx && amt){                         // останній борг: платіж іде в заощадження — ціль «Подушка безпеки» (3 місяці витрат)
+        pillow = allCats().find(c => !c.pay && /подушк/i.test(c.name));
+        if (!pillow){ let g = S.meta.groups.find(x => !x.debts && /ціл|накопич|заощад/i.test(x.name)); if (!g){ g = { id:rid(), name:"Цілі та накопичення", cats:[] }; S.meta.groups.push(g); } pillow = { id:rid(), name:"Подушка безпеки", icon:"🛟" }; g.cats.push(pillow); }
+        const R = repData(curMonth()), ms = [1, 2, 3].map(k => addMonth(curMonth(), -k)).filter(k => R.sp[k]), avg = ms.length ? ms.reduce((s, k) => s + Math.abs(R.sp[k]), 0) / ms.length : 0;
+        const goal = Math.max(50000, Math.ceil(avg * 3 / 10000) * 10000);
+        if (!pillow.target) pillow.target = { type:"date", amt:goal, month: addMonth(curMonth(), Math.max(1, Math.ceil(goal / amt))) };
+      }
+      if (accBalance(id, true) === 0){ a.closed = true; a.closedAt = todayStr(); if (cat) cat.hidden = true; S.meta.sched = S.meta.sched.filter(s => s.to !== id && s.acc !== id); }
+      if (cat) delete cat.target;
+      markDirty("meta"); note(nx && amt ? "Платіж «" + a.name + "» перенесено на «" + nx.a.name + "»" : pillow ? "Борги закрито, ціль «" + pillow.name + "»" : "В архів: «" + a.name + "»"); refresh();
+      toast(nx && amt ? eur(amt) + "/міс тепер іде на «" + nx.a.name + "»" : pillow ? "Ціль «" + pillow.name + "»: " + eur(pillow.target.amt) : "Перенесено в архів"); 
+    
+}
+/* ---------- Архів рахунків ----------
+   Закритий рахунок (залишок 0 €) зникає з головного екрана й лежить в архіві. З архіву його можна відновити або видалити:
+   видалення лише ховає сам рахунок — усі його операції лишаються в історії та звітах. */
+function archiveAcc(id, quiet){
+  const a = accById(id); if (!a) return false;
+  if (accBalance(id, true)) { toast(a.payCat ? "Спочатку погасіть борг до 0 €" : "Спочатку переведіть залишок на інший рахунок (до 0 €)"); return false; }
+  a.closed = true; a.closedAt = todayStr(); if (a.payCat && catById(a.payCat)) catById(a.payCat).hidden = true;
+  S.meta.sched = S.meta.sched.filter(x => x.to !== id && x.acc !== id);
+  if (S.accFilter === id) S.accFilter = "";
+  markDirty("meta"); note("В архів: «" + a.name + "»"); refresh();
+  if (!quiet) toast("«" + a.name + "» — в архіві", { label: L("Скасувати"), fn: () => restoreAcc(id) });
+  return true;
+}
+function restoreAcc(id){
+  const a = accById(id); if (!a) return;
+  a.closed = false; delete a.closedAt; delete a.deleted; if (a.payCat && catById(a.payCat)) catById(a.payCat).hidden = false;
+  markDirty("meta"); note("Відновлено «" + a.name + "»"); refresh(); toast("«" + a.name + "» знову на екрані");
+}
+function deleteAcc(id){
+  const a = accById(id); if (!a) return;
+  const n = allTx().filter(t => t.acc === id || t.to === id).length;
+  confirmSheet("«" + a.name + "» " + L("буде видалено з архіву.") + (n ? " " + L("Операції") + " (" + n + ") " + L("лишаться в історії та звітах.") : ""), "Видалити", () => {
+    a.closed = true; a.deleted = true; a.closedAt = a.closedAt || todayStr();
+    markDirty("meta"); note("Видалено рахунок «" + a.name + "»"); refresh();
+    toast("Рахунок видалено", { label: L("Скасувати"), fn: () => { delete a.deleted; markDirty("meta"); refresh(); } });
+  });
+}
+function debtStats(id){                    // для привітання: скільки й як довго платили
+  const P = allTx().filter(t => t.to === id && !t.sys && t.amt < 0).sort((x, y) => x.date < y.date ? -1 : 1);
+  const paid = P.reduce((x, t) => x - t.amt, 0), first = P[0] ? P[0].date : null, months = first ? monthDiff(first.slice(0, 7), todayStr().slice(0, 7)) + 1 : 0;
+  return { paid, n: P.length, months };
+}
+let celeOn = false;
+function celebrate(id){
+  const a = accById(id); if (!a || celeOn) return; celeOn = true; closeSheet();
+  const st = debtStats(id), cat = catById(a.payCat), amt = (cat && cat.target && cat.target.amt) || 0;
+  const F = debtForecast(), nx = F ? F.debts.filter(d => d.a.id !== id && d.owed > 0 && !d.a.needsCheck).sort((x, y) => x.owed - y.owed)[0] : null;
+  const left = F ? F.debts.filter(d => d.a.id !== id && d.owed > 0).length : 0;
+  const ov = document.createElement("div"); ov.className = "cele"; ov.setAttribute("role", "dialog");
+  ov.innerHTML = '<canvas aria-hidden="true"></canvas><div class="cele-c"><div class="cele-e">🎉</div><h2>Вітаю!</h2><p class="cele-t"><span data-noi18n>«' + esc(a.name) + '»</span> <span>закрито</span></p>' +
+    (st.paid ? '<div class="cele-s"><div><b class="num">' + eur0(st.paid) + '</b><span>сплачено</span></div><div><b class="num">' + st.n + '</b><span>' + plural(st.n, "платіж", "платежі", "платежів") + '</span></div>' + (st.months > 1 ? '<div><b class="num">' + st.months + '</b><span>' + plural(st.months, "місяць", "місяці", "місяців") + '</span></div>' : "") + '</div>' : "") +
+    '<p class="cele-m">' + (left ? L("Залишилось боргів:") + " " + left + "." : L("Це був останній борг — ви вільні від боргів! 🥳")) + '</p>' +
+    (nx && amt ? '<button class="btn wide" data-c="roll">' + L("Перенести") + " " + eur(amt) + L("/міс на") + ' «<span data-noi18n>' + esc(nx.a.name) + '</span>» ' + L("і в архів") + '</button><button class="btn sec wide" data-c="arch">' + L("Просто в архів") + '</button>'
+      : '<button class="btn wide" data-c="arch">' + L("В архів") + '</button>') +
+    '<button class="linkbtn" data-c="keep">Залишити на екрані</button></div>';
+  document.body.appendChild(ov); haptic(); setTimeout(haptic, 180); setTimeout(haptic, 360);
+  const end = () => { celeOn = false; ov.classList.add("out"); setTimeout(() => ov.remove(), 260); };
+  ov.addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; const c = b.dataset.c; end();
+    if (c === "roll") rollDebt(id); else if (c === "arch") archiveAcc(id, true) && toast("«" + a.name + "» — в архіві"); });
+  confetti(q(ov, "canvas"));
+}
+function confetti(cv){                     // легке конфеті на canvas; без анімацій, якщо система просить менше руху
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr, c = cv.getContext("2d");
+  const col = ["#34c759", "#0a84ff", "#ff9f0a", "#ff375f", "#bf5af2", "#ffd60a"], P = [];
+  for (let i = 0; i < 140; i++) P.push({ x: W / 2 + (Math.random() - .5) * W * .2, y: H * .38, vx: (Math.random() - .5) * 22 * dpr, vy: (-Math.random() * 20 - 8) * dpr, s: (5 + Math.random() * 6) * dpr, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: col[i % col.length], sh: i % 3 });
+  const t0 = performance.now();
+  (function f(t){
+    const k = (t - t0) / 1000; if (k > 4.5 || !cv.isConnected) return c.clearRect(0, 0, W, H);
+    c.clearRect(0, 0, W, H); c.globalAlpha = Math.min(1, Math.max(0, 4.5 - k));
+    for (const p of P){ p.vy += .55 * dpr; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.c;
+      if (p.sh === 0) c.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); else if (p.sh === 1){ c.beginPath(); c.arc(0, 0, p.s / 2.6, 0, 6.283); c.fill(); } else { c.beginPath(); c.moveTo(0, -p.s / 2); c.lineTo(p.s / 2, p.s / 2); c.lineTo(-p.s / 2, p.s / 2); c.fill(); }
+      c.restore(); }
+    requestAnimationFrame(f);
+  })(t0);
+}
+let payoffPrev = null;
+function payoffWatch(){                    // борг щойно став 0 € → привітання (не при першому завантаженні)
+  const cur = {}; S.meta.accounts.forEach(a => { if (!a.closed && a.payCat && catById(a.payCat)) cur[a.id] = accBalance(a.id); });
+  const prev = payoffPrev; payoffPrev = cur; if (!prev) return;
+  const hit = Object.keys(cur).find(id => prev[id] != null && prev[id] < 0 && cur[id] >= 0 && accBalance(id, true) >= 0);
+  if (hit && (!navigator.webdriver || window.__celeTest)) setTimeout(() => celebrate(hit), 350);
+}
 function confirmSheet(text, okLabel, fn){
   openSheet("Підтвердження", '<p>' + esc(text) + '</p><div class="row"><button class="btn sec" data-x>Скасувати</button><button class="btn danger" id="cOk">' + esc(okLabel) + '</button></div>',
     el => el.querySelector("#cOk").onclick = () => { closeSheet(); fn(); });
@@ -3989,7 +4099,7 @@ function accSheet(id){
     ${d ? "" : '<div class="f"><label>Тип</label><select id="aType">' + Object.entries(ACC_TYPES).filter(([k]) => k !== "debt").map(([k, l]) => '<option value="' + k + '"' + (k === a.type ? " selected" : "") + '>' + l + '</option>').join("") + '</select></div>'}
     ${d ? "" : '<div class="f"><label for="aCur">Валюта рахунку</label><select id="aCur">' + curOptions(a.cur || "EUR") + '</select></div><div class="f fx-rate" id="aRateF"' + (cur ? "" : " hidden") + '><span>1 € =</span><input type="text" inputmode="decimal" id="aRate" aria-label="Курс" value="' + (rt ? rateStr(rt) : "") + '"><b id="aRateSym">' + (cur ? CUR[cur] : "") + '</b><button type="button" class="btn sec small" id="aRateGet">Курс сьогодні</button></div>'}
     ${a.type === "debt" ? "" : '<div class="f"><label>Кредитний ліміт (Dispo / ліміт картки), €</label><input type="text" id="aLim" inputmode="decimal" placeholder="немає" value="' + (a.limit ? amtStr(a.limit) : "") + '"></div>'}
-    <div class="row"><button class="btn sec" id="aSave">Зберегти</button><button class="btn ${a.closed ? "sec" : "danger"}" id="aClose">${a.closed ? "Відкрити знову" : "Закрити рахунок"}</button></div>`, el => {
+    <div class="row"><button class="btn sec" id="aSave">Зберегти</button><button class="btn sec" id="aClose">${a.closed ? "↩ Відновити" : "🗄 В архів"}</button></div>${a.closed ? '<button class="btn danger wide" id="aDel" style="margin-top:8px">Видалити з архіву</button>' : ""}`, el => {
     if (q(el,"#aRecon")) q(el,"#aRecon").onclick = () => { closeSheet(); setTimeout(() => reconSheet(id), 0); };
     if (q(el,"#rOk")) q(el,"#rOk").onclick = () => {
       let real = parseAmt(q(el,"#rBal").value); if (isNaN(real)) return toast("Введіть суму");
@@ -4036,13 +4146,8 @@ function accSheet(id){
       if (q(el,"#aLim")){ const lv = q(el,"#aLim").value.trim() ? parseAmt(q(el,"#aLim").value) : 0; if (isNaN(lv)) return toast("Перевірте ліміт"); if (lv > 0) a.limit = Math.abs(lv); else delete a.limit; }
       markDirty("meta"); note("Змінено рахунок «" + nn + "»"); closeSheet(); refresh(); toast("Збережено");
     };
-    q(el,"#aClose").onclick = () => {
-      if (!a.closed && bal) return toast(d ? "Спочатку погасіть борг до 0 €" : "Спочатку переведіть залишок на інший рахунок (до 0 €)");
-      a.closed = !a.closed;
-      if (d) catById(a.payCat).hidden = a.closed;
-      if (a.closed) S.meta.sched = S.meta.sched.filter(s => s.to !== id && s.acc !== id);
-      markDirty("meta"); note((a.closed ? "Закрито" : "Відкрито") + " рахунок «" + a.name + "»"); closeSheet(); refresh(); toast(a.closed ? "Рахунок закрито" : "Рахунок відкрито");
-    };
+    q(el,"#aClose").onclick = () => { if (a.closed){ closeSheet(); restoreAcc(id); } else if (!accBalance(id, true)){ closeSheet(); archiveAcc(id); } else toast(d ? "Спочатку погасіть борг до 0 €" : "Спочатку переведіть залишок на інший рахунок (до 0 €)"); };
+    if (q(el,"#aDel")) q(el,"#aDel").onclick = () => deleteAcc(id);
   });
 }
 
@@ -4728,23 +4833,10 @@ document.addEventListener("click", e => {
     case "openDebt": debtSheet(id); break;
     case "snow": snowSheet(); break;
     case "upcoming": upSheet(id); break;
-    case "rollDebt": {          // погашений борг: його платіж іде на наступний найменший борг
-      const a = accById(id); if (!a) break; const cat = catById(a.payCat), amt = (cat && cat.target && cat.target.amt) || 0;
-      const F = debtForecast(), nx = F ? F.debts.filter(d => d.a.id !== id && d.owed > 0 && !d.a.needsCheck).sort((x, y) => x.owed - y.owed)[0] : null;
-      if (nx && amt){ const nc = catById(nx.a.payCat), cur = nc.target && nc.target.type === "monthly" ? nc.target.amt : (nx.plan ? nx.plan.amt : 0); nc.target = Object.assign({ type:"monthly", amt: cur + amt }, nc.target && nc.target.from ? { from: nc.target.from } : {}); const au = debtSched(nx.a.id); if (au && au.freq === "monthly") au.amt = -(cur + amt); }
-      let pillow = null;
-      if (!nx && amt){                         // останній борг: платіж іде в заощадження — ціль «Подушка безпеки» (3 місяці витрат)
-        pillow = allCats().find(c => !c.pay && /подушк/i.test(c.name));
-        if (!pillow){ let g = S.meta.groups.find(x => !x.debts && /ціл|накопич|заощад/i.test(x.name)); if (!g){ g = { id:rid(), name:"Цілі та накопичення", cats:[] }; S.meta.groups.push(g); } pillow = { id:rid(), name:"Подушка безпеки", icon:"🛟" }; g.cats.push(pillow); }
-        const R = repData(curMonth()), ms = [1, 2, 3].map(k => addMonth(curMonth(), -k)).filter(k => R.sp[k]), avg = ms.length ? ms.reduce((s, k) => s + Math.abs(R.sp[k]), 0) / ms.length : 0;
-        const goal = Math.max(50000, Math.ceil(avg * 3 / 10000) * 10000);
-        if (!pillow.target) pillow.target = { type:"date", amt:goal, month: addMonth(curMonth(), Math.max(1, Math.ceil(goal / amt))) };
-      }
-      if (accBalance(id, true) === 0){ a.closed = true; if (cat) cat.hidden = true; S.meta.sched = S.meta.sched.filter(s => s.to !== id && s.acc !== id); }
-      if (cat) delete cat.target;
-      markDirty("meta"); note(nx && amt ? "Платіж «" + a.name + "» перенесено на «" + nx.a.name + "»" : pillow ? "Борги закрито, ціль «" + pillow.name + "»" : "Закрито «" + a.name + "»"); refresh();
-      toast(nx && amt ? eur(amt) + "/міс тепер іде на «" + nx.a.name + "»" : pillow ? "Ціль «" + pillow.name + "»: " + eur(pillow.target.amt) : "Рахунок закрито"); break;
-    }
+    case "rollDebt": rollDebt(id); break;
+    case "archToggle": S.showArch = !S.showArch; haptic(); refresh(); break;
+    case "openArch": accSheet(id); break;
+    case "archAcc": e.stopPropagation(); archiveAcc(id); break;
     case "addAcc": addAccSheet(); break;
     case "addTx": txSheet(null); break;
     case "xferTx": txSheet(null, { kind:"xfer" }); break;
@@ -5047,8 +5139,13 @@ function swActs(act, id){
     return { L: c.pay ? null : { cls:"ok", ic:"＋", lab:"Витрата", fn: () => txSheet(null, { kind:"out", cat:id }) },
              R: { cls:"gray", ic:"☰", lab: c.pay ? "Платежі" : "Транзакції", fn: toTx(() => { if (c.pay){ S.accFilter = c.pay; S.catFilter = ""; } else { S.catFilter = id; S.accFilter = ""; } }) } };
   }
+  if (act === "openArch"){
+    const a = accById(id); if (!a) return null;
+    return { L: { cls:"ok", ic:"↩", lab:"Відновити", fn: () => restoreAcc(id) }, R: { cls:"del", ic:"🗑", lab:"Видалити", fn: () => deleteAcc(id) } };
+  }
   if (act === "openAcc" || act === "openDebt"){
     const a = accById(id); if (!a) return null;
+    if (act === "openDebt" && !accBalance(id, true)) return { L: { cls:"ok", ic:"🗄", lab:"В архів", fn: () => archiveAcc(id) }, R: { cls:"gray", ic:"☰", lab:"Операції", fn: toTx(() => { S.accFilter = id; S.catFilter = ""; }) } };
     return { L: act === "openAcc" && !a.closed ? { cls:"ok", ic:"＋", lab:"Витрата", fn: () => txSheet(null, { kind:"out", acc:id }) } : null,
              R: { cls:"gray", ic:"☰", lab:"Операції", fn: toTx(() => { S.accFilter = id; S.catFilter = ""; }) } };
   }
