@@ -949,6 +949,14 @@ body.apple .hero-lnk{margin:10px 0 0}
 .fut-i{font-size:20px}.fut-t{flex:1;min-width:0;display:flex;flex-direction:column}.fut-t b{font-weight:600;font-size:15px}.fut-t small{font-size:12.5px;color:var(--muted)}
 .fut-s{display:flex;flex-direction:column;align-items:flex-end;font-size:13.5px;font-weight:600}.fut-s .pos{color:var(--pos)}
 .fut-h svg{width:12px;height:8px;color:var(--muted);transition:transform .2s;flex:none}.fut-h.on svg{transform:rotate(180deg)}
+.mpill button.off{opacity:.3;cursor:default}
+.auto-c p{font-size:13px;margin:4px 0 6px}.auto-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.auto-h .num{white-space:nowrap;font-weight:600}.auto-h b{font-size:15px}
+.auto-r{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}.auto-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auto-b{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.gl-top{display:flex;gap:12px;align-items:center}.gl-ic{font-size:34px}.gl-top>div:last-child{flex:1}.gl-top b{font-size:20px}.gl-em button.on{outline:2px solid var(--accent);background:var(--card)}
+.nsd-c{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:var(--r,18px);padding:10px 14px;margin:0 0 10px;box-shadow:var(--sh,none)}.nsd-c>span{font-size:22px}
+.nsd-c div{display:flex;flex-direction:column}.nsd-c b{font-size:14.5px}.nsd-c small{font-size:12.5px;color:var(--muted)}
+.cal-d.nsd::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--pos)}
 .far-inc{font-size:12.5px;color:var(--muted)}
 .rc-lock{margin-bottom:10px;font-size:13px}
 .rc-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.rc-top .muted{font-size:12.5px}.rc-top b{font-size:22px;font-weight:700}
@@ -1469,7 +1477,9 @@ function runScheduled(){
   try {
     for (const s of list){
       if (!s.next || !FREQ[s.freq]) continue;
+      if (s.until && s.next > s.until){ done.push(s.id); changed = true; continue; }   // регулярний платіж закінчився
       for (let guard = 0; s.next <= today && guard < 60; guard++){
+        if (s.until && s.next > s.until){ done.push(s.id); changed = true; break; }
         if (accById(s.acc) && (!s.to || accById(s.to))){
           const id = "s" + s.id + s.next.replace(/-/g, "");
           if (!findTx(id)){
@@ -1612,15 +1622,18 @@ function compute(view){
   const income = real[view] || 0;
   return { per, rta: rta - fut - over, over, income, minM, owed, skipped: skip[view] || 0 };   // over: schon ausgegeben, also nicht mehr verfügbar
 }
-function cashNow(){              // гроші на рахунках (без боргів): [сьогодні, разом із запланованими операціями]
-  let now = 0, fut = 0; S.meta.accounts.forEach(a => { if (a.payCat && catById(a.payCat)) return; now += accBalance(a.id); fut += accBalance(a.id, true); });
+const planEnd = () => { const m = addMonth(curMonth(), 1); return m + "-" + pad2(daysIn(m)); };   // «з плановими» — лише до кінця наступного місяця
+function cashNow(){              // гроші на рахунках (без боргів): [сьогодні, разом із запланованими до кінця наступного місяця]
+  let now = 0, fut = 0; S.meta.accounts.forEach(a => { if (a.payCat && catById(a.payCat)) return; const b = accBalance(a.id); now += b; fut += b; });
+  const today = todayStr(), end = planEnd(), cash = new Set(S.meta.accounts.filter(a => !(a.payCat && catById(a.payCat))).map(a => a.id));
+  for (const t of allTx()){ if (t.hist || t.date <= today || t.date > end) continue; if (cash.has(t.acc)) fut += t.amt; if (t.to && cash.has(t.to)) fut -= t.amt; }
   return [now, fut];
 }
 function heroStats(C){
   const [now, fut] = cashNow(), M = v => HIDE ? MASK + " €" : eur(v);
   const spend = allCats().reduce((a, c) => a + (c.pay || c.hidden ? 0 : C.per[c.id].available), 0);
   return '<div class="hero-st"><button class="hs" data-act="goAcc"><span>На рахунках зараз ›</span><b class="num' + (now < 0 ? " neg" : "") + '">' + M(now) + '</b>' +
-    (fut !== now ? '<small>з плановими: ' + M(fut) + '</small>' : '<small>без боргів</small>') + '</button>' +
+    (fut !== now ? '<small>з плановими до ' + shortDate(planEnd()) + ': ' + M(fut) + '</small>' : '<small>без боргів</small>') + '</button>' +
     '<div class="hs"><span>Можна витратити</span><b class="num' + (spend < 0 ? " neg" : "") + '">' + M(spend) + '</b><small>залишок у категоріях</small></div></div>';
 }
 function a2hsTip(){                // Safari стирає дані сайтів, які не додано на початковий екран
@@ -1638,14 +1651,15 @@ function accBalance(id, all){            // залишок на сьогодні
 }
 function futureOf(id){                    // майбутні операції рахунку: сума й найближча дата
   const today = todayStr(); let sum = 0, next = null;
-  for (const t of allTx()){ if (t.hist || t.date <= today) continue; const v = (t.acc === id ? t.amt : 0) - (t.to === id ? t.amt : 0); if (v){ sum += v; if (!next || t.date < next) next = t.date; } }
+  const end = planEnd();
+  for (const t of allTx()){ if (t.hist || t.date <= today || t.date > end) continue; const v = (t.acc === id ? t.amt : 0) - (t.to === id ? t.amt : 0); if (v){ sum += v; if (!next || t.date < next) next = t.date; } }
   return sum ? { sum, next } : null;
 }
 
 /* =====================================================================
    Speicher: Claude-db (privat pro Nutzer) mit Fallback localStorage
    ===================================================================== */
-const LS_KEY = "budget-app-v1", APP_VER = "2026-12-16.1";
+const LS_KEY = "budget-app-v1", APP_VER = "2026-12-16.2";
 const store = { kind:null, metaRef:null, txCol:null };
 const dirty = new Set(); let saveTimer = null, saving = false, fatal = false;
 /* ---------- Rückgängig / Wiederholen ----------
@@ -1979,6 +1993,7 @@ function refresh(){
   if (!S.meta){ $("nav").hidden = true; return renderSetup(); }
   $("nav").hidden = false;
   const posted = runScheduled();
+  autoPlan();
   document.querySelectorAll(".nav button[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
   $("glow").className = "glow" + (S.tab === "budget" || S.tab === "acc" ? "" : " small");
   const pv = (el => el && !HIDE ? +el.dataset.c : null)($("view").querySelector(".amount[data-c]"));   // що було на екрані до оновлення
@@ -2052,7 +2067,13 @@ function topBar(title, neoHide){
 }
 const lookOf = () => { const l = (S.meta && S.meta.look) || "warm"; return l === "mono" ? "bento" : l; };      // «warm» = новий дизайн (типово), «apple», «neo»
 function applyTheme(){ const l = lookOf(), b = document.body.classList; b.toggle("apple", l !== "neo"); b.toggle("warm", l === "warm"); b.toggle("bento", l === "bento"); b.toggle("ios", l === "apple"); b.toggle("mono", false); }
-const monthPill = () => '<div class="mpill"><button data-act="mPrev" aria-label="попередній місяць">‹</button><span>' + monthLabel(S.month) + '</span><button data-act="mNext" aria-label="наступний місяць">›</button></div>';
+const maxMonth = () => addMonth(curMonth(), 1);    // планувати можна лише поточний і наступний місяць
+const monthPill = () => '<div class="mpill"><button data-act="mPrev" aria-label="попередній місяць">‹</button><span>' + monthLabel(S.month) + '</span><button data-act="mNext" aria-label="наступний місяць"' + (S.month >= maxMonth() ? ' class="off" disabled' : "") + '>›</button></div>';
+function goMonth(d){
+  const m = addMonth(S.month, d);
+  if (d > 0 && m > maxMonth()){ haptic(); return toast("Планувати можна лише на наступний місяць"); }
+  S.month = m; refresh();
+}
 const actBtn = (act, icon, label, on, dis) => '<button class="act' + (on ? " on" : "") + '" data-act="' + act + '"' + (dis ? " disabled" : "") + '><i>' + icon + '</i>' + label + '</button>';
 
 /* ---------- Einrichtung ---------- */
@@ -2155,7 +2176,60 @@ function nextIncome(){                  // найближчий запланов
   S.meta.sched.forEach(s => { if (s.cat === "rta" && s.amt > 0 && s.next && s.next > today && (!best || s.next < best)) best = s.next; });
   return best;
 }
+/* ---------- Обов'язкові платежі ----------
+   Регулярні витрати (оренда, підписки), платежі за боргами за планом і категорії з позначкою «обов’язковий»
+   програма сама планує в бюджеті поточного й наступного місяця — один раз на категорію; далі суму можна змінити вручну. */
+function schedInMonth(s, m){                // скільки разів регулярний платіж припадає на місяць m
+  if (!s.next || !FREQ[s.freq]) return 0;
+  const o = Object.assign({}, s); let d = s.next, n = 0, g = 0;
+  while (d.slice(0, 7) < m && g++ < 400){ o.next = d; d = schedNext(o); }
+  while (d.slice(0, 7) === m && g++ < 400){ if (!s.until || d <= s.until) n++; o.next = d; d = schedNext(o); }
+  return n;
+}
+function mandatoryFor(m){
+  const R = {}, add = (id, v, why) => { if (v <= 0) return; const r = R[id] = R[id] || { amt:0, why:"" }; r.amt += v; if (!r.why) r.why = why; };
+  S.meta.sched.forEach(s => { if (s.to || s.amt >= 0 || !s.cat) return; const c = catById(s.cat); if (!c || c.hidden || c.pay) return; const n = schedInMonth(s, m); if (n) add(s.cat, -s.amt * n, "sched"); });
+  const P = compute(m).per;
+  allCats().forEach(c => { if (c.hidden) return; const p = P[c.id];
+    if (c.pay){ const a = accById(c.pay); if (a && !a.closed && p.need > 0) add(c.id, p.need, "debt"); }
+    else if (c.must && c.target && c.target.type === "monthly" && c.target.amt && !R[c.id]) add(c.id, c.target.amt, "must");
+  });
+  for (const id in R){ if (!catById(id).pay) R[id].amt = Math.max(0, R[id].amt - Math.max(0, P[id].start)); if (!R[id].amt) delete R[id]; }
+  return R;
+}
+function replanCat(id){                      // регулярний платіж чи план змінився: оновити автоплан, якщо суму ще не міняли вручну
+  if (!id) return;
+  for (const m of [curMonth(), maxMonth()]){ const D = (S.meta.autoDone || {})[m]; if (!D || !(id in D)) continue;
+    if (D[id] && ((S.meta.assigned[m] || {})[id] || 0) === D[id]){ setAssigned(m, id, 0); delete D[id]; } else if (!D[id] && !((S.meta.assigned[m] || {})[id])) delete D[id]; }
+}
+function autoPlan(){
+  if (!S.meta || S.meta.autoPlan === false) return;
+  const done = S.meta.autoDone = S.meta.autoDone || {}, fresh = S.meta.autoNew = S.meta.autoNew || {}; let changed = false;
+  const wasP = passive; passive = true;
+  try {
+    for (const m of [curMonth(), maxMonth()]){
+      const R = mandatoryFor(m), D = done[m] = done[m] || {}, A = S.meta.assigned[m] || {};
+      for (const id in R){
+        if (id in D) continue; changed = true;
+        if (A[id]){ D[id] = 0; continue; }       // уже заплановано вручну — не чіпати
+        setAssigned(m, id, R[id].amt); D[id] = R[id].amt; (fresh[m] = fresh[m] || []).includes(id) || fresh[m].push(id);
+      }
+    }
+    const old = addMonth(curMonth(), -2); for (const m in done) if (m < old){ delete done[m]; delete fresh[m]; changed = true; }
+    if (changed) markDirty("meta");
+  } finally { passive = wasP; }
+}
+function autoCard(){                          // повідомлення про щойно заплановані обов’язкові платежі
+  const ids = ((S.meta.autoNew || {})[S.month] || []).filter(id => catById(id) && (S.meta.assigned[S.month] || {})[id]);
+  if (!ids.length) return "";
+  const A = S.meta.assigned[S.month], tot = ids.reduce((x, id) => x + A[id], 0), ic = { sched:"🔁", debt:"🧾", must:"📌" }, R = mandatoryFor(S.month);
+  return '<div class="card auto-c"><div class="auto-h"><b>✨ Обов’язкові платежі вже в бюджеті</b><span class="num">' + eur(tot) + '</span></div>' +
+    '<p class="muted">Програма сама запланувала на ' + lc(MONTHS[+S.month.slice(5, 7) - 1]) + ' регулярні платежі й борги. Суму можна змінити в категорії.</p>' +
+    ids.map(id => { const c = catById(id); return '<div class="auto-r" data-act="openCat" data-id="' + id + '"><span>' + (ic[(R[id] || {}).why] || (c.pay ? "🧾" : "🔁")) + '</span><span class="auto-n" data-noi18n>' + esc(catIcon(c) + " " + c.name) + '</span><b class="num">' + eur(A[id]) + '</b></div>'; }).join("") +
+    '<div class="auto-b"><button class="btn sec small" data-act="autoUndo">Скасувати</button><button class="btn small" data-act="autoOk">Зрозуміло</button></div></div>';
+}
 function renderBudget(){
+  if (S.month > maxMonth()) S.month = maxMonth();
   topBar("Бюджет", true);
   const bs = budgetStart();
   if (S.month < bs){
@@ -2196,7 +2270,7 @@ function renderBudget(){
     '<div class="sub">Дохід за місяць: <span class="num">' + eur(C.income) + '</span>' + perDay + (farInc ? "<br>" + farInc : "") +
     (earlyS > 0 ? '<br><span class="futl" data-act="mNext" role="button" style="cursor:pointer">+' + eur(earlyS) + (earlyPast ? " уже надійшло" : " надійде") + ' — це дохід на ' + lc(MONTHS[+nx.slice(5, 7) - 1]) + ' ›</span>' : "") + (underTotal > 0 ? '<br>До цілей бракує: <span class="num">' + eur(underTotal) + '</span>' : "") + (S.month > curMonth() && S.meta.accounts.some(a => a.payCat && !a.closed) ? '<br><span style="font-size:12.5px">Майбутній місяць: борги пораховано за планом погашення</span>' : "") + '</div>' +
     '<span class="badge ' + (r > 0 ? "" : r < 0 ? "neg" : "pos") + '">' + (r > 0 ? "Дайте завдання кожному євро" : r < 0 ? "Розподілено більше, ніж є" : "Кожен євро має завдання ✓") + '</span>' + heroStats(C) + '</div>';
-  if (!S.edit) h += monthSumCard();
+  if (!S.edit) h += autoCard() + monthSumCard();
   h += '<div class="actions">' + actBtn("fill", IC.spark, "Заповнити") + actBtn("moveAny", IC.swap, "Перемістити") +
        actBtn("sched", IC.repeat, "Регулярні") + actBtn("toggleEdit", S.edit ? IC.check : IC.edit, S.edit ? "Готово" : "Змінити", S.edit) + '</div>';
   if (!S.edit && WK.on()) h += '<button class="wk-cta" data-act="workCalc">⏱ Скільки годин роботи коштує покупка?</button>';
@@ -2276,7 +2350,7 @@ function schedTitle(s){
 function schedRow(s, attr){
   const c = s.to ? null : catById(s.cat), plus = s.amt > 0 && !s.to;
   const av = s.to ? avatar(IC.swap, "#8b92a1") : s.cat === "rta" ? avatar("💰", "#2fd480") : c ? avatar(catIcon(c), hue(c.id)) : avatar("🔁", "#8b92a1");
-  return '<div class="row-i" ' + attr + '>' + av + '<div class="m"><div class="t">' + schedTitle(s) + '</div><div class="st">' + FREQ[s.freq] + " · наступний " + shortDate(s.next) + '</div></div><div class="r"><div class="v num amt ' + (plus ? "in" : "") + '">' + (plus ? "+" : "") + eur(s.to ? -s.amt : s.amt) + '</div></div></div>';
+  return '<div class="row-i" ' + attr + '>' + av + '<div class="m"><div class="t">' + schedTitle(s) + '</div><div class="st">' + FREQ[s.freq] + " · наступний " + shortDate(s.next) + (s.until ? " · до " + shortDate(s.until) : "") + '</div></div><div class="r"><div class="v num amt ' + (plus ? "in" : "") + '">' + (plus ? "+" : "") + eur(s.to ? -s.amt : s.amt) + '</div></div></div>';
 }
 function txRowHtml(t, today){
   let amt = t.amt; if (t.to && S.accFilter === t.to) amt = -t.amt; if (t.split && S.catFilter && S.catFilter !== "__none") amt = catAmt(t, S.catFilter);
@@ -2323,16 +2397,24 @@ function txCalHtml(){
   const first = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 1), lead = (first.getDay() + 6) % 7, days = daysIn(m);
   if (!S.txDay || S.txDay.slice(0, 7) !== m) S.txDay = today.slice(0, 7) === m ? today : "";
   const mx = Math.max(1, ...Object.values(F.R).map(r => Math.max(0, r.out)));
+  // 🌿 дні без витрат: лише минулі дні (і сьогодні), починаючи з першої операції в програмі
+  const firstTx = allTx().reduce((a, t) => !t.hist && !t.sys && t.date < a ? t.date : a, "9999"), nsd = {};
+  let nN = 0, best = 0, run = 0;
+  if (!cat) for (let d = 1; d <= days; d++){ const k = m + "-" + pad2(d); if (k > today || k < firstTx) { run = 0; continue; }
+    if (!(F.R[k] && F.R[k].out > 0)){ nsd[k] = 1; nN++; run++; best = Math.max(best, run); } else run = 0; }
+  let curRun = 0; if (!cat && today.slice(0, 7) === m){ for (let k = today; k.slice(0, 7) === m && nsd[k]; k = addDays(k, -1)) curRun++; }
   let g = '<div class="cal">' + WD.slice(1).concat(WD[0]).map((w, i) => '<div class="cal-w' + (i > 4 ? " we" : "") + '">' + esc(w) + '</div>').join("");
   for (let i = 0; i < lead; i++) g += '<div class="cal-d out"></div>';
   for (let d = 1; d <= days; d++){
     const k = m + "-" + String(d).padStart(2, "0"), r = F.R[k], wd = (lead + d - 1) % 7;
     const inc = r ? r.inc + Math.max(0, -r.out) : 0, out = r ? Math.max(0, r.out) : 0, heat = out ? Math.round(6 + 22 * Math.sqrt(out / mx)) : 0;
-    g += '<button type="button" class="cal-d' + (k === today ? " today" : "") + (k === S.txDay ? " sel" : "") + (k > today ? " fut" : "") + (wd > 4 ? " we" : "") + '" data-day="' + k + '" aria-label="' + esc(dayLabel(k)) + '"><span class="cal-n">' + d + '</span>' +
+    g += '<button type="button" class="cal-d' + (nsd[k] ? " nsd" : "") + (k === today ? " today" : "") + (k === S.txDay ? " sel" : "") + (k > today ? " fut" : "") + (wd > 4 ? " we" : "") + '" data-day="' + k + '" aria-label="' + esc(dayLabel(k)) + '"><span class="cal-n">' + d + '</span>' +
       (inc ? '<span class="cal-i num">+' + cnum(inc) + '</span>' : "") + (out ? '<span class="cal-o num">' + cnum(out) + '</span>' : "") + '</button>';
   }
   g += '</div>';
-  let h = calHead(capMonth(m) + ' <span>' + m.slice(0, 4) + '</span>', "txPrev", "txNext", ["попередній місяць", "наступний місяць"]) + totsHtml(F.T) + '<div class="card cal-card">' + g + '</div>';
+  let h = calHead(capMonth(m) + ' <span>' + m.slice(0, 4) + '</span>', "txPrev", "txNext", ["попередній місяць", "наступний місяць"]) + totsHtml(F.T) +
+    (nN ? '<div class="nsd-c"><span>🌿</span><div><b>' + nN + ' ' + plural(nN, "день", "дні", "днів") + ' без витрат</b><small>' + [curRun > 1 ? "🔥 " + L("серія зараз:") + " " + curRun : "", best > 1 ? L("найдовша:") + " " + best : ""].filter(Boolean).join(" · ") + '</small></div></div>' : "") +
+    '<div class="card cal-card">' + g + '</div>';
   if (S.txDay){
     const L = allTx().filter(t => t.date === S.txDay && calHit(t, acc, cat)).sort((a, b) => (b.ts || 0) - (a.ts || 0)), r = F.R[S.txDay];
     h += '<div class="cal-dayh"><b>' + dayLabel(S.txDay) + '</b>' + (r ? '<span class="num">' + (r.inc ? '<i class="pos">+' + eur(r.inc) + '</i>' : "") + (r.out > 0 ? '<i class="neg">−' + eur(r.out) + '</i>' : "") + '</span>' : "") + '</div>' +
@@ -2455,7 +2537,7 @@ function renderAcc(){
   const goals = allCats().filter(c => !c.hidden && !c.pay && c.target && c.target.amt && (c.target.type === "date" || c.target.type === "balance"));
   let saved = 0; goals.forEach(c => { saved += Math.max(0, P[c.id].available); });
   const goalRow = c => { const p = P[c.id], tg = c.target, pct = Math.round(clamp01(Math.max(0, p.available) / tg.amt) * 100);
-    return '<div class="row-i" data-act="openCat" data-id="' + c.id + '">' + avatar(catIcon(c), hue(c.id), ringFor(p.prog, p.under > 0)) + '<div class="m"><div class="t">' + esc(c.name) + '</div><div class="st w">' +
+    return '<div class="row-i" data-act="openGoal" data-id="' + c.id + '">' + avatar(catIcon(c), hue(c.id), ringFor(p.prog, p.under > 0)) + '<div class="m"><div class="t">' + esc(c.name) + '</div><div class="st w">' +
       (pct >= 100 ? "Ціль досягнуто ✓" : "Ціль " + eur(tg.amt) + (tg.type === "date" ? " до " + dueLabel(p.due || tg.month) : "") + (p.need > 0 ? " · " + eur(p.need) + "/міс" : "")) + '</div>' + rowBar(c, p) + '</div>' +
       '<div class="r"><div class="v num ' + (p.available < 0 ? "neg" : "") + '">' + eur(p.available) + '</div><div class="st num">' + pct + ' %</div></div></div>'; };
   h += '<div class="sec-h"><span class="n">Гроші</span><span class="s num">' + eur(money) + '</span></div><div class="list">' + (cash.length ? cash.map(a => row(a)).join("") : '<div class="empty">Рахунків ще немає</div>') + '</div>';
@@ -3300,7 +3382,7 @@ function debtSheet(id){
       q(el, "#dSave").onclick = () => {
         const v = parseAmt(q(el, "#dAmt").value); if (isNaN(v) || v <= 0) return toast("Введіть суму");
         const fr = q(el, "#dFrom") ? q(el, "#dFrom").value : "";
-        cat.target = { type:"monthly", amt:v }; if (fr > curMonth()) cat.target.from = fr;
+        cat.target = { type:"monthly", amt:v }; if (fr > curMonth()) cat.target.from = fr; replanCat(cat.id);
         if (auto && auto.freq === "monthly") auto.amt = -v;
         markDirty("meta"); note("План погашення «" + a.name + "»: " + eur(v) + "/міс" + (fr > curMonth() ? " з " + monthLabel(fr) : "")); closeSheet(); refresh(); toast("План збережено"); debtSheet(id);
       };
@@ -3380,7 +3462,8 @@ function txSheet(id, preset, schedId){
     <div class="info" id="tHint"></div>
     <div class="list txl">
       <div class="txr"><i>${TXI.memo}</i><div class="b"><label for="tMemo">Коментар</label><input type="text" id="tMemo" value="${esc(v.memo)}" maxlength="120" placeholder="Необов’язково"></div></div>
-      ${t ? "" : '<div class="txr"><i>' + TXI.rep + '</i><div class="b"><label for="tRep">Повторювати</label><select id="tRep">' + (sc ? "" : '<option value="">Ні</option>') + Object.entries(FREQ).map(([k, l]) => '<option value="' + k + '"' + (sc && sc.freq === k ? " selected" : "") + '>' + l + '</option>').join("") + '</select></div></div>'}
+      ${t ? "" : '<div class="txr"><i>' + TXI.rep + '</i><div class="b"><label for="tRep">Повторювати</label><select id="tRep">' + (sc ? "" : '<option value="">Ні</option>') + Object.entries(FREQ).map(([k, l]) => '<option value="' + k + '"' + (sc && sc.freq === k ? " selected" : "") + '>' + l + '</option>').join("") + '</select></div></div>' +
+        '<div class="txr" id="tUntilR" hidden><i>⏹</i><div class="b"><label for="tUntil">Закінчити після (необов’язково)</label><input type="month" id="tUntil" value="' + (sc && sc.until ? sc.until.slice(0, 7) : "") + '"><small class="muted" id="tRepN"></small></div></div>'}
     </div>
     <div class="txfoot"><button class="btn wide" id="tSave">Зберегти</button></div>
     ${isNew ? '<button class="btn sec wide" id="tAgain">Зберегти і додати ще</button>' + (sc ? "" : '<button type="button" class="linkbtn tpl-tg" id="tTplSave" aria-pressed="false">☆ Зберегти також як шаблон</button>') : '<button class="btn sec wide" id="tCopy">⧉ Повторити сьогодні</button>' + (t && !t.to && !t.sys && !sc ? '<button class="btn sec wide" id="tTplMk" style="margin-top:8px">⭐ Зберегти як шаблон</button>' : "") + '<button class="btn danger wide" id="tDel" style="margin-top:8px">Видалити</button>'}
@@ -3469,6 +3552,10 @@ function txSheet(id, preset, schedId){
         }
       }
       q(el,"#tSave").textContent = !t && repSel && repSel.value && date > today ? "Запланувати" : payMode ? "Записати платіж" : "Зберегти";
+      if (q(el,"#tUntilR")){ const on = !!(repSel && repSel.value); q(el,"#tUntilR").hidden = !on;
+        if (on){ const o = { next:date, freq:repSel.value, day:+date.slice(8, 10) }, un = q(el,"#tUntil").value, D = []; let d = date;
+          for (let i = 0; i < 4; i++){ if (un && d.slice(0, 7) > un) break; D.push(shortDate(d)); o.next = d; d = schedNext(o); }
+          q(el,"#tRepN").textContent = D.length ? L("Дати:") + " " + D.join(", ") + (un ? "" : " …") : L("Жодного платежу до цієї дати"); } }
     };
     const paintCats = () => {
       el.querySelectorAll("#tCats button").forEach(b => b.classList.toggle("on", b.dataset.c === catSel.value));
@@ -3588,7 +3675,7 @@ function txSheet(id, preset, schedId){
       finally { btn.disabled = false; btn.textContent = "Курс сьогодні"; }
     };
     paintFx();
-    catSel.onchange = () => { catTouched = true; autoCat = null; paintCats(); }; accSel.onchange = () => { autoCur(); info(); }; toSel.onchange = () => { autoCur(); info(); }; if (repSel) repSel.onchange = info;
+    catSel.onchange = () => { catTouched = true; autoCat = null; paintCats(); }; accSel.onchange = () => { autoCur(); info(); }; toSel.onchange = () => { autoCur(); info(); }; if (repSel) repSel.onchange = info; if (q(el,"#tUntil")) q(el,"#tUntil").onchange = info;
     q(el,"#tKind").addEventListener("click", () => setTimeout(autoCur));
     if (isNew) autoCur();
     amtGhost(q(el,"#tAmt"));
@@ -3633,7 +3720,10 @@ function txSheet(id, preset, schedId){
       if (rep && n.split) return toast("Регулярний платіж не можна розділити — приберіть повтор або розділення");
       if (sc){
         const cur = S.meta.sched.find(x => x.id === sc.id); if (!cur){ closeSheet(); return refresh(); }
+        const oldCat = cur.cat;
         Object.assign(cur, { amt:n.amt, acc:n.acc, cat:n.cat, payee:n.payee, memo:n.memo, freq:rep || cur.freq, next:date, day:+date.slice(8, 10) });
+        const un = q(el,"#tUntil") ? q(el,"#tUntil").value : ""; if (un) cur.until = un + "-" + pad2(daysIn(un)); else delete cur.until;
+        replanCat(oldCat); replanCat(n.cat); if (n.to && accById(n.to)) replanCat(accById(n.to).payCat);
         if (n.to) cur.to = n.to; else delete cur.to;
         markDirty("meta"); note("Змінено регулярний платіж: " + what); closeSheet(); refresh(); return toast("Збережено");
       }
@@ -3641,6 +3731,8 @@ function txSheet(id, preset, schedId){
       if (isNew && rep){
         const s = { id:rid(), amt:n.amt, acc:n.acc, cat:n.cat, payee:n.payee, memo:n.memo, freq:rep, next:date, day:+date.slice(8, 10) };
         if (n.to) s.to = n.to;
+        const un = q(el,"#tUntil") ? q(el,"#tUntil").value : ""; if (un) s.until = un + "-" + pad2(daysIn(un));
+        replanCat(n.cat); if (n.to && accById(n.to)) replanCat(accById(n.to).payCat);
         S.meta.sched.push(s); markDirty("meta"); note("Регулярний платіж: " + what); closeSheet(); refresh();
         return toast(date <= today ? "Записано, повтор заплановано" : "Заплановано на " + shortDate(date));
       }
@@ -3661,9 +3753,19 @@ function txSheet(id, preset, schedId){
     q(el,"#tSave").onclick = () => doSave(false);
     if (isNew) q(el,"#tAgain").onclick = () => doSave(true);
     else q(el,"#tDel").onclick = () => sc
-      ? confirmSheet("Видалити цей регулярний платіж? Уже записані транзакції залишаться.", "Видалити", () => { S.meta.sched = S.meta.sched.filter(x => x.id !== sc.id); markDirty("meta"); note("Видалено регулярний платіж: " + (sc.to ? "переказ" : sc.payee || (catById(sc.cat)||{}).name || "платіж") + " " + eur(Math.abs(sc.amt))); refresh(); toast("Видалено"); })
-      : confirmSheet("Видалити цю транзакцію?", "Видалити", () => { delTx(t.id); note("Видалено: " + (t.to ? "переказ" : t.payee || (catById(t.cat)||{}).name || "транзакцію") + " " + eur(Math.abs(t.amt))); refresh(); toast("Видалено"); });
+      ? confirmSheet("Видалити цей регулярний платіж? Уже записані транзакції залишаться.", "Видалити", () => { S.meta.sched = S.meta.sched.filter(x => x.id !== sc.id); replanCat(sc.cat); if (sc.to && accById(sc.to)) replanCat(accById(sc.to).payCat); markDirty("meta"); note("Видалено регулярний платіж: " + (sc.to ? "переказ" : sc.payee || (catById(sc.cat)||{}).name || "платіж") + " " + eur(Math.abs(sc.amt))); refresh(); toast("Видалено"); })
+      : delWithNext(t);
     if (q(el,"#tCopy")) q(el,"#tCopy").onclick = () => { const o = src; closeSheet(); setTimeout(() => txSheet(null, { kind: o.to ? "xfer" : o.amt > 0 ? "in" : "out", amt:o.amt, acc:o.acc, to:o.to, cat:o.cat || "", payee:o.payee || "", memo:o.memo || "", date: todayStr() }), 0); };
+  });
+}
+function delWithNext(t){                    // видалити операцію; якщо далі є такі самі (серія наперед) — запропонувати видалити й наступні, минулі не чіпати
+  const same = x => x.id !== t.id && !x.sys && x.acc === t.acc && (x.to || "") === (t.to || "") && x.amt === t.amt && (x.cat || "") === (t.cat || "") && (x.payee || "") === (t.payee || "") && x.date > t.date;
+  const nx = allTx().filter(same), lbl = (t.to ? "переказ" : t.payee || (catById(t.cat)||{}).name || "транзакцію") + " " + eur(Math.abs(t.amt));
+  if (!nx.length) return confirmSheet("Видалити цю транзакцію?", "Видалити", () => { delTx(t.id); note("Видалено: " + lbl); refresh(); toast("Видалено"); });
+  openSheet("Видалити", '<p style="margin-top:0">Після ' + shortDate(t.date) + ' є ще ' + nx.length + ' ' + plural(nx.length, "така сама операція", "такі самі операції", "таких самих операцій") + ' (до ' + shortDate(nx.reduce((m, x) => x.date > m ? x.date : m, "")) + '). Попередні залишаться в будь-якому разі.</p>' +
+    '<button class="btn danger wide" id="dlAll">Цю й усі наступні (' + (nx.length + 1) + ')</button><button class="btn sec wide" id="dlOne" style="margin-top:8px">Лише цю</button>', el => {
+    q(el,"#dlOne").onclick = () => { delTx(t.id); note("Видалено: " + lbl); closeSheet(); refresh(); toast("Видалено"); };
+    q(el,"#dlAll").onclick = () => { delTx(t.id); nx.forEach(x => delTx(x.id)); note("Видалено " + (nx.length + 1) + " × " + lbl); closeSheet(); refresh(); toast("Видалено " + (nx.length + 1) + " " + plural(nx.length + 1, "операцію", "операції", "операцій")); };
   });
 }
 function recurCandidates(){        // однаковий одержувач щомісяця (3+ місяці), схожа сума й число місяця
@@ -3754,6 +3856,7 @@ function catSheet(catId){
       <div class="f" id="gMonthF"><label>До місяця</label><input type="month" id="gMonth" value="${tg.month || addMonth(S.month, 6)}"></div></div>
       ${pay && !auto ? '<div class="f" id="gFromF"><label for="gFrom">Перший платіж</label><input type="month" id="gFrom" value="' + (tg.from > curMonth() ? tg.from : curMonth()) + '" min="' + curMonth() + '"></div>' : ""}
       <label class="chk" id="gOptF"><input type="checkbox" id="gOpt"><span id="gOptL"></span></label>
+      <label class="chk" id="gMustF"><input type="checkbox" id="gMust"${c.must ? " checked" : ""}><span>Обов’язковий платіж — планувати в бюджеті самостійно</span></label>
       <p class="muted" id="gNote" style="font-size:12.5px;margin:0 0 12px"></p>
     </div>
     <button class="btn sec wide" id="gSave">${pay ? "Зберегти план" : "Зберегти ціль"}</button>`, el => {
@@ -3775,7 +3878,7 @@ function catSheet(catId){
       type = tv; [...q(el,"#gType").children].forEach(b => b.classList.toggle("on", b.dataset.v === tv));
       q(el,"#gBox").hidden = !tv; q(el,"#gAmtF").hidden = pay && tv === "date"; q(el,"#gMonthF").hidden = tv !== "date";
       q(el,"#gAmtL").textContent = tv === "monthly" ? "Щомісяця, €" : "Потрібна сума, €";
-      q(el,"#gOptF").hidden = pay || !(tv === "monthly" || tv === "date");
+      q(el,"#gOptF").hidden = pay || !(tv === "monthly" || tv === "date"); q(el,"#gMustF").hidden = pay || tv !== "monthly";
       q(el,"#gOptL").textContent = tv === "monthly" ? "Поповнювати до цієї суми (враховувати залишок)" : "Повторювати щороку";
       q(el,"#gOpt").checked = tv === "monthly" ? !!tg.refill : !!tg.repeat;
       q(el,"#gNote").textContent = pay ? (tv === "monthly" ? "Стільки резервувати щомісяця, доки борг не буде покрито." : "Програма сама порахує щомісячну суму, щоб покрити борг до цієї дати.")
@@ -3790,28 +3893,65 @@ function catSheet(catId){
         c.target = { type, amt:a };
         if (type === "date"){ c.target.month = q(el,"#gMonth").value || addMonth(S.month, 6); if (q(el,"#gOpt").checked) c.target.repeat = true; }
         if (type === "monthly" && !pay && q(el,"#gOpt").checked) c.target.refill = true;
+        if (type === "monthly" && !pay && q(el,"#gMust").checked){ if (!c.must){ c.must = true; [curMonth(), maxMonth()].forEach(m => { const D = (S.meta.autoDone || {})[m]; if (D) delete D[c.id]; }); } } else delete c.must;
       }
       if (c.target && q(el,"#gFrom")){ const fr = q(el,"#gFrom").value; if (fr > curMonth()) c.target.from = fr; }
+      replanCat(c.id);
       markDirty("meta"); note((pay ? "План погашення · " : "Ціль · ") + c.name); closeSheet(); refresh(); toast("Збережено");
     };
   });
 }
-function goalSheet(){
-  openSheet("Нова ціль", `
-    <div class="f"><label>Назва</label><input type="text" id="glName" placeholder="напр. Новий телефон" maxlength="40"></div>
-    <div class="f"><label>Потрібна сума, €</label><input type="text" id="glAmt" inputmode="decimal" placeholder="0,00"></div>
-    <label class="chk"><input type="checkbox" id="glHas" checked><span>Є кінцева дата</span></label>
-    <div class="f" id="glMonthF"><label>До місяця</label><input type="month" id="glMonth" value="${addMonth(curMonth(), 6)}"></div>
-    <button class="btn wide" id="glOk">Створити ціль</button>`, el => {
-    q(el,"#glHas").onchange = e => { q(el,"#glMonthF").hidden = !e.target.checked; };
+const GOAL_IC = ["🎯","📱","💻","✈️","🏖️","🏠","🚗","🎁","🛡️","🎓","💍","🎮","👶","🐶","🩺","🎄"];
+function goalSheet(id){                      // нова ціль або редагування: іконка, сума, вже відкладено, строк; поповнити й видалити
+  const c = id ? catById(id) : null, tg = c ? c.target || {} : {}, nowM = curMonth(), P = c ? compute(nowM).per[c.id] : null;
+  let icon = c ? catIcon(c) : "🎯", mode = c && tg.type === "balance" ? "none" : "date";
+  const rta = compute(nowM).rta;
+  openSheet(c ? "Ціль" : "Нова ціль", `
+    ${c ? '<div class="card gl-top"><div class="gl-ic">' + icon + '</div><div><b class="num">' + eur(Math.max(0, P.available)) + '</b> <span class="muted">з ' + eur(tg.amt || 0) + '</span><div class="pb"><i style="width:' + Math.round(clamp01(Math.max(0, P.available) / (tg.amt || 1)) * 100) + '%"></i></div></div></div>' : ""}
+    <div class="f"><label>Іконка</label><div class="emojis gl-em">${GOAL_IC.map(e => '<button type="button" data-e="' + e + '"' + (e === icon ? ' class="on"' : "") + '>' + e + '</button>').join("")}</div></div>
+    <div class="f"><label for="glName">Назва</label><input type="text" id="glName" placeholder="напр. Новий телефон" maxlength="40" value="${c ? esc(c.name) : ""}"></div>
+    <div class="f"><label for="glAmt">Скільки потрібно, €</label><input type="text" id="glAmt" inputmode="decimal" placeholder="0,00" value="${tg.amt ? amtStr(tg.amt) : ""}"></div>
+    ${c ? "" : '<div class="f"><label for="glHave">Уже відкладено, € <small class="muted">(необов’язково)</small></label><input type="text" id="glHave" inputmode="decimal" placeholder="0,00"><small class="muted">Візьметься з «Готово до розподілу» (зараз ' + eur(rta) + ')</small></div>'}
+    <div class="seg" id="glMode"><button data-v="date"${mode === "date" ? ' class="on"' : ""}>До дати</button><button data-v="none"${mode === "none" ? ' class="on"' : ""}>Без строку</button></div>
+    <div class="f" id="glMonthF" style="margin-top:10px"><label for="glMonth">Коли потрібні гроші</label><input type="month" id="glMonth" min="${addMonth(nowM, 1)}" value="${tg.month || addMonth(nowM, 6)}"></div>
+    <div class="info" id="glInfo"></div>
+    <button class="btn wide" id="glOk">${c ? "Зберегти" : "Створити ціль"}</button>
+    ${c ? '<div class="row" style="margin-top:8px"><input type="text" id="glAdd" inputmode="decimal" placeholder="Додати, €"><button class="btn sec" style="flex:none" id="glAddB">＋ Поповнити</button></div><button class="btn danger wide" id="glDel" style="margin-top:14px">Видалити ціль</button>' : ""}`, el => {
+    const info = () => {
+      const amt = parseAmt(q(el,"#glAmt").value) || 0, have = c ? Math.max(0, P.available) : Math.max(0, parseAmt((q(el,"#glHave") || {}).value || "") || 0), left = Math.max(0, amt - have);
+      q(el,"#glMonthF").hidden = mode !== "date";
+      let t = "";
+      if (amt && mode === "date"){ const n = Math.max(1, monthDiff(nowM, q(el,"#glMonth").value || addMonth(nowM, 6)) + 1); t = left ? "Відкладати ≈ " + eur(Math.ceil(left / n)) + " на місяць · " + n + " " + plural(n, "місяць", "місяці", "місяців") : "Сума вже є ✓"; }
+      else if (amt) t = left ? "Без строку: відкладайте, скільки зможете. Лишилось " + eur(left) + "." : "Сума вже є ✓";
+      q(el,"#glInfo").textContent = t; q(el,"#glInfo").hidden = !t;
+    };
+    el.querySelectorAll(".gl-em [data-e]").forEach(b => b.onclick = () => { icon = b.dataset.e; el.querySelectorAll(".gl-em [data-e]").forEach(x => x.classList.toggle("on", x === b)); haptic(); });
+    segBind(q(el,"#glMode"), v => { mode = v; info(); });
+    ["#glAmt", "#glHave", "#glMonth"].forEach(k => { const x = q(el, k); if (x) x.addEventListener("input", info); });
+    info();
     q(el,"#glOk").onclick = () => {
       const name = q(el,"#glName").value.trim(), a = parseAmt(q(el,"#glAmt").value);
       if (!name) return toast("Введіть назву");
       if (!a || isNaN(a) || a <= 0) return toast("Введіть суму");
-      const cat = { id:rid(), name, icon:"🎯", target: q(el,"#glHas").checked ? { type:"date", amt:a, month: q(el,"#glMonth").value || addMonth(curMonth(), 6) } : { type:"balance", amt:a } };
+      const target = mode === "date" ? { type:"date", amt:a, month: q(el,"#glMonth").value || addMonth(nowM, 6) } : { type:"balance", amt:a };
+      if (c){ c.name = name; c.icon = icon; c.target = target; markDirty("meta"); note("Змінено ціль «" + name + "»"); closeSheet(); refresh(); return toast("Збережено"); }
+      const cat = { id:rid(), name, icon, target };
       let g = S.meta.groups.find(x => !x.debts && /ціл|накопич/i.test(x.name));
       if (!g){ g = { id:rid(), name:"Цілі та накопичення", cats:[] }; S.meta.groups.push(g); }
-      g.cats.push(cat); markDirty("meta"); note("Нова ціль «" + name + "»"); closeSheet(); refresh(); toast("Ціль створено");
+      g.cats.push(cat);
+      const have = parseAmt(q(el,"#glHave").value); if (have > 0) setAssigned(nowM, cat.id, have);
+      markDirty("meta"); note("Нова ціль «" + name + "»"); closeSheet(); refresh(); toast(have > 0 ? "Ціль створено · відкладено " + eur(have) : "Ціль створено");
+    };
+    if (!c) return;
+    q(el,"#glAddB").onclick = () => { const v = parseAmt(q(el,"#glAdd").value); if (!v || v <= 0) return toast("Введіть суму");
+      setAssigned(nowM, c.id, ((S.meta.assigned[nowM] || {})[c.id] || 0) + v); markDirty("meta"); note("Поповнено ціль «" + c.name + "»: " + eur(v)); closeSheet(); refresh(); toast("+" + eur(v) + " → " + c.name); };
+    q(el,"#glDel").onclick = () => {
+      const av = Math.max(0, P.available), used = allTx().some(t => t.cat === c.id || (t.split && t.split.some(x => x.cat === c.id)));
+      confirmSheet("Видалити ціль «" + c.name + "»?" + (av ? " " + L("Відкладені") + " " + eur(av) + " " + L("повернуться в «Готово до розподілу».") : ""), "Видалити", () => {
+        if (used){ c.hidden = true; delete c.target; if (av) setAssigned(nowM, c.id, ((S.meta.assigned[nowM] || {})[c.id] || 0) - P.available); }   // є операції — сховати, гроші повернути
+        else { const g = S.meta.groups.find(x => x.cats.includes(c)); if (g) g.cats.splice(g.cats.indexOf(c), 1); for (const m in S.meta.assigned){ delete S.meta.assigned[m][c.id]; if (!Object.keys(S.meta.assigned[m]).length) delete S.meta.assigned[m]; } }
+        markDirty("meta"); note("Видалено ціль «" + c.name + "»"); refresh(); toast("Ціль видалено");
+      });
     };
   });
 }
@@ -4518,6 +4658,7 @@ function settingsSheet(){
       <div class="li-seg"><div class="seg" id="sTheme">${[["bento","Bento"],["warm","Новий"],["apple","Apple"],["neo","Темний"]].map(([k, l]) => '<button data-v="' + k + '"' + (lookOf() === k ? ' class="on"' : "") + '>' + l + '</button>').join("")}</div></div>
       <div class="li static"><i>${IC.clock}</i><span class="t">Зарплата в кінці місяця<small>Дохід, що прийшов цього дня або пізніше, рахується на наступний місяць</small></span></div>
       <div class="li-seg"><div class="seg" id="sInc">${[[0,"Вимк."],[20,"з 20-го"],[25,"з 25-го"]].map(([k, l]) => '<button data-v="' + k + '"' + ((S.meta.incNext || 0) === k ? ' class="on"' : "") + '>' + l + '</button>').join("")}</div></div>
+      <label class="li" for="sAuto"><i>${IC.repeat}</i><span class="t">Планувати обов’язкові платежі самостійно<small>Оренда, підписки (регулярні платежі) і борги за планом одразу з’являються в бюджеті поточного й наступного місяця</small></span><input type="checkbox" class="tg" id="sAuto" role="switch"${S.meta.autoPlan === false ? "" : " checked"}></label>
       <label class="li" for="sWk"><i>${IC.clock}</i><span class="t">Ціна в робочих годинах<small>Показує, скільки годин треба працювати, щоб заробити суму</small></span><input type="checkbox" class="tg" id="sWk" role="switch"${WK.on() ? " checked" : ""}></label>
       <div class="wk-set" id="sWkBox"${WK.on() ? "" : " hidden"}></div>
       <label class="li" for="sLock"><i>${IC.lock}</i><span class="t">Блокування кодом<small>Код потрібен, коли відкриваєте програму. Лише на цьому пристрої</small></span><input type="checkbox" class="tg" id="sLock" role="switch"${lockCfg() ? " checked" : ""}></label>
@@ -4595,6 +4736,7 @@ function settingsSheet(){
       S.meta.work.on = e.target.checked; markDirty("meta"); note(e.target.checked ? "Ціна в робочих годинах" : "Робочі години вимкнено"); WK.c = {}; refresh(); wkPaint();
     };
     wkPaint();
+    q(el,"#sAuto").onchange = e => { if (e.target.checked) delete S.meta.autoPlan; else S.meta.autoPlan = false; markDirty("meta"); note(e.target.checked ? "Автоплан обов’язкових платежів увімкнено" : "Автоплан обов’язкових платежів вимкнено"); refresh(); };
     segBind(q(el,"#sInc"), v => { v = +v; if (v) S.meta.incNext = v; else delete S.meta.incNext; markDirty("meta"); note(v ? "Дохід з " + v + "-го — на наступний місяць" : "Дохід — у місяці надходження"); refresh(); });
     q(el,"#sHelp").onclick = helpSheet;
     q(el,"#sTpl").onclick = tplSheet; q(el,"#sShort").onclick = shortcutSheet;
@@ -4794,8 +4936,8 @@ document.addEventListener("click", e => {
   const id = el.dataset.id, act = el.dataset.act;
   if (act === "catUp" || act === "catDown"){ e.stopPropagation(); return moveCat(id, act === "catUp" ? -1 : 1); }
   switch (act){
-    case "mPrev": S.month = addMonth(S.month, -1); refresh(); break;
-    case "mNext": S.month = addMonth(S.month, 1); refresh(); break;
+    case "mPrev": goMonth(-1); break;
+    case "mNext": goMonth(1); break;
     case "settings": settingsSheet(); break;
     case "hideAmt": setHide(!HIDE); break;
     case "toggleGrp": S.collapsed[id] = !S.collapsed[id]; refresh(); break;
@@ -4848,6 +4990,8 @@ document.addEventListener("click", e => {
     case "snow": snowSheet(); break;
     case "upcoming": upSheet(id); break;
     case "rollDebt": rollDebt(id); break;
+    case "autoOk": if (S.meta.autoNew) delete S.meta.autoNew[S.month]; markDirty("meta"); refresh(); break;
+    case "autoUndo": { const ids = (S.meta.autoNew || {})[S.month] || []; ids.forEach(c => setAssigned(S.month, c, 0)); delete S.meta.autoNew[S.month]; markDirty("meta"); note("Скасовано автоплан обов’язкових платежів"); refresh(); toast("Скасовано — розподіліть гроші вручну"); break; }
     case "futToggle": S.showFut = !S.showFut; haptic(); renderTx(); break;
     case "archToggle": S.showArch = !S.showArch; haptic(); refresh(); break;
     case "openArch": accSheet(id); break;
@@ -4861,6 +5005,7 @@ document.addEventListener("click", e => {
     case "editSched": txSheet(null, null, id); break;
     case "addDebt": addAccSheet("debt"); break;
     case "newGoal": goalSheet(); break;
+    case "openGoal": goalSheet(id); break;
     case "repTbl": S.repTbl = S.repTbl || {}; S.repTbl[id] = !S.repTbl[id]; refresh(); break;
     case "repAll": S.repAll = !S.repAll; refresh(); break;
     case "rpShift": S.month = addMonth(S.month, (+id) * (REP_N[S.repP] || 1)); refresh(); break;
@@ -5167,7 +5312,7 @@ function swActs(act, id){
   return null;
 }
 function swZone(z){            // горизонтальний свайп по заголовку місяця: вліво — наступний, вправо — попередній
-  if ((z.matches(".hero") || z.matches(".bt-main")) && S.tab === "budget" && z.querySelector(".mpill")) return d => { S.month = addMonth(S.month, d); refresh(); };
+  if ((z.matches(".hero") || z.matches(".bt-main")) && S.tab === "budget" && z.querySelector(".mpill")) return d => goMonth(d);
   if ((z.matches(".rp-sum") || z.matches(".rp-per")) && S.tab === "rep") return d => { S.month = addMonth(S.month, d * (REP_N[S.repP] || 1)); refresh(); };
   if (z.matches(".tx-pnav") && S.tab === "tx") return S.txView === "mon" ? d => { S.txY = String(+(S.txY || todayStr().slice(0, 4)) + d); renderTx(); } : d => { S.txM = addMonth(S.txM || curMonth(), d); S.txLimit = 60; renderTx(); };
   return null;
