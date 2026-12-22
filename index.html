@@ -1103,6 +1103,7 @@ body.apple .sheet .card .btn.sec{background:var(--soft)}
 .rp-per b{flex:1;text-align:center;white-space:nowrap}
 .rp-p{margin-left:4px;min-height:40px}
 .fl{padding:18px 16px 12px}
+.fl-cash{font-size:13.5px}.fl-cash b{color:var(--text)}
 .fl .rp-big>span{display:block;font-size:14.5px;line-height:1.4;color:var(--text)}
 .fl-w{margin-top:8px;font-size:13.5px;line-height:1.45;color:var(--muted)}.fl-w span{display:block}.fl-w span span{display:inline}.fl-w b{font-weight:600}
 .fl-rs{margin-top:12px}
@@ -1860,7 +1861,7 @@ function futureOf(id){                    // майбутні операції �
 /* =====================================================================
    Speicher: Claude-db (privat pro Nutzer) mit Fallback localStorage
    ===================================================================== */
-const LS_KEY = "budget-app-v1", APP_VER = "2026-12-22.2";
+const LS_KEY = "budget-app-v1", APP_VER = "2026-12-22.3";
 const store = { kind:null, metaRef:null, txCol:null };
 const dirty = new Set(); let saveTimer = null, saving = false, fatal = false;
 /* ---------- Rückgängig / Wiederholen ----------
@@ -3136,7 +3137,7 @@ function moneyAge(){
 }
 function repPeriod(){ const n = REP_N[S.repP] || 1, end = S.month, ms = []; for (let k = n - 1; k >= 0; k--) ms.push(addMonth(end, -k)); return { n, end, ms }; }
 function periodData(ms, dmax){            // dmax — лише дні 1…dmax кожного місяця (порівняння «на цю дату»)
-  const set = new Set(ms), today = todayStr(), dm = dmax ? String(dmax).padStart(2, "0") : "", R = { inc:0, spend:0, bill:0, life:0, debt:0, lost:0, dup:0, debtBy:{}, byCat:{}, unc:{ n:0, sum:0 }, payees:{}, mon:{}, bank:{} }, K = catKinds();
+  const set = new Set(ms), today = todayStr(), dm = dmax ? String(dmax).padStart(2, "0") : "", R = { inc:0, spend:0, bill:0, life:0, debt:0, credit:0, credBy:{}, lost:0, dup:0, debtBy:{}, byCat:{}, unc:{ n:0, sum:0 }, payees:{}, mon:{}, bank:{} }, K = catKinds();
   ms.forEach(m => { R.mon[m] = { inc:0, spend:0, bill:0, life:0, debt:0, lost:0 }; });
   for (const t of allTx()){
     if (dm && t.date.slice(8, 10) > dm) continue;
@@ -3154,6 +3155,7 @@ function periodData(ms, dmax){            // dmax — лише дні 1…dmax �
     tparts(t).forEach(x => { const c = catById(x.cat);
       if (debtCat(c)){ R.debt -= x.amt; R.mon[tm].debt -= x.amt; const da = c.pay && S.meta.accounts.find(a => a.payCat === c.id), k = da ? da.id : c.id; R.debtBy[k] = (R.debtBy[k] || 0) - x.amt; return; }       // платіж за боргом: з історії виписки або з категорії «Борги»
       const kd = K[x.cat] === "bill" ? "bill" : "life"; R.spend -= x.amt; R.mon[tm].spend -= x.amt; R[kd] -= x.amt; R.mon[tm][kd] -= x.amt; R.byCat[x.cat] = (R.byCat[x.cat] || 0) - x.amt; live += x.amt; if (kd === "life") liveL += x.amt; });
+    if (fromDebt){ R.credit -= t.amt; R.credBy[t.acc] = (R.credBy[t.acc] || 0) - t.amt; R.debt += t.amt; R.mon[tm].debt += t.amt; R.debtBy[t.acc] = (R.debtBy[t.acc] || 0) + t.amt; }      // куплено в борг: витрата вже врахована, а гроші підуть платежем — двічі не рахуємо
     if (!live) continue;
     const k = merchKey(t) || normTxt(t.payee) || "—", p = R.payees[k] = R.payees[k] || { sum:0, life:0, n:0, names:{} };   // місця — з тієї ж бази, що й витрати
     p.sum -= live; p.life -= liveL; if (live < 0){ p.n++; const nm = t.payee || t.memo || "—"; p.names[nm] = (p.names[nm] || 0) + 1; }
@@ -3173,7 +3175,7 @@ function monthSumHtml(D){
   const { m, R, prev, left, top, owed } = D;
   const d = prev ? Math.round((R.spend - prev) / prev * 100) : null;
   return '<div class="ms-grid"><div><small>Дохід</small><b class="num">' + eur(R.inc) + '</b></div><div><small>Витрати</small><b class="num">' + eur(R.spend) + '</b></div>' +
-      '<div><small>Борги сплачено</small><b class="num">' + eur(R.debt) + '</b></div><div class="' + (left < 0 ? "neg" : "pos") + '"><small>' + (left < 0 ? "Не вистачило" : "Залишилось") + '</small><b class="num">' + eur(Math.abs(left)) + '</b></div></div>' +
+      '<div><small>На борги</small><b class="num">' + eur(R.debt) + '</b></div><div class="' + (left < 0 ? "neg" : "pos") + '"><small>' + (left < 0 ? "Не вистачило" : "Залишилось") + '</small><b class="num">' + eur(Math.abs(left)) + '</b></div></div>' +
     '<ul class="ms-l">' +
       (top.length ? '<li>Найбільше: ' + top.map(id => catIcon(catById(id)) + " " + esc(catById(id).name) + " " + eur0(R.byCat[id])).join(" · ") + '</li>' : "") +
       (d !== null && prev > 0 ? '<li>Витрати ' + (d === 0 ? "такі самі, як у " + MONTHS_LOC[+addMonth(m, -1).slice(5, 7) - 1] : (d < 0 ? "менші на " : "більші на ") + Math.abs(d) + " %, ніж у " + MONTHS_LOC[+addMonth(m, -1).slice(5, 7) - 1] + " (" + (d < 0 ? "−" : "+") + eur0(Math.abs(R.spend - prev)).replace("−", "") + ")") + '</li>' : "") +
@@ -3276,6 +3278,7 @@ function bindRepNav(){
 }
 /* ----- Огляд ----- */
 const uncRow = R => R.unc.n ? '<div class="rp-unc"><span>⚠ ' + R.unc.n + " " + plural(R.unc.n, "операція", "операції", "операцій") + ' без категорії' + (R.unc.sum ? " на " + eur(R.unc.sum) : "") + ' — ще не враховані</span><button class="chip on" data-act="triage">Розібрати</button></div>' : "";
+const creditNote = R => R.credit >= 100 && R.debt > 0 ? '<p class="rp-note">' + LT("Покупки в борг ({x}) вже є у витратах, тому від платежів за боргами ({y}) їх віднято: двічі не рахуємо.", { x: eur(R.credit), y: eur(R.debt + R.credit) }) + '</p>' : "";
 function flowCard(P, R, N){
   const F = flowParts(R), nowM = curMonth(), on = P.n === 1 && P.end === nowM && +todayStr().slice(8, 10) < daysIn(nowM), K = catKinds();
   const lo = Math.min(0, F.left), hi = Math.max(F.inc, 1), X = v => (v - lo) / (hi - lo) * 100, pc = v => F.inc > 0 ? Math.round(v / F.inc * 100) + " %" : "";
@@ -3286,7 +3289,7 @@ function flowCard(P, R, N){
   const sub = { bill: topC("bill"), debt: topD, life: topC("life"), lost: L("різниця між програмою і банком") }, act = { bill: ["repGo", "cat"], debt: ["repGo", "debt"], life: ["repGo", "cat"], lost: ["lost", P.ms.join(",")] };
   let at = F.inc, rows = F.inc > 0 ? row("incs", P.ms.join(","), "var(--g4)", "Прийшло", F.loan ? LT("з них {x} взято в борг", { x: eur0(F.loan) }) : "", "", "+" + eur(F.inc), bar(0, F.inc, "var(--g4)")) : "";
   FL.forEach(([k, n, col]) => { if (F[k] < 1) return; const to = at - F[k]; rows += row(act[k][0], act[k][1], col, L(n), sub[k], pc(F[k]), "−" + eur(F[k]), bar(to, at, col)); at = to; });
-  rows += row("", "", F.left < 0 ? "var(--v-bad)" : "var(--g4)", F.left < 0 ? "Не вистачило" : on ? "Поки що лишається" : "Лишилося", "", pc(Math.abs(F.left)), (F.left < 0 ? "−" : "+") + eur(Math.abs(F.left)), bar(0, F.left, F.left < 0 ? "var(--v-bad)" : "var(--g4)"), " fl-t");
+  rows += row("", "", F.left < 0 ? "var(--v-bad)" : "var(--g4)", F.left < 0 ? "Не вистачило" : on ? "Лишається" : "Лишилося", "", pc(Math.abs(F.left)), (F.left < 0 ? "−" : "+") + eur(Math.abs(F.left)), bar(0, F.left, F.left < 0 ? "var(--v-bad)" : "var(--g4)"), " fl-t");
   // простими словами: підсумок і що цього разу інакше, ніж зазвичай
   const say = F.left < 0 ? LT("Пішло на {x} більше, ніж прийшло.", { x: eur0(-F.left) }) : F.inc > 0 ? LT(on ? "З кожних 100 € поки що лишається {n} €." : "З кожних 100 € лишилося {n} €.", { n: Math.round(F.left / F.inc * 100) }) : "Доходу за цей період не записано.";
   let why = "";
@@ -3299,9 +3302,13 @@ function flowCard(P, R, N){
     }
   }
   const act2 = P.ms.filter(m => flowHas(R.mon[m])).length || 1;
+  // доказ: залишки рахунків на початку й у кінці місяця (лише коли збігаються з підсумком)
+  let cashL = ""; if (P.n === 1 && P.end > budgetStart() && P.end <= nowM){ const a0 = P.end + "-01", b0 = P.end === nowM ? todayStr() : monthEnd(P.end); let c0 = 0, c1 = 0;
+    for (const t of allTx()){ if (t.hist || t.date > b0) continue; const v = (debtAcc(t.acc) ? 0 : t.amt) - (t.to && !debtAcc(t.to) ? t.amt : 0); c1 += v; if (t.date < a0) c0 += v; }
+    if (Math.abs(c1 - c0 - F.left) < 100) cashL = LT(P.end === nowM ? "На рахунках на початку місяця було {a}, зараз {b}." : "На рахунках на початку місяця було {a}, наприкінці {b}.", { a: '<b class="num">' + eur(c0) + '</b>', b: '<b class="num">' + eur(c1) + '</b>' }); }
   return '<div class="card fl"><div class="rp-big"><small>' + (P.n === 1 ? (on ? LT("{m} ще триває", { m: capMonth(P.end) }) : F.left < 0 ? "Не вистачило" : "Лишилося") : F.left < 0 ? "Не вистачило за період" : "Лишилося за період") + '</small><b class="num' + (F.left < 0 ? " neg" : "") + '">' + (F.left > 0 ? "+" : "") + eur(F.left) + '</b><span>' + say +
       (P.n > 1 ? " " + LT("У середньому {x} на місяць.", { x: (F.left > 0 ? "+" : "") + eur0(F.left / act2) }) : "") + '</span></div>' + (why ? '<div class="fl-w">' + why + '</div>' : "") +
-    '<div class="fl-rs" style="--z:' + X(0).toFixed(2) + '%">' + (F.inc > 0 ? '<div class="fl-c">% від доходу</div>' : "") + rows + '</div>' + uncRow(R) +
+    '<div class="fl-rs" style="--z:' + X(0).toFixed(2) + '%">' + (F.inc > 0 ? '<div class="fl-c">% від доходу</div>' : "") + rows + '</div>' + (cashL ? '<p class="rp-note fl-cash">' + cashL + '</p>' : "") + uncRow(R) + creditNote(R) +
     (R.dup ? '<p class="rp-note">' + LT("{x} під час звірки — це дохід, записаний двічі, а не витрата, тому тут його немає.", { x: eur(R.dup) }) + '</p>' : "") +
     (S.meta.incNext ? '<p class="rp-note">Дохід з ' + S.meta.incNext + '-го числа рахується на наступний місяць.</p>' : "") + '</div>';
 }
@@ -3390,7 +3397,7 @@ function repCats(P, R, N){
   const catsOf = p => allCats().filter(c => !debtCat(c) && (R.byCat[c.id] || 0) > 0 && (p.gids ? p.gids.includes(groupOf(c.id)) : !known.has(groupOf(c.id)))).sort((a, b) => R.byCat[b.id] - R.byCat[a.id]);
   const inner = i => { const p = G.parts[i]; if (p.debt) return Object.keys(R.debtBy).filter(k => R.debtBy[k] > 0).sort((a, b) => R.debtBy[b] - R.debtBy[a]).map(k => { const a = accById(k), c = catById(k); return sub(N(a ? a.name : c ? c.name.replace(PAY_RE, "") : "—"), R.debtBy[k], a ? "openDebt" : "repCat", k); }).join("");
     return catsOf(p).map(c => sub(N(catIcon(c) + " " + c.name), R.byCat[c.id], "repCat", c.id)).join("") + (p.lost ? sub("Без запису", p.lost, "lost", P.ms.join(",")) : ""); };
-  if (G.total > 0) h += '<div class="card"><div class="vz-h"><div><h3>Куди пішли гроші</h3><div class="vz-sub">' + (days > 0 && F.life > 0 ? LT("На життя йде ≈ {x} на день.", { x: '<b class="num">' + eur0(F.life / days) + '</b>' }) + " " : "") + 'Торкніться частини, щоб побачити, що в ній.</div></div></div>' + donutHtml(G.parts, G.total, "разом", N, inner).replace('class="dn-wrap"', 'class="dn-wrap dn-acc"') + uncRow(R) + '</div>';
+  if (G.total > 0) h += '<div class="card"><div class="vz-h"><div><h3>Куди пішли гроші</h3><div class="vz-sub">' + (days > 0 && F.life > 0 ? LT("На життя йде ≈ {x} на день.", { x: '<b class="num">' + eur0(F.life / days) + '</b>' }) + " " : "") + 'Торкніться частини, щоб побачити, що в ній.</div></div></div>' + donutHtml(G.parts, G.total, "разом", N, inner).replace('class="dn-wrap"', 'class="dn-wrap dn-acc"') + uncRow(R) + creditNote(R) + '</div>';
   // 2 Категорії: смужки зі звичним рівнем або таблиця за місяцями
   h += '<div id="ctC">' + catsCard(P, R, act, K) + '</div>';
   // 3 Темп
@@ -3475,7 +3482,7 @@ function debtSteps(F, P0, M, T0){                  // що зробити дал
   F.debts.forEach(d => { if (d.a.needsCheck) return step("🔎", LT("Звірте суму боргу {n}", { n: nm(d.a) }), L("Без точної суми цей борг не входить у план."), "Звірити", "openAcc", d.a.id);
     if (!(d.owed > 0) || !d.plan || d.plan.from > now || d.plan.auto) return; const v = Math.min(d.owed, d.plan.first != null ? d.plan.first : d.plan.amt); if (v <= 0) return; due++; seen.add(d.a.id);
     const st = debtMonthStatus(d.a, d, C.per); step("💳", LT("Заплатіть {x} за {n}", { x: '<span class="num">' + eur(v) + '</span>', n: nm(d.a) }), st ? st.txt : "", "Записати", "payDebt", d.a.id); });
-  const DB = periodData([now]).debtBy, paid = Object.keys(DB).reduce((s, k) => s + (accById(k) ? DB[k] : 0), 0); if (!due && paid > 0) D.push(LT("Платежі за {m} зроблено: {x}", { m: ml(now), x: '<b class="num">' + eur(paid) + '</b>' }));
+  const RD = periodData([now]), paid = Object.keys(RD.debtBy).reduce((s, k) => s + (accById(k) ? RD.debtBy[k] + (RD.credBy[k] || 0) : 0), 0); if (!due && paid > 0) D.push(LT("Платежі за {m} зроблено: {x}", { m: ml(now), x: '<b class="num">' + eur(paid) + '</b>' }));
   if (snowOn()) F.debts.forEach(d => { const v = Math.min(d.owed, Math.max(0, (C.per[d.a.payCat] || {}).available || 0)); if (v >= 100 && !seen.has(d.a.id) && !d.a.needsCheck && !(d.plan && d.plan.auto)) step("💳", LT("Заплатіть {x} за {n}", { x: '<span class="num">' + eur(v) + '</span>', n: nm(d.a) }), L("Ці гроші вже відкладено за планом."), "Записати", "payDebt", d.a.id); });
   let under = 0, have = 0; F.debts.forEach(d => { const p = Cn.per[d.a.payCat]; if (!p) return; under += p.under; have += p.assigned; });
   if (under > 0) step("📅", LT("Відкладіть на {m} {x}", { m: ml(nx), x: '<span class="num">' + eur(under) + '</span>' }), L("Це платежі за планом. Краще зробити це одразу, як прийде дохід."), "Відкласти", "dtReserve", nx);
@@ -5885,7 +5892,7 @@ function yearSumSheet(y){
   let big = null, n = 0; for (const t of allTx()){ if (t.sys || t.date.slice(0, 4) !== String(y) || t.date > todayStr()) continue; n++; if (!t.to && t.amt < 0 && !(catById(t.cat) || {}).pay && (!big || t.amt < big.amt)) big = t; }
   const P = periodData(ms.map(m => addMonth(m, -12))), cmp = P.spend > 0 ? Math.round((R.spend - P.spend) / P.spend * 100) : null;
   openSheet("Підсумок року " + y, '<div class="ms-grid"><div><small>Дохід</small><b class="num">' + eur(R.inc) + '</b></div><div><small>Витрати</small><b class="num">' + eur(R.spend) + '</b></div>' +
-    '<div><small>Борги сплачено</small><b class="num">' + eur(R.debt) + '</b></div><div class="' + (left < 0 ? "neg" : "pos") + '"><small>' + (left < 0 ? "Не вистачило" : "Залишилось") + '</small><b class="num">' + eur(Math.abs(left)) + '</b></div></div>' +
+    '<div><small>На борги</small><b class="num">' + eur(R.debt) + '</b></div><div class="' + (left < 0 ? "neg" : "pos") + '"><small>' + (left < 0 ? "Не вистачило" : "Залишилось") + '</small><b class="num">' + eur(Math.abs(left)) + '</b></div></div>' +
     '<ul class="ms-l">' + (R.inc > 0 && left > 0 ? '<li>Ви зберегли ' + Math.round(left / R.inc * 100) + ' % доходу</li>' : "") +
       '<li>У середньому на місяць: витрати ' + eur(Math.round(R.spend / act.length)) + (R.debt ? ", борги " + eur(Math.round(R.debt / act.length)) : "") + '</li>' +
       (Math.abs(R.lost) >= 100 ? '<li>' + (R.lost > 0 ? "Без запису пішло" : "Без запису прийшло") + ' ' + eur(Math.abs(R.lost)) + ' ' + L("(різниця під час звірки)") + '</li>' : "") +
