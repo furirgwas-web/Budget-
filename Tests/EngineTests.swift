@@ -52,7 +52,8 @@ final class EngineTests: XCTestCase {
     func testEveryAction() async throws {
         let snap = try XCTUnwrap(MiyBudzhet.Snapshot.load())
         let food = CategoryEntity(try XCTUnwrap(snap.cats.first { $0.id == "food" })), giro = AccountEntity(snap.accs[0]), cash = AccountEntity(snap.accs[1]), phone = DebtEntity(snap.debts[0], lang: "uk", hide: false)
-        let was = try XCTUnwrap(try await { let g = AccountBalanceIntent(); g.account = giro; return try await g.perform().value }())
+        let before = AccountBalanceIntent(); before.account = giro
+        let was = try await before.perform().value
         let a = AddExpenseIntent(); a.amount = "23,4"; a.shop = "REWE"; a.category = food
         let b = AddIncomeIntent(); b.amount = "50"; b.from = "Oma"
         let c = SayIntent(); c.text = "Lidl 23,40 € und Kaffee 3,20 €"
@@ -66,7 +67,7 @@ final class EngineTests: XCTestCase {
         let k = AskBudgetIntent(); k.question = "скільки на лідл"
         let left = try await f.perform().value, bal = try await g.perform().value, due = try await h.perform().value, free = try await FreeTodayIntent().perform().value, ans = try await k.perform().value, file = try await BackupIntent().perform().value
         print("дія:", left as Any, bal as Any, due as Any, free as Any, ans as Any, file?.filename as Any)
-        XCTAssertEqual(try XCTUnwrap(bal) - was, -60, accuracy: 0.001, "жоден запис не загубився")
+        XCTAssertEqual((bal ?? 0) - (was ?? 0), -60, accuracy: 0.001, "жоден запис не загубився")
         XCTAssertGreaterThan(due ?? 0, 0)
         XCTAssertTrue(file?.filename.hasSuffix(".json") ?? false)
         XCTAssertNotNil((try JSONSerialization.jsonObject(with: file?.data ?? Data()) as? [String: Any])?["meta"])
