@@ -31,7 +31,7 @@ enum Store {
 
     static func saveData(_ json: String) throws {
         lock.lock(); defer { lock.unlock() }
-        keepYesterday()
+        if json == "{}" { try? FileManager.default.removeItem(at: historyURL) } else { keepYesterday() }      // «Видалити всі дані» прибирає й щоденні копії
         try Data(json.utf8).write(to: dataURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
@@ -68,6 +68,11 @@ final class Inbox {
         lock.lock()
         do { try write(read() + [item]); lock.unlock() } catch { lock.unlock(); throw error }
         DispatchQueue.main.async { NotificationCenter.default.post(name: Inbox.changed, object: nil) }
+    }
+
+    func clear() {
+        lock.lock(); defer { lock.unlock() }
+        try? FileManager.default.removeItem(at: url)
     }
 
     func ack(_ ids: [String]) {
@@ -111,8 +116,11 @@ enum Refresher {
     }
 
     static func now() {
-        guard let r = try? Engine.shared.run("snap"), let s = r["snap"] else { return }
-        apply(s)
+        guard let r = try? Engine.shared.run("snap") else { return }
+        if let s = r["snap"] { return apply(s) }
+        Snapshot.remove()        // бюджету немає: віджети й нагадування теж порожні
+        WidgetCenter.shared.reloadAllTimelines()
+        Notifier.plan([])
     }
 
     /// Зберегти знімок, оновити віджети й перепланувати нагадування.

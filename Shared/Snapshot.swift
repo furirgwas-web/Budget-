@@ -42,6 +42,10 @@ struct Snapshot: Codable {
         }
     }
 
+    static func remove() {
+        for dir in [Paths.home, Paths.group].compactMap({ $0 }) { try? FileManager.default.removeItem(at: dir.appendingPathComponent(file)) }
+    }
+
     /// «Сьогодні можна витратити» на потрібний день: знімок рахує тиждень наперед.
     func day(for date: Date) -> Day? {
         let k = Dates.key(date)

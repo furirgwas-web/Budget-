@@ -86,8 +86,8 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate 
 
     /// Клавіатура не накриває програму: сторінка стискається до її верхнього краю, і аркуш із кнопкою «Зберегти» лишається видимим.
     private func keyboard(_ n: Notification) {
-        guard let end = n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect, view.window != nil, presentedViewController == nil else { return }
-        let full = view.bounds.height, top = view.convert(end, from: nil).minY, open = top < full - 1
+        guard let end = n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect, view.window != nil else { return }
+        let full = view.bounds.height, top = view.convert(end, from: nil).minY, open = top < full - 1 && presentedViewController == nil
         let frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: open ? max(220, top) : full)
         guard frame != web.frame else { return }
         web.evaluateJavaScript("document.documentElement.classList.toggle('kb', \(open))", completionHandler: nil)

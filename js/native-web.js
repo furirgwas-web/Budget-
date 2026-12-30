@@ -62,6 +62,7 @@ openIcs = async function(ics){ return await saveFile("spysannia.ics", ics, "text
 
 /* ---------- Перший запуск: можна одразу взяти дані з Claude або сайту ---------- */
 const nvSetup0 = renderSetup; renderSetup = function(){
+  if (nvUp) nativeSave("{}");                        // «Видалити всі дані»: файл застосунку теж порожніє
   nvSetup0(); const v = $("view"); if (!v || $("nvHave")) return;
   const b = document.createElement("button"); b.type = "button"; b.className = "btn sec wide"; b.id = "nvHave"; b.textContent = L("Уже маю бюджет: перенести дані"); const seg = $("setLang"); if (seg) seg.after(b); else v.prepend(b); b.style.margin = "12px 0";
   b.onclick = () => openSheet(L("Перенести дані"), '<div class="card" style="font-size:14px"><ol style="margin:0 0 0 18px;padding:0"><li>' + L("Відкрийте «Мій бюджет» у Claude або на сайті.") + '</li><li>' + L("Натисніть ⚙ → «Зберегти резервну копію» і збережіть файл у «Файли».") + '</li><li>' + L("Поверніться сюди й виберіть цей файл.") + '</li></ol></div>' +

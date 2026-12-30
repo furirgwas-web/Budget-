@@ -102,6 +102,15 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(Inbox.shared.items().isEmpty)
     }
 
+    func testDeleteEverything() throws {
+        try Store.saveData(Self.demo)
+        XCTAssertNotNil(MiyBudzhet.Snapshot.load())
+        try Store.saveData("{}")
+        Refresher.now()
+        XCTAssertNil(MiyBudzhet.Snapshot.load(), "віджети не мають показувати видалений бюджет")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: Store.historyURL.path))
+    }
+
     func testDailyCopies() throws {
         try? FileManager.default.removeItem(at: Store.historyURL)
         try Store.saveData(Self.demo)

@@ -70,6 +70,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         if isData(o) {
             let task = UIApplication.shared.beginBackgroundTask(expirationHandler: nil)      // щоб встигнути зберегти, коли застосунок саме згортають
             disk.async {
+                if text == "{}" { Inbox.shared.clear() }
                 do { try Store.saveData(text); reply(["uri": Store.dataURL.absoluteString], nil) } catch { reply(nil, error.localizedDescription) }
                 Refresher.soon()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3) { UIApplication.shared.endBackgroundTask(task) }

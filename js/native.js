@@ -80,7 +80,7 @@ function nvSay(P, hide){                       // що записано: { title
   const c = t.cat && t.cat !== "rta" ? catById(t.cat) : null, cn = c ? nvNm(c.name) : "", nm = nvNm(t.payee || "") || cn;
   if (t.amt > 0) return { title: nm || L("Дохід"), sub: cn || L("Дохід"), amt: t.amt, icon: "💰", msg: LT("Записано дохід {x}", { x }) + (nm ? ": " + nm : "") + "." };
   const R = c ? nvLeft(c.id, t.date) : null;
-  return { title: nm || L("Витрата"), sub: c ? cn + (R && !hide ? " · " + (R.v < 0 ? LT("перевитрата {x}", { x: eur(-R.v) }) : LT("лишилось {x}", { x: eur(R.v) })) : "") : L("без категорії"), amt: t.amt, icon: c ? catIcon(c) : "❓",
+  return { title: nm || L("Витрата"), sub: c ? [t.payee ? cn : "", R && !hide ? (R.v < 0 ? LT("перевитрата {x}", { x: eur(-R.v) }) : LT("лишилось {x}", { x: eur(R.v) })) : ""].filter(Boolean).join(" · ") : L("без категорії"), amt: t.amt, icon: c ? catIcon(c) : "❓",
     msg: LT("Записано {x}", { x }) + (nm ? ": " + nm : "") + (c && t.payee ? ", " + cn : "") + "." + (!c ? " " + L("Категорію виберіть у програмі.") : R ? (R.v < 0 ? bal("Перевитрата {x}.", { x: eur(-R.v) }) : bal("Лишилось {x}.", { x: eur(R.v) })) : "") };
 }
 function nvAskSay(A){                          // «скільки на лідл у листопаді» → речення

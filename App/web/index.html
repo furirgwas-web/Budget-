@@ -7218,7 +7218,7 @@ function nvSay(P, hide){                       // що записано: { title
   const c = t.cat && t.cat !== "rta" ? catById(t.cat) : null, cn = c ? nvNm(c.name) : "", nm = nvNm(t.payee || "") || cn;
   if (t.amt > 0) return { title: nm || L("Дохід"), sub: cn || L("Дохід"), amt: t.amt, icon: "💰", msg: LT("Записано дохід {x}", { x }) + (nm ? ": " + nm : "") + "." };
   const R = c ? nvLeft(c.id, t.date) : null;
-  return { title: nm || L("Витрата"), sub: c ? cn + (R && !hide ? " · " + (R.v < 0 ? LT("перевитрата {x}", { x: eur(-R.v) }) : LT("лишилось {x}", { x: eur(R.v) })) : "") : L("без категорії"), amt: t.amt, icon: c ? catIcon(c) : "❓",
+  return { title: nm || L("Витрата"), sub: c ? [t.payee ? cn : "", R && !hide ? (R.v < 0 ? LT("перевитрата {x}", { x: eur(-R.v) }) : LT("лишилось {x}", { x: eur(R.v) })) : ""].filter(Boolean).join(" · ") : L("без категорії"), amt: t.amt, icon: c ? catIcon(c) : "❓",
     msg: LT("Записано {x}", { x }) + (nm ? ": " + nm : "") + (c && t.payee ? ", " + cn : "") + "." + (!c ? " " + L("Категорію виберіть у програмі.") : R ? (R.v < 0 ? bal("Перевитрата {x}.", { x: eur(-R.v) }) : bal("Лишилось {x}.", { x: eur(R.v) })) : "") };
 }
 function nvAskSay(A){                          // «скільки на лідл у листопаді» → речення
@@ -7309,6 +7309,7 @@ openIcs = async function(ics){ return await saveFile("spysannia.ics", ics, "text
 
 /* ---------- Перший запуск: можна одразу взяти дані з Claude або сайту ---------- */
 const nvSetup0 = renderSetup; renderSetup = function(){
+  if (nvUp) nativeSave("{}");                        // «Видалити всі дані»: файл застосунку теж порожніє
   nvSetup0(); const v = $("view"); if (!v || $("nvHave")) return;
   const b = document.createElement("button"); b.type = "button"; b.className = "btn sec wide"; b.id = "nvHave"; b.textContent = L("Уже маю бюджет: перенести дані"); const seg = $("setLang"); if (seg) seg.after(b); else v.prepend(b); b.style.margin = "12px 0";
   b.onclick = () => openSheet(L("Перенести дані"), '<div class="card" style="font-size:14px"><ol style="margin:0 0 0 18px;padding:0"><li>' + L("Відкрийте «Мій бюджет» у Claude або на сайті.") + '</li><li>' + L("Натисніть ⚙ → «Зберегти резервну копію» і збережіть файл у «Файли».") + '</li><li>' + L("Поверніться сюди й виберіть цей файл.") + '</li></ol></div>' +

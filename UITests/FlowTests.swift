@@ -119,11 +119,14 @@ final class FlowTests: XCTestCase {
         for i in 0..<min(hit.count, 5) where hit.element(boundBy: i).isHittable { hit.element(boundBy: i).tap(); break }
         sleep(3); shot("52-action"); print("ДЕРЕВО 52:", s.debugDescription)
         // поля дії: сума й магазин текстом, як їх передає Гаманець
-        for (names, text) in [(["Betrag", "Amount"], "45,67 €"), (["Händler", "Merchant"], "LIDL SAGT DANKE")] {
-            if let f = find(s, names, 3) { f.tap(); sleep(2); s.typeText(text); sleep(1); find(s, ["Fertig", "Done"], 2)?.tap(); sleep(1) }
+        for (x, y, text) in [(45.0, 189.0, "LIDL SAGT DANKE"), (227.0, 158.0, "45,67 €")] {
+            s.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)).tap(); sleep(2); shot("52-field-\(Int(x))")
+            s.typeText(text); sleep(1)
+            find(s, ["Fertig", "Done"], 2)?.tap(); sleep(1)
         }
         shot("52-filled")
-        find(s, ["Ausführen", "Run", "Kurzbefehl ausführen", "Wiedergeben", "play.fill"], 4)?.tap(); sleep(4); shot("53-run"); print("ДЕРЕВО 53:", s.debugDescription, "СИСТЕМА 53:", home.debugDescription)
+        find(s, ["wiedergeben", "Ausführen", "Run", "Play", "play"], 4)?.tap(); sleep(4); shot("53-run"); print("ДЕРЕВО 53:", s.debugDescription, "СИСТЕМА 53:", home.debugDescription)
+        find(home, ["Immer erlauben", "Always Allow", "Erlauben", "Allow"], 3)?.tap()
         sleep(5); shot("55-result"); print("СИСТЕМА 55:", home.debugDescription)
         find(home, ["Fertig", "Done"], 1)?.tap()
         check(app, "45,67", "56")
