@@ -30,6 +30,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         case "Budget.ready":
             prefs(o)
             Refresher.soon(0.2)
+            host?.ready()
             reply(["route": Router.shared.take() ?? NSNull(), "sys": Words.system, "os": ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
                    "name": Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? ""], nil)
         case "Budget.prefs":

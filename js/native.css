@@ -3,3 +3,4 @@
 .nv-a .li i{font-style:normal;font-size:18px}
 body.apple{padding-top:max(env(safe-area-inset-top),var(--sat,0px))}
 body::before{content:"";position:fixed;z-index:29;top:0;left:0;right:0;height:max(env(safe-area-inset-top),var(--sat,0px));background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);pointer-events:none}
+html.kb .nav{visibility:hidden}.sp-ic{animation:none}

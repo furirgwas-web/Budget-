@@ -52,7 +52,7 @@ targets:
           - INAlternativeAppName: Mein Budget
           - INAlternativeAppName: Budget
           - INAlternativeAppName: My Budget
-        UILaunchScreen: { UIColorName: Launch }
+        UILaunchScreen: { UIColorName: Launch, UIImageName: LaunchIcon }
         UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         CFBundleURLTypes:

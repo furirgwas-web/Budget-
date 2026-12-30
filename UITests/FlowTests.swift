@@ -36,15 +36,26 @@ final class FlowTests: XCTestCase {
         return nil
     }
 
+    /// Посилання у відкритий застосунок: чекаємо на текст, який має з'явитися.
+    private func open(_ url: String, _ app: XCUIApplication, _ text: String) {
+        XCUIDevice.shared.system.open(URL(string: url)!)
+        if let ok = find(home, ["Öffnen", "Open"], 1) { ok.tap() }
+        let t = app.webViews.firstMatch.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        XCTAssertTrue(t.waitForExistence(timeout: 15), "\(url): немає «\(text)»")
+        sleep(1)
+    }
+
     func test1Screens() {
-        let app = start(demo: true), web = app.webViews.firstMatch
+        let app = start(demo: true)
         sleep(1); shot("01-accounts")
-        for (n, url) in [("02-budget", "budget://tab?id=budget"), ("03-tx", "budget://tab?id=tx"), ("04-reports", "budget://tab?id=rep"), ("05-debts", "budget://debts"), ("06-add", "budget://add?amt=12,50&payee=Lidl"), ("07-commands", "budget://cmd"), ("08-due", "budget://due"), ("09-say", "budget://say?text=%D0%BB%D1%96%D0%B4%D0%BB%205")] {
-            XCUIDevice.shared.system.open(URL(string: url)!)
-            if let ok = find(home, ["Öffnen", "Open"], 1.5) { ok.tap() }
-            sleep(2); shot(n)
+        for (n, url, text) in [("02-budget", "budget://tab?id=budget", "Готово до розподілу"), ("03-tx", "budget://tab?id=tx", "Заплановані"), ("04-reports", "budget://tab?id=rep", "Прийшло"), ("05-debts", "budget://debts", "Арена боргів"), ("06-add", "budget://add?amt=12,50&payee=Lidl", "Нова транзакція"), ("07-commands", "budget://cmd", "записуються самі"), ("08-due", "budget://due", "Найближчі списання"), ("09-say", "budget://say?text=%D0%BB%D1%96%D0%B4%D0%BB%205", "Одним рядком")] {
+            open(url, app, text); shot(n)
         }
-        XCTAssertTrue(web.exists)
+        // запис із форми з відкритою клавіатурою
+        open("budget://add?amt=7,77&payee=Lidl", app, "Нова транзакція")
+        let save = app.webViews.firstMatch.buttons["Зберегти"].firstMatch
+        XCTAssertTrue(save.isHittable, "кнопку «Зберегти» закрила клавіатура")
+        save.tap(); sleep(2); shot("10-saved")
     }
 
     func test2FirstLaunch() {
@@ -57,7 +68,7 @@ final class FlowTests: XCTestCase {
         let app = start(demo: true)
         sleep(3)
         let s = XCUIApplication(bundleIdentifier: "com.apple.shortcuts")
-        s.launch(); sleep(5)
+        s.activate(); sleep(6)
         for _ in 0..<3 { if let b = find(s, ["Weiter", "Fortfahren", "Continue"], 2) { b.tap(); sleep(2) } }
         shot("30-shortcuts")
         if find(s, ["Mein Budget", "My Budget"], 8) == nil { find(s, ["Mediathek", "Kurzbefehle", "Alle Kurzbefehle", "Library"], 3)?.tap(); sleep(2) }

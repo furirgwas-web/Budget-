@@ -25,13 +25,18 @@ final class BundleScheme: NSObject, WKURLSchemeHandler {
 /// Екран програми.
 final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     private var web: WKWebView!
+    private let icon = UIImageView(image: UIImage(named: "LaunchIcon"))
     private let bridge = Bridge()
     private var watch: [NSObjectProtocol] = []
     private var loaded = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemGroupedBackground
+        view.backgroundColor = UIColor(named: "Launch")
+        icon.contentMode = .center
+        icon.frame = view.bounds
+        icon.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(icon)        // та сама іконка, що й на екрані запуску: поки сторінка завантажується, порожнечі немає
         let c = WKWebViewConfiguration()
         c.setURLSchemeHandler(BundleScheme(), forURLScheme: BundleScheme.name)
         c.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "budget")
@@ -59,6 +64,7 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate 
         watch = [
             nc.addObserver(forName: Router.changed, object: nil, queue: .main) { [weak self] _ in self?.deliver() },
             nc.addObserver(forName: Inbox.changed, object: nil, queue: .main) { [weak self] _ in self?.send(["type": "inbox"]) },
+            nc.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification, object: nil, queue: .main) { [weak self] n in self?.keyboard(n) },
             nc.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { _ in Engine.shared.drop() },
         ]
     }
@@ -74,6 +80,19 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate 
     }
 
     deinit { watch.forEach(NotificationCenter.default.removeObserver) }
+
+    /// Сторінка показала себе — іконка запуску більше не потрібна.
+    func ready() { icon.removeFromSuperview() }
+
+    /// Клавіатура не накриває програму: сторінка стискається до її верхнього краю, і аркуш із кнопкою «Зберегти» лишається видимим.
+    private func keyboard(_ n: Notification) {
+        guard let end = n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect, view.window != nil, presentedViewController == nil else { return }
+        let full = view.bounds.height, top = view.convert(end, from: nil).minY, open = top < full - 1
+        let frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: open ? max(220, top) : full)
+        guard frame != web.frame else { return }
+        web.evaluateJavaScript("document.documentElement.classList.toggle('kb', \(open))", completionHandler: nil)
+        UIView.animate(withDuration: n.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.25) { self.web.frame = frame }
+    }
 
     /// Програма ще не готова — маршрут почекає: вона сама забере його викликом Budget.ready.
     private func deliver() {

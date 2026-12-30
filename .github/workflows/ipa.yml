@@ -65,6 +65,7 @@ jobs:
           # iPhone німецькою, програма українською
           xcrun simctl spawn "$ID" defaults write "Apple Global Domain" AppleLanguages -array de-DE uk-DE; xcrun simctl spawn "$ID" defaults write "Apple Global Domain" AppleLocale -string de_DE
           xcrun simctl shutdown "$ID"; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" >/dev/null
+          xcrun simctl launch "$ID" com.apple.shortcuts || true; sleep 25      # перше відкриття «Команд» довге
           xcodebuild test -project MiyBudzhet.xcodeproj -scheme MiyBudzhet -destination "id=$ID" -derivedDataPath build -resultBundlePath out/tests.xcresult 2>&1 | tee test.log | grep -E "error|Test Case|TEST|дія:|рушій|помилка словами" | cut -c1-500 || true
           APP=build/Build/Products/Debug-iphonesimulator/MiyBudzhet.app; xcrun simctl install "$ID" "$APP"; xcrun simctl terminate "$ID" com.miybudzhet.app || true
           xcrun simctl io "$ID" recordVideo --codec h264 -f out/launch.mp4 & R=$!; sleep 2
