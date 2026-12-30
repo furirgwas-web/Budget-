@@ -1,7 +1,8 @@
 import AppIntents
 import SwiftUI
 
-private func cents(_ v: Double) -> Int { Int((abs(v) * 100).rounded()) }
+/// Сума — текстом: «12,34», «12.34» і «12,34 €» розбирає сама програма, тож кома чи крапка в мові iPhone нічого не змінюють.
+private let digits = String.IntentInputOptions(keyboardType: .decimalPad)
 private func say(_ r: Reply) -> IntentDialog { IntentDialog(stringLiteral: r.msg) }
 
 /// Для автоматизації «Гаманець» у «Командах»: сума й магазин приходять текстом, тому поля текстові.
@@ -46,11 +47,11 @@ struct WalletPaymentIntent: AppIntent {
 
 struct AddExpenseIntent: AppIntent {
     static var title: LocalizedStringResource = "Додати витрату"
-    static var description = IntentDescription("Записує витрату, не відкриваючи застосунок. Якщо категорію не вибрати, програма підставить звичну для цього магазину.", categoryName: "Записати")
+    static var description = IntentDescription("Записує витрату, не відкриваючи застосунок. Вкажіть магазин — і програма підставить звичну категорію. Без магазину й категорії дія спитає, на що.", categoryName: "Записати")
     static var openAppWhenRun: Bool = false
     static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
-    @Parameter(title: "Сума", description: "У євро", requestValueDialog: "Яка сума?") var amount: Double
+    @Parameter(title: "Сума", description: "У євро", inputOptions: digits, requestValueDialog: "Яка сума?") var amount: String
     @Parameter(title: "Магазин") var shop: String?
     @Parameter(title: "Категорія") var category: CategoryEntity?
     @Parameter(title: "Рахунок") var account: AccountEntity?
@@ -67,7 +68,12 @@ struct AddExpenseIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog & ShowsSnippetView {
-        let r = try Recorder.add(["kind": "out", "amt": cents(amount), "payee": shop, "cat": category?.id, "acc": account?.id, "date": date.map(Dates.key), "memo": memo])
+        var cat = category
+        if cat == nil, (shop ?? "").trimmingCharacters(in: .whitespaces).isEmpty {      // лише сума — спитаємо, на що: список найчастіших категорій
+            let top = CategoryQuery.top(10)
+            if !top.isEmpty { cat = try await $category.requestDisambiguation(among: top, dialog: "На що?") }
+        }
+        let r = try Recorder.add(["kind": "out", "raw": amount, "payee": shop, "cat": cat?.id, "acc": account?.id, "date": date.map(Dates.key), "memo": memo])
         return .result(value: r.text, dialog: say(r), view: ReplyView(r))
     }
 }
@@ -78,7 +84,7 @@ struct AddIncomeIntent: AppIntent {
     static var openAppWhenRun: Bool = false
     static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
-    @Parameter(title: "Сума", description: "У євро", requestValueDialog: "Яка сума?") var amount: Double
+    @Parameter(title: "Сума", description: "У євро", inputOptions: digits, requestValueDialog: "Яка сума?") var amount: String
     @Parameter(title: "Від кого") var from: String?
     @Parameter(title: "Рахунок") var account: AccountEntity?
     @Parameter(title: "Дата") var date: Date?
@@ -93,7 +99,7 @@ struct AddIncomeIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog & ShowsSnippetView {
-        let r = try Recorder.add(["kind": "in", "amt": cents(amount), "payee": from, "acc": account?.id, "date": date.map(Dates.key), "memo": memo])
+        let r = try Recorder.add(["kind": "in", "raw": amount, "payee": from, "acc": account?.id, "date": date.map(Dates.key), "memo": memo])
         return .result(value: r.text, dialog: say(r), view: ReplyView(r))
     }
 }
@@ -120,14 +126,14 @@ struct TransferIntent: AppIntent {
     static var openAppWhenRun: Bool = false
     static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
-    @Parameter(title: "Сума", description: "У євро", requestValueDialog: "Яка сума?") var amount: Double
+    @Parameter(title: "Сума", description: "У євро", inputOptions: digits, requestValueDialog: "Яка сума?") var amount: String
     @Parameter(title: "З рахунку") var source: AccountEntity
     @Parameter(title: "На рахунок") var target: AccountEntity
 
     static var parameterSummary: some ParameterSummary { Summary("Переказати \(\.$amount) з \(\.$source) на \(\.$target)") }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog & ShowsSnippetView {
-        let r = try Recorder.add(["kind": "xfer", "amt": cents(amount), "acc": source.id, "to": target.id])
+        let r = try Recorder.add(["kind": "xfer", "raw": amount, "acc": source.id, "to": target.id])
         return .result(value: r.text, dialog: say(r), view: ReplyView(r))
     }
 }
@@ -139,7 +145,7 @@ struct PayDebtIntent: AppIntent {
     static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
     @Parameter(title: "Борг", requestValueDialog: "Який борг?") var debt: DebtEntity
-    @Parameter(title: "Сума", description: "У євро", requestValueDialog: "Яка сума?") var amount: Double
+    @Parameter(title: "Сума", description: "У євро", inputOptions: digits, requestValueDialog: "Яка сума?") var amount: String
     @Parameter(title: "Рахунок") var account: AccountEntity?
     @Parameter(title: "Дата") var date: Date?
 
@@ -151,7 +157,7 @@ struct PayDebtIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog & ShowsSnippetView {
-        let r = try Recorder.add(["kind": "pay", "amt": cents(amount), "to": debt.id, "acc": account?.id, "date": date.map(Dates.key)])
+        let r = try Recorder.add(["kind": "pay", "raw": amount, "to": debt.id, "acc": account?.id, "date": date.map(Dates.key)])
         return .result(value: r.text, dialog: say(r), view: ReplyView(r))
     }
 }

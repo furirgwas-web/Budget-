@@ -20,6 +20,12 @@ struct CategoryEntity: AppEntity {
 }
 
 struct CategoryQuery: EntityStringQuery {
+    /// Повсякденні категорії, якими користуються найчастіше.
+    static func top(_ n: Int) -> [CategoryEntity] {
+        let life = (Snapshot.load()?.cats ?? []).filter { $0.k == "life" }.sorted { ($0.use, $0.plan) > ($1.use, $1.plan) }
+        return life.prefix(n).map(CategoryEntity.init)
+    }
+
     private func all() -> [CategoryEntity] { (Snapshot.load()?.cats ?? []).map(CategoryEntity.init) }
 
     func entities(for identifiers: [String]) async throws -> [CategoryEntity] { all().filter { identifiers.contains($0.id) } }

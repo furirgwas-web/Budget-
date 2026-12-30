@@ -59,7 +59,8 @@
 "Гаманець не передав суму. Торкніться, щоб вписати її." = "Wallet didn’t pass the amount. Tap to enter it.";
 "Оплата без суми" = "Payment without an amount";
 "Додати витрату" = "Add expense";
-"Записує витрату, не відкриваючи застосунок. Якщо категорію не вибрати, програма підставить звичну для цього магазину." = "Logs an expense without opening the app. If you don’t pick a category, the app uses the usual one for this merchant.";
+"Записує витрату, не відкриваючи застосунок. Вкажіть магазин — і програма підставить звичну категорію. Без магазину й категорії дія спитає, на що." = "Logs an expense without opening the app. With a merchant, the app picks the usual category. Without merchant and category, the action asks what it was for.";
+"На що?" = "What for?";
 "У євро" = "In euros";
 "Яка сума?" = "What amount?";
 "Дата" = "Date";

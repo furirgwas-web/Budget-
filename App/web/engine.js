@@ -6033,7 +6033,7 @@ const nvOpen = () => S.meta.accounts.filter(a => !a.closed);
 const nvSp = s => String(s == null ? "" : s).replace(/[\u00a0\u202f\u2009\s]+/g, " ").trim();
 const NV_CUR = [["UAH", /₴|грн|uah/i], ["USD", /\$|usd/i], ["GBP", /£|gbp/i], ["PLN", /zł|\bzl\b|pln/i], ["CHF", /chf/i], ["CZK", /kč|czk/i], ["HUF", /\bft\b|huf/i], ["TRY", /₺|\btry\b|\btl\b/i], ["EUR", /€|eur|євро/i]];
 function nvMoney(raw){                       // «12,34 €», «€12.34», «1.234,50 EUR» → центи й валюта
-  const s = nvSp(raw), hit = NV_CUR.find(([, re]) => re.test(s)), cur = hit ? hit[0] : "EUR", d = (s.match(/\d[\d.,'’ ]*/) || [""])[0].replace(/['’ ]/g, "").replace(/[.,]+$/, "");
+  const s = nvSp(raw).replace(/(\d+) ?(€|eur[oa]?|євро) ?(\d\d)(?!\d)/i, "$1,$3 $2"), hit = NV_CUR.find(([, re]) => re.test(s)), cur = hit ? hit[0] : "EUR", d = (s.match(/\d[\d.,'’ ]*/) || [""])[0].replace(/['’ ]/g, "").replace(/[.,]+$/, "");
   if (!d) return { v:0, cur };
   const i = Math.max(d.lastIndexOf(","), d.lastIndexOf(".")), n = i >= 0 ? d.length - i - 1 : 0;      // останній знак перед 1–2 цифрами — дріб, інакше це тисячі
   return { v: Math.round(parseFloat(n > 0 && n <= 2 ? d.slice(0, i).replace(/\D/g, "") + "." + d.slice(i + 1) : d.replace(/\D/g, "")) * 100) || 0, cur };

@@ -40,7 +40,7 @@ final class FlowTests: XCTestCase {
     private func open(_ url: String, _ app: XCUIApplication, _ text: String) {
         XCUIDevice.shared.system.open(URL(string: url)!)
         if let ok = find(home, ["Öffnen", "Open"], 1) { ok.tap() }
-        let t = app.webViews.firstMatch.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        let t = app.webViews.firstMatch.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
         XCTAssertTrue(t.waitForExistence(timeout: 15), "\(url): немає «\(text)»")
         sleep(1)
     }
@@ -93,6 +93,8 @@ final class FlowTests: XCTestCase {
             let f = root.textFields.firstMatch
             if f.exists { f.tap(); f.typeText("12,34"); sleep(1); shot("33-typed"); find(root, ["Fertig", "Done", "Senden", "Submit"], 3)?.tap(); break }
         }
+        sleep(3); shot("34-category"); print("СИСТЕМА 34:", home.debugDescription)
+        find(home, ["Продукти"], 4)?.tap()
         sleep(4); shot("34-result")
         find(home, ["Fertig", "Done"], 1)?.tap()
         check(app, "12,34", "35")
@@ -105,17 +107,23 @@ final class FlowTests: XCTestCase {
         find(s, ["Mediathek", "Library"], 3)?.tap(); sleep(1)
         guard let plus = find(s, ["Kurzbefehl erstellen", "Create Shortcut", "Neuer Kurzbefehl", "New Shortcut", "Hinzufügen", "Add"], 5) else { print("ДЕРЕВО 50:", s.debugDescription); shot("50-none"); return XCTFail("немає кнопки нової команди") }
         plus.tap(); sleep(4); shot("50-editor"); print("ДЕРЕВО 50:", s.debugDescription)
-        let q = s.searchFields.firstMatch.exists ? s.searchFields.firstMatch : s.textFields.firstMatch
-        if q.exists { q.tap(); sleep(1); q.typeText("In einem Satz eintragen"); sleep(4) }
-        shot("51-search"); print("ДЕРЕВО 51:", s.debugDescription)
-        let hit = s.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'In einem Satz eintragen' OR label BEGINSWITH 'Log in one sentence'"))
+        let hit = s.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Apple-Pay-Zahlung eintragen' OR label BEGINSWITH 'Log Apple Pay payment'"))
+        for k in 0..<8 where !hit.firstMatch.exists {        // система вивчає нові дії не одразу
+            let q = s.searchFields.firstMatch.exists ? s.searchFields.firstMatch : s.textFields.firstMatch
+            guard q.exists else { break }
+            q.tap(); sleep(1)
+            if let x = find(s, ["Text löschen", "Clear text"], 1) { x.tap(); sleep(1) }
+            q.typeText("Apple-Pay"); sleep(12); shot("51-search-\(k)")
+        }
+        print("ДЕРЕВО 51:", s.debugDescription)
         for i in 0..<min(hit.count, 5) where hit.element(boundBy: i).isHittable { hit.element(boundBy: i).tap(); break }
         sleep(3); shot("52-action"); print("ДЕРЕВО 52:", s.debugDescription)
-        find(s, ["Ausführen", "Run", "Kurzbefehl ausführen", "Wiedergeben", "play.fill"], 4)?.tap(); sleep(4); shot("53-run"); print("ДЕРЕВО 53:", s.debugDescription, "СИСТЕМА 53:", home.debugDescription)
-        for root in [home, s] {
-            let f = root.textFields.firstMatch.exists ? root.textFields.firstMatch : root.textViews.firstMatch
-            if f.exists { f.tap(); f.typeText("Lidl 45,67"); sleep(1); shot("54-typed"); find(root, ["Fertig", "Done", "Senden", "Submit"], 3)?.tap(); break }
+        // поля дії: сума й магазин текстом, як їх передає Гаманець
+        for (names, text) in [(["Betrag", "Amount"], "45,67 €"), (["Händler", "Merchant"], "LIDL SAGT DANKE")] {
+            if let f = find(s, names, 3) { f.tap(); sleep(2); s.typeText(text); sleep(1); find(s, ["Fertig", "Done"], 2)?.tap(); sleep(1) }
         }
+        shot("52-filled")
+        find(s, ["Ausführen", "Run", "Kurzbefehl ausführen", "Wiedergeben", "play.fill"], 4)?.tap(); sleep(4); shot("53-run"); print("ДЕРЕВО 53:", s.debugDescription, "СИСТЕМА 53:", home.debugDescription)
         sleep(5); shot("55-result"); print("СИСТЕМА 55:", home.debugDescription)
         find(home, ["Fertig", "Done"], 1)?.tap()
         check(app, "45,67", "56")

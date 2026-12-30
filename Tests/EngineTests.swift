@@ -52,11 +52,11 @@ final class EngineTests: XCTestCase {
     func testEveryAction() async throws {
         let snap = try XCTUnwrap(MiyBudzhet.Snapshot.load())
         let food = CategoryEntity(try XCTUnwrap(snap.cats.first { $0.id == "food" })), giro = AccountEntity(snap.accs[0]), cash = AccountEntity(snap.accs[1]), phone = DebtEntity(snap.debts[0], lang: "uk", hide: false)
-        let a = AddExpenseIntent(); a.amount = 23.4; a.shop = "REWE"; a.category = food
-        let b = AddIncomeIntent(); b.amount = 50; b.from = "Oma"
+        let a = AddExpenseIntent(); a.amount = "23,4"; a.shop = "REWE"; a.category = food
+        let b = AddIncomeIntent(); b.amount = "50"; b.from = "Oma"
         let c = SayIntent(); c.text = "Lidl 23,40 € und Kaffee 3,20 €"
-        let d = TransferIntent(); d.amount = 20; d.source = giro; d.target = cash
-        let e = PayDebtIntent(); e.debt = phone; e.amount = 40
+        let d = TransferIntent(); d.amount = "20,00 €"; d.source = giro; d.target = cash
+        let e = PayDebtIntent(); e.debt = phone; e.amount = "40.00"
         for r in [try await a.perform().value, try await b.perform().value, try await c.perform().value, try await d.perform().value, try await e.perform().value] { print("дія:", r ?? "nil") }
         XCTAssertEqual(Inbox.shared.items().count, 5)
         let f = CategoryLeftIntent(); f.category = food
@@ -97,7 +97,7 @@ final class EngineTests: XCTestCase {
 
     func testNoBudgetYet() async throws {
         try? FileManager.default.removeItem(at: Store.dataURL)
-        let i = AddExpenseIntent(); i.amount = 5
+        let i = AddExpenseIntent(); i.amount = "5"; i.shop = "Lidl"
         do { _ = try await i.perform(); XCTFail("без бюджету записувати нікуди") } catch let e as Say { XCTAssertFalse(e.text.isEmpty) }
         XCTAssertTrue(Inbox.shared.items().isEmpty)
     }

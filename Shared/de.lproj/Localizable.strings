@@ -59,7 +59,8 @@
 "Гаманець не передав суму. Торкніться, щоб вписати її." = "Wallet hat keinen Betrag übergeben. Tippe, um ihn einzutragen.";
 "Оплата без суми" = "Zahlung ohne Betrag";
 "Додати витрату" = "Ausgabe hinzufügen";
-"Записує витрату, не відкриваючи застосунок. Якщо категорію не вибрати, програма підставить звичну для цього магазину." = "Trägt eine Ausgabe ein, ohne die App zu öffnen. Ohne Kategorie nimmt die App die übliche für diesen Händler.";
+"Записує витрату, не відкриваючи застосунок. Вкажіть магазин — і програма підставить звичну категорію. Без магазину й категорії дія спитає, на що." = "Trägt eine Ausgabe ein, ohne die App zu öffnen. Mit Händler wählt die App die übliche Kategorie. Ohne Händler und Kategorie fragt die Aktion, wofür.";
+"На що?" = "Wofür?";
 "У євро" = "In Euro";
 "Яка сума?" = "Welcher Betrag?";
 "Дата" = "Datum";
