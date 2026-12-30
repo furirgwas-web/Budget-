@@ -9,8 +9,10 @@ permissions:
 concurrency:
   group: ios-app
   cancel-in-progress: true
+# «тільки: Tests/EngineTests …» у повідомленні коміту — запустити лише ці перевірки, без збірки файлу
 jobs:
   ipa:
+    if: ${{ !contains(github.event.head_commit.message, 'тільки:') }}
     strategy:
       fail-fast: false
       matrix: { mac: [macos-26, macos-15-intel] }      # вільного Mac часом доводиться чекати, тож беремо той, що звільниться першим
@@ -67,7 +69,8 @@ jobs:
           xcrun simctl spawn "$ID" defaults write "Apple Global Domain" AppleLanguages -array de-DE uk-DE; xcrun simctl spawn "$ID" defaults write "Apple Global Domain" AppleLocale -string de_DE
           xcrun simctl shutdown "$ID"; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" >/dev/null
           xcrun simctl launch "$ID" com.apple.shortcuts || true; sleep 25      # перше відкриття «Команд» довге
-          xcodebuild test -project MiyBudzhet.xcodeproj -scheme MiyBudzhet -destination "id=$ID" -derivedDataPath build -resultBundlePath out/tests.xcresult 2>&1 | tee test.log | grep -E "error|Test Case|TEST|дія:|рушій|помилка словами" | cut -c1-500 || true
+          ONLY=$(git log -1 --format=%B | sed -n 's/^тільки: *//p' | tr ' ' '\n' | grep -E '^[A-Za-z0-9/]+$' | sed 's/^/-only-testing:/' | tr '\n' ' ' || true); echo "лише: $ONLY"
+          xcodebuild test $ONLY -project MiyBudzhet.xcodeproj -scheme MiyBudzhet -destination "id=$ID" -derivedDataPath build -resultBundlePath out/tests.xcresult 2>&1 | tee test.log | grep -E "error|Test Case|TEST|дія:|рушій|помилка словами" | cut -c1-500 || true
           APP=build/Build/Products/Debug-iphonesimulator/MiyBudzhet.app; xcrun simctl install "$ID" "$APP"; xcrun simctl terminate "$ID" com.miybudzhet.app || true
           xcrun simctl io "$ID" recordVideo --codec h264 -f out/launch.mp4 & R=$!; sleep 2
           SIMCTL_CHILD_BUDGET_DEMO="$(cat Tests/demo.json)" xcrun simctl launch --terminate-running-process "$ID" com.miybudzhet.app; sleep 7; kill -INT $R; wait $R || true

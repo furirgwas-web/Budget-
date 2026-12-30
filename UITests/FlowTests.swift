@@ -139,6 +139,10 @@ final class FlowTests: XCTestCase {
             press(s, text); sleep(1)
         }
         shot("52-filled")
+        // клавіатура закриває кнопку запуску, тож спершу ✓
+        let ok = s.keyboards.buttons.matching(NSPredicate(format: "identifier IN {'Return', 'Done', 'Go'} OR label IN {'Fertig', 'Return', 'Done'}")).firstMatch
+        if ok.exists { ok.tap() } else { s.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 350, dy: 777)).tap() }
+        sleep(2); shot("52-closed")
         find(s, ["wiedergeben", "Ausführen", "Run", "Play", "play"], 4)?.tap(); sleep(4); shot("53-run"); print("ДЕРЕВО 53:", s.debugDescription, "СИСТЕМА 53:", home.debugDescription)
         find(home, ["Immer erlauben", "Always Allow", "Erlauben", "Allow"], 3)?.tap()
         sleep(5); shot("55-result"); print("СИСТЕМА 55:", home.debugDescription)
