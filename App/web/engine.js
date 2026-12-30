@@ -660,7 +660,7 @@ function futureOf(id){                    // майбутні операції �
 /* =====================================================================
    Speicher: Claude-db (privat pro Nutzer) mit Fallback localStorage
    ===================================================================== */
-const LS_KEY = "budget-app-v1", APP_VER = "2026-12-23.2";
+const LS_KEY = "budget-app-v1", APP_VER = "2026-12-30.1";
 const store = { kind:null, metaRef:null, txCol:null };
 const dirty = new Set(); let saveTimer = null, saving = false, fatal = false;
 /* ---------- Rückgängig / Wiederholen ----------
@@ -988,7 +988,7 @@ function boot(){
   setTimeout(urlAdd, 60);
 }
 function refresh(){
-  WK.c = {}; kindC = null; dupC = null; realC = null; mainA = null; qBase = null;
+  SXC = new WeakMap(); WK.c = {}; kindC = null; dupC = null; realC = null; mainA = null; qBase = null;
   if (S.meta && (S.meta.lang || "uk") !== LANG) setLang(S.meta.lang || "uk");
   buildData();
   if (!S.meta){ $("nav").hidden = true; return renderSetup(); }
@@ -997,7 +997,7 @@ function refresh(){
   autoPlan();
   document.querySelectorAll(".nav button[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
   const pv = (el => el && !HIDE ? +el.dataset.c : null)($("view").querySelector(".amount[data-c]"));   // що було на екрані до оновлення
-  ({ budget:renderBudget, tx:renderTx, acc:renderAcc, rep:renderRep })[S.tab]();
+  ({ budget:renderBudget, tx:() => renderTx(sxTyping()), acc:renderAcc, rep:renderRep })[S.tab]();
   navBadges(); motion(pv); payoffWatch();
   if (posted) toast("Записано регулярних транзакцій: " + posted);
 }
@@ -1444,7 +1444,34 @@ function tfBind(){
 }
 /* Перехід до операцій з іншого екрана: старі фільтри не заважають новому */
 function txClear(){ S.accFilter = ""; S.catFilter = ""; S.calCat = ""; S.search = ""; S.txKind = "all"; S.txPer = "all"; S.txFind = false; S.txView = "list"; S.txLimit = 60; }
-function renderTx(){
+/* ---------- Пошук: кожне слово має знайтися. Число — це сума («1076» знайде 1 076,50 € і 10,76 €), «>100», «20-50», дата «24.12»; назви — і кирилицею («лідл») ---------- */
+let SXC = new WeakMap();                       // готовий текст операції для пошуку; скидається після кожної зміни даних
+function sxOf(t){
+  let o = SXC.get(t); if (o) return o;
+  const f = [t.payee, t.memo, (accById(t.acc) || {}).name, t.to ? (accById(t.to) || {}).name : ""]; tparts(t).forEach(x => f.push(x.cat === "rta" ? L("Дохід") : (catById(x.cat) || {}).name, x.memo));
+  const a = [t.amt].concat((t.split || []).map(x => x.amt), t.fx ? [t.fx.amt] : []).map(x => Math.abs(x || 0));
+  o = { s: sxFold(f.filter(Boolean).join(" \n ")), a, k: null, w: () => o.k || (o.k = normTxt(f.filter(Boolean).join(" ")).split(" ").map(skel)) };
+  SXC.set(t, o); return o;
+}
+const sxFold = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[’ʼ`´]/g, "'");
+const sxNum = w => { const m = /^(\d{1,3}(?:[.,'’]\d{3})+|\d+)(?:[.,](\d{0,2}))?$/.exec(w); return m ? { i: m[1].replace(/\D/g, ""), f: m[2] } : null; };
+const sxCent = w => { const n = sxNum(w); return n ? +n.i * 100 + +((n.f || "") + "00").slice(0, 2) : null; };
+function sxTest(q){                            // запит → перевірка операції
+  const W = q.replace(/[\u00a0\u202f]/g, " ").replace(/€|\beur\b/gi, " ").replace(/(\d) (?=\d{3}(?:\D|$))/g, "$1").replace(/([<>]=?|≥|≤)\s+(?=\d)/g, "$1").trim().split(/\s+/).filter(Boolean).map(w0 => {
+    const w = w0.replace(/^[-−–+](?=\d)/, ""), T = []; let m;
+    if (m = /^(>=?|<=?|≥|≤)(.+)$/.exec(w)){ const c = sxCent(m[2]); if (c != null){ const up = m[1][0] === ">" || m[1] === "≥", eq = m[1].length > 1 || /[≥≤]/.test(m[1]); return (t, o) => up ? (eq ? o.a[0] >= c : o.a[0] > c) : (eq ? o.a[0] <= c : o.a[0] < c); } }
+    if (m = /^([\d.,]+)[-–—]([\d.,]+)$/.exec(w)){ const a = sxCent(m[1]), b = sxCent(m[2]); if (a != null && b != null && a <= b) T.push((t, o) => o.a[0] >= a && o.a[0] <= b); }
+    const n = sxNum(w); if (n){ const i = String(+n.i), x = n.f; T.push((t, o) => o.a.some(c => { const e = String(Math.floor(c / 100)); return x == null ? e.startsWith(i) || (i.length > 2 && String(c) === i) : e === i && pad2(c % 100).startsWith(x); })); }
+    if (m = /^(\d{1,2})\.(\d{1,2})(?:\.(\d{2}|\d{4})?)?$/.exec(w)){ const d = "-" + pad2(+m[2]) + "-" + pad2(+m[1]), y = m[3] ? (m[3].length === 2 ? "20" : "") + m[3] : ""; T.push(t => t.date.endsWith(d) && t.date.startsWith(y)); }
+    const f = sxFold(w); T.push((t, o) => o.s.includes(f));
+    if (!/\d/.test(w)){ const k = skel(w), al = SK_ALIAS[k] && skel(SK_ALIAS[k]); if (k.length > 1) T.push((t, o) => o.w().some(x => x === k || x === al || (k.length > 2 && x.includes(k)))); }
+    return (t, o) => T.some(g => g(t, o));
+  });
+  return t => { const o = sxOf(t); return W.every(g => g(t, o)); };
+}
+const sxTyping = () => { const i = $("fSearch"); return !!i && document.activeElement === i && !!$("txBody"); };
+/* keep: набирають у пошуку — оновлюємо лише список. Поле не чіпаємо, інакше iPhone щоразу відкриває нову клавіатуру з літерами */
+function renderTx(keep){
   topBar("Транзакції");
   const vw = S.txView || "list";
   if (vw !== "list"){
@@ -1467,15 +1494,16 @@ function renderTx(){
   const cf = calCatOk(); if (cf) list = list.filter(t => cf === "rta" ? t.cat === "rta" && !t.sys : hasCat(t, cf) || !!(t.to && (accById(t.to) || {}).payCat === cf));
   if (tk === "out") list = list.filter(t => t.amt < 0 && !t.to && !t.sys);
   else if (tk === "in") list = list.filter(t => t.amt > 0 && !t.to && !t.sys);
-  if (S.search){ const ql = S.search.toLowerCase(); list = list.filter(t => (t.payee||"").toLowerCase().includes(ql) || (t.memo||"").toLowerCase().includes(ql) || tparts(t).some(x => ((catById(x.cat)||{}).name||"").toLowerCase().includes(ql)) || ((accById(t.acc)||{}).name||"").toLowerCase().includes(ql) || amtStr(Math.abs(t.amt)).includes(ql.replace(".", ","))); }
+  if (S.search.trim()) list = list.filter(sxTest(S.search));
   list.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.ts||0) - (a.ts||0));
-  let h = txViewSeg("list") + (S.txFind || S.search ? '<label class="search tx-srch">' + IC.search + '<input type="text" id="fSearch" placeholder="Магазин, коментар, сума" value="' + esc(S.search) + '" autocomplete="off"><button type="button" class="iconx" data-act="txFind" aria-label="Закрити пошук">✕</button></label>' : "") +
+  let h = txViewSeg("list") + (S.txFind || S.search ? '<label class="search tx-srch">' + IC.search + '<input type="text" id="fSearch" placeholder="Магазин, коментар, сума" value="' + esc(S.search) + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" class="iconx" data-act="txClr" aria-label="Очистити пошук">✕</button></label>' : "") +
     '<div class="tf-row">' + tfPer() + tfKind() + tfAcc() + tfCat() + tfReset() + '</div>' +
     (per === "m" ? '<div class="tx-pnav"><button data-act="txPrev" aria-label="попередній місяць">‹</button><b>' + monthLabel(S.txM) + '</b><button data-act="txNext" aria-label="наступний місяць">›</button></div>' : "") +
     (per === "r" ? '<div class="tx-dates"><input type="date" id="fFrom" value="' + S.txFrom + '" aria-label="з"><span>–</span><input type="date" id="fTo" value="' + S.txTo + '" aria-label="по"></div>' : "");
-  if ((tk !== "all" || per !== "all" || cf) && list.length){
+  const head = h; h = "";
+  if ((tk !== "all" || per !== "all" || cf || S.search.trim()) && list.length){
     const inS = list.reduce((a, t) => a + (t.amt > 0 && !t.to && !t.sys ? t.amt : 0), 0), outS = list.reduce((a, t) => a - (t.amt < 0 && !t.to && !t.sys ? t.amt : 0), 0);
-    const parts = tk === "out" ? ["Витрати: <b class=\"num\">" + eur(outS) + "</b>" + wkTag(outS, per === "m" ? S.txM : curMonth(), true)] : tk === "in" ? ["Доходи: <b class=\"num\">" + eur(inS) + "</b>"] : ["Доходи: <b class=\"num\">+" + eur(inS) + "</b>", "витрати: <b class=\"num\">−" + eur(outS) + "</b>"];
+    const parts = tk === "out" ? ["Витрати: <b class=\"num\">" + eur(outS) + "</b>" + wkTag(outS, per === "m" ? S.txM : curMonth(), true)] : tk === "in" ? ["Доходи: <b class=\"num\">" + eur(inS) + "</b>"] : [inS || !outS ? "Доходи: <b class=\"num\">+" + eur(inS) + "</b>" : "", outS || !inS ? (inS ? "витрати" : outS ? "Витрати" : "витрати") + ": <b class=\"num\">−" + eur(outS) + "</b>" : ""].filter(Boolean);
     h += '<div class="tx-tot">' + parts.join(" · ") + " · " + list.length + " " + plural(list.length, "операція", "операції", "операцій") + '</div>'; }
   const uncN = !S.catFilter && !S.accFilter && !S.search ? allTx().filter(isUnc).length : 0;
   if (uncN) h += '<div class="warnbox">⚠ ' + uncN + ' ' + plural(uncN, "транзакція", "транзакції", "транзакцій") + ' без категорії<div class="sp"></div><button class="chip" data-act="showUncat">Показати</button><button class="chip on" data-act="triage">Розібрати</button></div>';
@@ -1484,11 +1512,11 @@ function renderTx(){
   const up = (!S.accFilter && !S.catFilter && !S.search && !cf && per === "all") ? S.meta.sched.filter(s => s.next && FREQ[s.freq]).sort((a, b) => a.next < b.next ? -1 : 1) : [];
   if (up.length) h += '<div class="day">Заплановані</div><div class="list">' + up.slice(0, 3).map(s => schedRow(s, 'data-act="editSched" data-id="' + s.id + '"')).join("") +
     (up.length > 3 ? '<div class="row-i" data-act="sched"><div class="m"><div class="t" style="color:var(--accent)">Усі регулярні платежі (' + up.length + ')</div></div></div>' : "") + '</div>';
-  if (!list.length) h += allTx().length ? '<div class="card empty" style="margin-top:12px">Нічого не знайдено.<br><button type="button" class="linkbtn" data-act="tfReset">Скинути фільтри</button></div>' : '<div class="card empty" style="margin-top:12px">Транзакцій ще немає.<br>Натисніть ＋ унизу, щоб додати першу.</div>';
+  if (!list.length) h += allTx().length ? '<div class="card empty" style="margin-top:12px">Нічого не знайдено.' + (S.search.trim() && (tk !== "all" || per !== "all" || cf || S.accFilter || S.catFilter) ? '<br><button type="button" class="linkbtn" data-act="tfOnly">Шукати без фільтрів</button>' : S.search.trim() ? "" : '<br><button type="button" class="linkbtn" data-act="tfReset">Скинути фільтри</button>') + '</div>' : '<div class="card empty" style="margin-top:12px">Транзакцій ще немає.<br>Натисніть ＋ унизу, щоб додати першу.</div>';
   let curDay = null, open = false, shown = 0; const today = todayStr();
   const fut = per !== "m" ? list.filter(t => t.date > today) : [];   // операції з майбутньою датою — згорнуті, поки не торкнешся
   if (fut.length >= 3 && !S.accFilter && !S.catFilter && !S.search && !cf && tk === "all") h += seriesCard();
-  if (fut.length >= 2){
+  if (fut.length >= 2 && !S.search.trim()){
     const fi = fut.reduce((a, t) => a + (t.amt > 0 && !t.to ? t.amt : 0), 0), fo = fut.reduce((a, t) => a - (t.amt < 0 && !t.to ? t.amt : 0), 0);
     h += '<button class="fut-h' + (S.showFut ? " on" : "") + '" data-act="futToggle"><span class="fut-i">📅</span><span class="fut-t"><b>Заплановано наперед</b><small>' + fut.length + ' ' + plural(fut.length, "операція", "операції", "операцій") + ' · до ' + shortDate(fut[0].date) + '</small></span><span class="fut-s num">' + (fi ? '<span class="pos">+' + eur(fi) + '</span>' : "") + (fo ? '<span>−' + eur(fo) + '</span>' : "") + '</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>';
     if (!S.showFut){ const fs = new Set(fut); list = list.filter(t => !fs.has(t)); }
@@ -1500,11 +1528,13 @@ function renderTx(){
   }
   if (open) h += '</div>';
   if (list.length > S.txLimit) h += '<button class="btn sec wide" style="margin-top:12px" data-act="more">Показати ще</button>';
-  $("view").innerHTML = h;
+  if (keep === true && $("txBody")){ $("txBody").innerHTML = h; return; }
+  $("view").innerHTML = head + '<div id="txBody">' + h + '</div>';
   tfBind();
   if ($("fFrom")){ const dset = () => { let a = $("fFrom").value, b = $("fTo").value; if (!a || !b) return; if (a > b) [a, b] = [b, a]; S.txFrom = a; S.txTo = b; S.txLimit = 60; renderTx(); }; $("fFrom").onchange = dset; $("fTo").onchange = dset; }
   if (list.length) try { SW.peek(); } catch(_){}
-  let st; if ($("fSearch")) $("fSearch").oninput = e => { clearTimeout(st); const v = e.target.value; st = setTimeout(() => { S.search = v; if (S.tab !== "tx") return; renderTx(); const i = $("fSearch"); if (i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); };
+  const fi = $("fSearch"); if (fi){ let st; const go = () => { clearTimeout(st); if (S.tab !== "tx" || !fi.isConnected || S.search === fi.value) return; S.search = fi.value; S.txFind = true; S.txLimit = 60; renderTx(true); };
+    fi.oninput = () => { clearTimeout(st); st = setTimeout(go, 120); }; fi.onblur = go; fi.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); go(); fi.blur(); } }; }
 }
 
 /* ---------- Konten ---------- */
@@ -2660,6 +2690,16 @@ function openSheet(title, html, onMount){
   document.body.appendChild(sheetEl); document.documentElement.classList.add("sheet-open");
   if (onMount) onMount(sheetEl.querySelector(".sheet"));
 }
+/* ---------- Екранна клавіатура ---------- */
+function kbFit(see){
+  const v = window.visualViewport, R = document.documentElement, a = document.activeElement; if (!v) return;
+  const h = Math.round(R.clientHeight - v.height - v.offsetTop), on = v.scale < 1.02 && R.clientHeight - v.height > 120 && !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName), was = R.classList.contains("kbd");
+  R.classList.toggle("kbd", on); if (!on) return;
+  R.style.setProperty("--kbh", Math.max(0, h) + "px"); R.style.setProperty("--kbt", Math.max(0, Math.round(v.offsetTop)) + "px"); R.style.setProperty("--kbv", Math.round(v.height) + "px");
+  if ((!was || see === true) && sheetEl && sheetEl.contains(a)) requestAnimationFrame(() => { const w = a.closest(".sheet"), f = w && w.querySelector(".txfoot:not([hidden])"); if (!w) return;
+    const b = a.getBoundingClientRect(), c = w.getBoundingClientRect(), end = f && !f.contains(a) ? f.getBoundingClientRect().top : c.bottom; if (b.top < c.top || b.bottom > end) try { a.scrollIntoView({ block:"center" }); } catch(_){} });
+}
+if (window.visualViewport){ visualViewport.addEventListener("resize", kbFit); visualViewport.addEventListener("scroll", kbFit); document.addEventListener("focusin", () => setTimeout(() => kbFit(true), 50)); document.addEventListener("focusout", () => setTimeout(kbFit, 80)); }
 function closeSheet(){ if (sheetEl){ sheetEl.remove(); sheetEl = null; } document.documentElement.classList.remove("sheet-open"); }
 function rollDebt(id){          // погашений борг: його платіж іде на наступний найменший борг, сам рахунок — в архів
           // погашений борг: його платіж іде на наступний найменший борг
@@ -5403,6 +5443,8 @@ document.addEventListener("click", e => {
     case "recon": reconSheet(id); break;
     case "cmpMonths": cmpSheet(id); break;
     case "txFind": if (S.txFind || S.search){ S.txFind = false; S.search = ""; } else S.txFind = true; renderTx(); if (S.txFind && $("fSearch")) $("fSearch").focus(); break;
+    case "txClr": { const i = $("fSearch"); if (i && (i.value || S.search)){ i.value = ""; S.search = ""; S.txFind = true; renderTx(true); i.focus(); } else { S.txFind = false; renderTx(); } break; }
+    case "tfOnly": S.accFilter = ""; S.calCat = ""; S.txKind = "all"; S.txPer = "all"; S.catFilter = ""; S.txLimit = 60; renderTx(); break;
     case "tfReset": S.accFilter = ""; S.calCat = ""; S.txKind = "all"; S.txPer = "all"; S.search = ""; S.catFilter = ""; S.txFind = false; S.txLimit = 60; renderTx(); break;
     case "txYPrev": S.txY = String(+(S.txY || todayStr().slice(0, 4)) - 1); renderTx(); break;
     case "txYNext": S.txY = String(+(S.txY || todayStr().slice(0, 4)) + 1); renderTx(); break;

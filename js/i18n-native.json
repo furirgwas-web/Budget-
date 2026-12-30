@@ -93,7 +93,8 @@
 "Після кожної оплати: що записано й скільки лишилось": "Nach jeder Zahlung: was eingetragen ist und was übrig bleibt",
 "Готово: після оплати прийде сповіщення": "Fertig: Nach jeder Zahlung kommt eine Mitteilung",
 "Видалено запис із «Команд»": "Eintrag aus Kurzbefehlen gelöscht",
-"Підпис застосунку діє до {d}. Оновіть його раніше, інакше записи зупиняться. Дані залишаться.": "Die Signatur der App gilt bis {d}. Erneuere sie vorher, sonst stoppen die Einträge. Die Daten bleiben."
+"Підпис застосунку діє до {d}. Оновіть його раніше, інакше записи зупиняться. Дані залишаться.": "Die Signatur der App gilt bis {d}. Erneuere sie vorher, sonst stoppen die Einträge. Die Daten bleiben.",
+"Торкніться «{sum}» → «{inp}». Торкніться цього слова ще раз: «{typ}» → «{tra}», тоді «{sum}». Так само заповніть «{shop}» і «{card}».": "Tippe auf „{sum}“ → „{inp}“. Tippe noch einmal auf dieses Wort: „{typ}“ → „{tra}“, dann „{sum}“. Genauso füllst du „{shop}“ und „{card}“ aus."
 },
 "en": {
 "Спершу додайте рахунок у програмі.": "Add an account in the app first.",
@@ -189,6 +190,7 @@
 "Після кожної оплати: що записано й скільки лишилось": "After each payment: what was logged and what’s left",
 "Готово: після оплати прийде сповіщення": "Done: you’ll get a notification after each payment",
 "Видалено запис із «Команд»": "Deleted an entry from Shortcuts",
-"Підпис застосунку діє до {d}. Оновіть його раніше, інакше записи зупиняться. Дані залишаться.": "The app’s signature is valid until {d}. Renew it before then, or logging will stop. Your data stays."
+"Підпис застосунку діє до {d}. Оновіть його раніше, інакше записи зупиняться. Дані залишаться.": "The app’s signature is valid until {d}. Renew it before then, or logging will stop. Your data stays.",
+"Торкніться «{sum}» → «{inp}». Торкніться цього слова ще раз: «{typ}» → «{tra}», тоді «{sum}». Так само заповніть «{shop}» і «{card}».": "Tap “{sum}” → “{inp}”. Tap that word again: “{typ}” → “{tra}”, then “{sum}”. Fill in “{shop}” and “{card}” the same way."
 }
 }

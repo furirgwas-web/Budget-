@@ -109,6 +109,28 @@ final class FlowTests: XCTestCase {
         check(app, "12,34", "35")
     }
 
+    /// Пошук: цифрова клавіатура лишається після кожного оновлення списку; «Одним рядком» видно над клавіатурою.
+    func test6Keyboard() {
+        let app = start(demo: true); sleep(2)
+        XCUIDevice.shared.system.open(URL(string: "budget://tab?id=tx")!)
+        if let ok = find(home, ["Öffnen", "Open"], 1.5) { ok.tap() }
+        sleep(1)
+        let b = app.webViews.buttons["Пошук"].firstMatch
+        XCTAssertTrue(b.waitForExistence(timeout: 8)); b.tap(); sleep(1)
+        let f = app.webViews.textFields.firstMatch
+        XCTAssertTrue(f.waitForExistence(timeout: 5)); f.tap(); sleep(1)
+        if let w = find(app, ["Weiter"], 1) { w.tap(); sleep(1) }
+        press(app, "23,4"); sleep(1); shot("60-search")
+        XCTAssertTrue(app.keys["7"].exists, "клавіатура перемкнулася на літери")
+        XCTAssertEqual(f.value as? String, "23,4")
+        XCUIDevice.shared.system.open(URL(string: "budget://say")!)
+        if let ok = find(home, ["Öffnen", "Open"], 1.5) { ok.tap() }
+        sleep(2)
+        let t = app.webViews.textViews.firstMatch
+        XCTAssertTrue(t.waitForExistence(timeout: 5)); t.tap(); sleep(2); shot("61-line")
+        XCTAssertLessThan(t.frame.maxY, app.keyboards.firstMatch.frame.minY, "поле сховалося під клавіатурою")
+    }
+
     /// Власна команда з дією застосунку: саме так людина складає автоматизацію.
     func test5OwnShortcut() {
         let app = start(demo: true); sleep(3)
