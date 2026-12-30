@@ -10,6 +10,6 @@
 "Що спишуть в ${applicationName}" = "Що спишуть в ${applicationName}";
 "Залишок на рахунку в ${applicationName}" = "Залишок на рахунку в ${applicationName}";
 "Запитати ${applicationName}" = "Запитати ${applicationName}";
-"Записати оплату в ${applicationName}" = "Записати оплату в ${applicationName}";
+"Сплатити борг в ${applicationName}" = "Сплатити борг в ${applicationName}";
 "Зробити копію ${applicationName}" = "Зробити копію ${applicationName}";
 "Відкрити нову витрату в ${applicationName}" = "Відкрити нову витрату в ${applicationName}";

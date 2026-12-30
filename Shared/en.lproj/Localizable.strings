@@ -40,7 +40,6 @@
 "Можна сьогодні" = "Spend today";
 "Списання" = "Debits";
 "Запитати" = "Ask";
-"Оплата Apple Pay" = "Apple Pay payment";
 "Копія" = "Backup";
 "Форма витрати" = "Expense form";
 "Записати оплату Apple Pay" = "Log Apple Pay payment";
@@ -87,6 +86,7 @@
 "Спершу відкрийте «Мій бюджет» і створіть бюджет." = "Open “My Budget” first and create a budget.";
 "Записано. Відкрийте програму, щоб перевірити." = "Logged. Open the app to check it.";
 "Скасувати" = "Cancel";
+"Видалити запис" = "Delete entry";
 "Відкрити «Нова витрата»" = "Open “New expense”";
 "Відкриває застосунок одразу на формі нової витрати." = "Opens the app right on the new expense form.";
 "Продукти" = "Groceries";
@@ -106,5 +106,6 @@
 "Коли й скільки спишуть: оренда, підписки, борги." = "When and how much will be debited: rent, subscriptions, debts.";
 "Спишуть {d}" = "Debited {d}";
 "ще {n}" = "{n} more";
+"Далі: {d}" = "Then: {d}";
 "Найближчим часом нічого не спишуть" = "Nothing will be debited soon";
 "Відкриває форму нової витрати." = "Opens the new expense form.";

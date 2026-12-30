@@ -27,6 +27,7 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate 
     private var web: WKWebView!
     private let bridge = Bridge()
     private var watch: [NSObjectProtocol] = []
+    private var loaded = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -54,13 +55,22 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate 
         web.isInspectable = true
         #endif
         view.addSubview(web)
-        web.load(URLRequest(url: BundleScheme.start))
         let nc = NotificationCenter.default
         watch = [
             nc.addObserver(forName: Router.changed, object: nil, queue: .main) { [weak self] _ in self?.deliver() },
             nc.addObserver(forName: Inbox.changed, object: nil, queue: .main) { [weak self] _ in self?.send(["type": "inbox"]) },
             nc.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { _ in Engine.shared.drop() },
         ]
+    }
+
+    /// Сторінку вантажимо, коли вже відомо, скільки місця займають годинник і камера: інакше заголовок на мить стрибає під них.
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        guard !loaded, let w = view.window else { return }
+        loaded = true
+        let top = Int(max(view.safeAreaInsets.top, w.safeAreaInsets.top))
+        web.configuration.userContentController.addUserScript(WKUserScript(source: "document.documentElement.style.setProperty('--sat', '\(top)px')", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        web.load(URLRequest(url: BundleScheme.start))
     }
 
     deinit { watch.forEach(NotificationCenter.default.removeObserver) }

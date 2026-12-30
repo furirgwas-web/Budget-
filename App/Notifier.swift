@@ -34,15 +34,21 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    /// Кнопка в сповіщенні про оплату: Гаманець інколи повідомляє й про відхилену.
+    static func prepare() {
+        let undo = UNNotificationAction(identifier: "undo", title: Words.t("Видалити запис", Prefs.lang), options: [.destructive])
+        center.setNotificationCategories([UNNotificationCategory(identifier: "pay", actions: [undo], intentIdentifiers: [])])
+    }
+
     /// Коротке сповіщення після автоматизації. Дозволу немає — тихо нічого не показуємо.
-    static func tell(_ title: String, _ body: String, route: [String: Any]) {
+    static func tell(_ title: String, _ body: String, route: [String: Any], item: String? = nil) {
         allow(ask: false) { ok in
             guard ok else { return }
             let m = UNMutableNotificationContent()
             m.title = title
             m.body = body
-            m.userInfo = ["route": route]
-            m.interruptionLevel = .passive
+            m.userInfo = ["route": route, "item": item ?? ""]
+            if item != nil { m.categoryIdentifier = "pay" }
             center.add(UNNotificationRequest(identifier: UUID().uuidString, content: m, trigger: nil))
         }
     }
@@ -52,7 +58,13 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
-        if let r = response.notification.request.content.userInfo["route"] as? [String: Any] { Router.shared.open(r) }
+        let info = response.notification.request.content.userInfo
+        if response.actionIdentifier == "undo", let id = info["item"] as? String, !id.isEmpty {
+            Inbox.shared.undo(id)
+            Refresher.now()
+        } else if response.actionIdentifier == UNNotificationDefaultActionIdentifier, let r = info["route"] as? [String: Any] {
+            Router.shared.open(r)
+        }
         completionHandler()
     }
 }

@@ -51,7 +51,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 
     private func prefs(_ o: [String: Any]) {
         if let h = o["hide"] as? NSNumber { Prefs.hide = h.boolValue }
-        if let l = o["lang"] as? String { Prefs.lang = l }
+        if let l = o["lang"] as? String, l != Prefs.lang { Prefs.lang = l; Notifier.prepare() }
     }
 
     // MARK: файли

@@ -1097,8 +1097,8 @@ body.ios .txtop > .qrow.qtop.qed{flex-wrap:wrap;justify-content:center}.qrow.qto
 .nv-c ol{margin:8px 0 12px 18px;padding:0;font-size:14px;line-height:1.45}.nv-c li{margin:5px 0}.nv-c p{font-size:13px;margin:10px 2px 0}
 .nv-s{max-width:48%;border:0;background:transparent;color:var(--accent,#0a84ff);font:inherit;text-align:right;-webkit-appearance:none;appearance:none;padding:8px 0;text-overflow:ellipsis}
 .nv-a .li i{font-style:normal;font-size:18px}
-body.apple{padding-top:env(safe-area-inset-top)}
-body::before{content:"";position:fixed;z-index:29;top:0;left:0;right:0;height:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);pointer-events:none}
+body.apple{padding-top:max(env(safe-area-inset-top),var(--sat,0px))}
+body::before{content:"";position:fixed;z-index:29;top:0;left:0;right:0;height:max(env(safe-area-inset-top),var(--sat,0px));background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);pointer-events:none}
 </style>
 </head>
 <body class="apple ios">
@@ -7175,9 +7175,11 @@ function nvTx(x, id, ts, via){               // так само, як запис
   if (x.fx) n.fx = clone(x.fx); else { const c = n.to ? accCur(n.acc) || accCur(n.to) : accCur(n.acc), r = c ? fxRate(c) : 0; if (r) n.fx = { cur:c, amt: Math.round(x.amt * r), rate:r }; }
   return n;
 }
+const nvBase = id => "nv" + String(id || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24);
 function nvPlan(it){                         // запис із черги → операції. err: acc — немає рахунків, sum — немає суми, to — немає куди
+  if (it.kind === "del") return { del: nvBase(it.target), L: [], txs: [] };      // «Видалити запис» у сповіщенні
   const open = nvOpen(); if (!open.length) return { err:"acc" };
-  const date = /^\d{4}-\d\d-\d\d$/.test(it.date || "") ? it.date : todayStr(), base = "nv" + String(it.id || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24); let L2;
+  const date = /^\d{4}-\d\d-\d\d$/.test(it.date || "") ? it.date : todayStr(), base = nvBase(it.id); let L2;
   if (Array.isArray(it.L) && it.L.length) L2 = it.L.map(x => { const y = Object.assign({}, x); if (!open.some(a => a.id === y.acc)) y.acc = nvMainAcc(); if (y.cat && y.cat !== "rta" && !catById(y.cat)) y.cat = nvCat(y); return y; });
   else if (it.kind === "say"){ const P = parseQuick(String(it.text || "").slice(0, 2000)); L2 = P.items || []; if (!L2.length) return { err:"sum", ask: P.ask || null }; }
   else {
@@ -7193,6 +7195,7 @@ function nvPlan(it){                         // запис із черги → �
 }
 function nvApply(it){
   const P = nvPlan(it); if (!P.txs) return P; P.added = 0;
+  if (P.del){ P.gone = allTx().filter(t => t.id === P.del || t.id.startsWith(P.del + "x")); P.gone.forEach(t => delTx(t.id)); return P; }
   P.txs.forEach(t => { if (findTx(t.id)) return; putTx(t); P.added++; if (t.to && debtAcc(t.to)) coverDebtPayment(t); });
   return P;
 }
@@ -7256,17 +7259,19 @@ async function nvPull(){                       // перенести запис�
   if (nvBusy || !S.meta || fatal) return; nvBusy = true;
   try {
     const R = await NB("inbox"), Q = (R && R.items) || []; if (!Q.length) return;
-    const done = [], T = []; let bad = null, wait = 0;
+    const done = [], T = [], Z = []; let bad = null, wait = 0;
     for (const it of Q){
       let P = nvPlan(it); if (P.need){ try { setFx(P.need, Math.round(await fetchRate(P.need) * 10000) / 10000); P = nvPlan(it); } catch(_){} }
       if (P.need || P.err === "acc"){ wait++; continue; }                 // немає курсу чи рахунку — спробуємо пізніше, запис не губиться
       done.push(it.id); if (P.err){ bad = it; continue; }
-      const A = nvApply(it); if (A.added) T.push(...A.txs);
+      const A = nvApply(it); if (A.added) T.push(...A.txs); if (A.gone) Z.push(...A.gone);
       if (it.card){ const k = nvCard(it.card), C = nvCfg(); if (k && !C.seen[k]){ C.seen[k] = nvSp(it.card).slice(0, 60); S.meta.nv = C; markDirty("meta"); } }
     }
     if (T.length){ const one = T.length === 1 && T[0]; note(L("З «Команд»") + ": " + (one ? (one.to ? nvAccNm(one.to) : one.payee || (catById(one.cat) || {}).name || "") + " " + eur(Math.abs(one.amt)) : nvOps(T.length))); refresh(); }
+    if (Z.length){ note(L("Видалено запис із «Команд»")); refresh(); }
     if (await nvSettle() && nvFileOk) await NB("ack", { ids: done });
     if (T.length) toast(L("З «Команд» додано") + ": " + (T.length === 1 ? (T[0].to ? nvAccNm(T[0].to) : T[0].payee || (catById(T[0].cat) || {}).name || "") + " " + eur(Math.abs(T[0].amt)) : nvOps(T.length)), { label: L("Показати"), fn: () => { txClear(); S.tab = "tx"; S.txLimit = 60; window.scrollTo(0, 0); refresh(); } });
+    else if (Z.length) toast(L("Видалено") + ": " + (Z[0].payee || nvOps(Z.length)) + " " + eur(Math.abs(Z[0].amt)));
     else if (bad && bad.src === "pay") toast((nvName(bad.payee) || "Apple Pay") + ": " + L("сума не прийшла"), { label: L("Вписати"), fn: () => nvRoute({ to:"add", payee: bad.payee }) });
     else if (bad) toast(L("Не вдалося розібрати запис із «Команд»"), { label: L("Відкрити"), fn: () => bad.text ? quickSheet(bad.text) : nvRoute({ to:"add", payee: bad.payee }) });
   } catch(e){ console.warn("inbox", e); } finally { nvBusy = false; }

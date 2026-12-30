@@ -47,7 +47,7 @@ extension Snapshot {
 }
 
 extension Color {
-    static let budget = Color(red: 0, green: 0.443, blue: 0.89)
+    static let budget = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.16, green: 0.56, blue: 1, alpha: 1) : UIColor(red: 0, green: 0.443, blue: 0.89, alpha: 1) })
 }
 
 /// Порожній стан.

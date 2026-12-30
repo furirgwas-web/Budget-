@@ -40,7 +40,6 @@
 "Можна сьогодні" = "Heute verfügbar";
 "Списання" = "Abbuchungen";
 "Запитати" = "Fragen";
-"Оплата Apple Pay" = "Apple-Pay-Zahlung";
 "Копія" = "Sicherung";
 "Форма витрати" = "Ausgabe-Formular";
 "Записати оплату Apple Pay" = "Apple-Pay-Zahlung eintragen";
@@ -87,6 +86,7 @@
 "Спершу відкрийте «Мій бюджет» і створіть бюджет." = "Öffne zuerst „Mein Budget“ und lege ein Budget an.";
 "Записано. Відкрийте програму, щоб перевірити." = "Eingetragen. Öffne die App, um es zu prüfen.";
 "Скасувати" = "Abbrechen";
+"Видалити запис" = "Eintrag löschen";
 "Відкрити «Нова витрата»" = "„Neue Ausgabe“ öffnen";
 "Відкриває застосунок одразу на формі нової витрати." = "Öffnet die App direkt im Formular für eine neue Ausgabe.";
 "Продукти" = "Lebensmittel";
@@ -106,5 +106,6 @@
 "Коли й скільки спишуть: оренда, підписки, борги." = "Wann wie viel abgebucht wird: Miete, Abos, Schulden.";
 "Спишуть {d}" = "Abbuchung {d}";
 "ще {n}" = "noch {n}";
+"Далі: {d}" = "Dann: {d}";
 "Найближчим часом нічого не спишуть" = "In nächster Zeit wird nichts abgebucht";
 "Відкриває форму нової витрати." = "Öffnet das Formular für eine neue Ausgabe.";

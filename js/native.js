@@ -39,9 +39,11 @@ function nvTx(x, id, ts, via){               // так само, як запис
   if (x.fx) n.fx = clone(x.fx); else { const c = n.to ? accCur(n.acc) || accCur(n.to) : accCur(n.acc), r = c ? fxRate(c) : 0; if (r) n.fx = { cur:c, amt: Math.round(x.amt * r), rate:r }; }
   return n;
 }
+const nvBase = id => "nv" + String(id || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24);
 function nvPlan(it){                         // запис із черги → операції. err: acc — немає рахунків, sum — немає суми, to — немає куди
+  if (it.kind === "del") return { del: nvBase(it.target), L: [], txs: [] };      // «Видалити запис» у сповіщенні
   const open = nvOpen(); if (!open.length) return { err:"acc" };
-  const date = /^\d{4}-\d\d-\d\d$/.test(it.date || "") ? it.date : todayStr(), base = "nv" + String(it.id || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24); let L2;
+  const date = /^\d{4}-\d\d-\d\d$/.test(it.date || "") ? it.date : todayStr(), base = nvBase(it.id); let L2;
   if (Array.isArray(it.L) && it.L.length) L2 = it.L.map(x => { const y = Object.assign({}, x); if (!open.some(a => a.id === y.acc)) y.acc = nvMainAcc(); if (y.cat && y.cat !== "rta" && !catById(y.cat)) y.cat = nvCat(y); return y; });
   else if (it.kind === "say"){ const P = parseQuick(String(it.text || "").slice(0, 2000)); L2 = P.items || []; if (!L2.length) return { err:"sum", ask: P.ask || null }; }
   else {
@@ -57,6 +59,7 @@ function nvPlan(it){                         // запис із черги → �
 }
 function nvApply(it){
   const P = nvPlan(it); if (!P.txs) return P; P.added = 0;
+  if (P.del){ P.gone = allTx().filter(t => t.id === P.del || t.id.startsWith(P.del + "x")); P.gone.forEach(t => delTx(t.id)); return P; }
   P.txs.forEach(t => { if (findTx(t.id)) return; putTx(t); P.added++; if (t.to && debtAcc(t.to)) coverDebtPayment(t); });
   return P;
 }

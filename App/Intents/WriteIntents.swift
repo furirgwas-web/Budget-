@@ -39,7 +39,7 @@ struct WalletPaymentIntent: AppIntent {
             return .result(value: b)
         }
         let r = try Recorder.add(["kind": "out", "raw": amount, "payee": shop, "card": card, "acc": account?.id, "cat": category?.id, "src": "pay"])
-        if notify { Notifier.tell("\(r.icon) \(r.title)" + (r.cents == 0 ? "" : " " + Money.text(r.cents, lang: Prefs.lang)), r.sub, route: ["to": "tab", "id": "tx"]) }
+        if notify { Notifier.tell("\(r.icon) \(r.title)" + (r.cents == 0 ? "" : " " + Money.text(r.cents, lang: Prefs.lang)), r.sub, route: ["to": "tab", "id": "tx"], item: r.id) }
         return .result(value: r.text)
     }
 }

@@ -10,6 +10,6 @@
 "Що спишуть в ${applicationName}" = "What will be debited in ${applicationName}";
 "Залишок на рахунку в ${applicationName}" = "Account balance in ${applicationName}";
 "Запитати ${applicationName}" = "Ask ${applicationName}";
-"Записати оплату в ${applicationName}" = "Log a payment in ${applicationName}";
+"Сплатити борг в ${applicationName}" = "Pay off debt in ${applicationName}";
 "Зробити копію ${applicationName}" = "Back up ${applicationName}";
 "Відкрити нову витрату в ${applicationName}" = "Open the expense form in ${applicationName}";

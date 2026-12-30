@@ -14,17 +14,19 @@ async function nvPull(){                       // перенести запис�
   if (nvBusy || !S.meta || fatal) return; nvBusy = true;
   try {
     const R = await NB("inbox"), Q = (R && R.items) || []; if (!Q.length) return;
-    const done = [], T = []; let bad = null, wait = 0;
+    const done = [], T = [], Z = []; let bad = null, wait = 0;
     for (const it of Q){
       let P = nvPlan(it); if (P.need){ try { setFx(P.need, Math.round(await fetchRate(P.need) * 10000) / 10000); P = nvPlan(it); } catch(_){} }
       if (P.need || P.err === "acc"){ wait++; continue; }                 // немає курсу чи рахунку — спробуємо пізніше, запис не губиться
       done.push(it.id); if (P.err){ bad = it; continue; }
-      const A = nvApply(it); if (A.added) T.push(...A.txs);
+      const A = nvApply(it); if (A.added) T.push(...A.txs); if (A.gone) Z.push(...A.gone);
       if (it.card){ const k = nvCard(it.card), C = nvCfg(); if (k && !C.seen[k]){ C.seen[k] = nvSp(it.card).slice(0, 60); S.meta.nv = C; markDirty("meta"); } }
     }
     if (T.length){ const one = T.length === 1 && T[0]; note(L("З «Команд»") + ": " + (one ? (one.to ? nvAccNm(one.to) : one.payee || (catById(one.cat) || {}).name || "") + " " + eur(Math.abs(one.amt)) : nvOps(T.length))); refresh(); }
+    if (Z.length){ note(L("Видалено запис із «Команд»")); refresh(); }
     if (await nvSettle() && nvFileOk) await NB("ack", { ids: done });
     if (T.length) toast(L("З «Команд» додано") + ": " + (T.length === 1 ? (T[0].to ? nvAccNm(T[0].to) : T[0].payee || (catById(T[0].cat) || {}).name || "") + " " + eur(Math.abs(T[0].amt)) : nvOps(T.length)), { label: L("Показати"), fn: () => { txClear(); S.tab = "tx"; S.txLimit = 60; window.scrollTo(0, 0); refresh(); } });
+    else if (Z.length) toast(L("Видалено") + ": " + (Z[0].payee || nvOps(Z.length)) + " " + eur(Math.abs(Z[0].amt)));
     else if (bad && bad.src === "pay") toast((nvName(bad.payee) || "Apple Pay") + ": " + L("сума не прийшла"), { label: L("Вписати"), fn: () => nvRoute({ to:"add", payee: bad.payee }) });
     else if (bad) toast(L("Не вдалося розібрати запис із «Команд»"), { label: L("Відкрити"), fn: () => bad.text ? quickSheet(bad.text) : nvRoute({ to:"add", payee: bad.payee }) });
   } catch(e){ console.warn("inbox", e); } finally { nvBusy = false; }

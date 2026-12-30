@@ -127,7 +127,7 @@ struct BudgetShortcuts: AppShortcutsProvider {
         AppShortcut(intent: UpcomingPaymentsIntent(), phrases: ["Найближчі списання в \(.applicationName)", "Що спишуть в \(.applicationName)"], shortTitle: "Списання", systemImageName: "calendar")
         AppShortcut(intent: AccountBalanceIntent(), phrases: ["Залишок на рахунку в \(.applicationName)"], shortTitle: "Залишок на рахунку", systemImageName: "building.columns")
         AppShortcut(intent: AskBudgetIntent(), phrases: ["Запитати \(.applicationName)"], shortTitle: "Запитати", systemImageName: "magnifyingglass")
-        AppShortcut(intent: WalletPaymentIntent(), phrases: ["Записати оплату в \(.applicationName)"], shortTitle: "Оплата Apple Pay", systemImageName: "creditcard")
+        AppShortcut(intent: PayDebtIntent(), phrases: ["Сплатити борг в \(.applicationName)"], shortTitle: "Сплатити борг", systemImageName: "creditcard")
         AppShortcut(intent: BackupIntent(), phrases: ["Зробити копію \(.applicationName)"], shortTitle: "Копія", systemImageName: "externaldrive")
         AppShortcut(intent: OpenAddIntent(), phrases: ["Відкрити нову витрату в \(.applicationName)"], shortTitle: "Форма витрати", systemImageName: "square.and.pencil")
     }

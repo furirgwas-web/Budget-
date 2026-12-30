@@ -8,6 +8,10 @@ enum Prefs {
         get { d.bool(forKey: "hide") }
         set { d.set(newValue, forKey: "hide") }
     }
+    static var names: String {
+        get { d.string(forKey: "names") ?? "" }
+        set { d.set(newValue, forKey: "names") }
+    }
     static var lang: String {
         get { d.string(forKey: "lang") ?? "uk" }
         set { d.set(newValue, forKey: "lang") }
@@ -72,6 +76,16 @@ final class Inbox {
         try? write(read().filter { !s.contains($0["id"] as? String ?? "") })
     }
 
+    /// «Видалити запис» у сповіщенні: якщо він ще в черзі — просто прибрати, інакше попросити програму видалити.
+    func undo(_ id: String) {
+        lock.lock()
+        let all = read()
+        let rest = all.filter { $0["id"] as? String != id }
+        try? write(rest.count < all.count ? rest : all + [["id": UUID().uuidString, "ts": Int(Date().timeIntervalSince1970 * 1000), "kind": "del", "target": id]])
+        lock.unlock()
+        DispatchQueue.main.async { NotificationCenter.default.post(name: Inbox.changed, object: nil) }
+    }
+
     private func read() -> [[String: Any]] {
         guard let d = try? Data(contentsOf: url) else { return [] }
         return ((try? JSONSerialization.jsonObject(with: d)) as? [[String: Any]]) ?? []
@@ -107,6 +121,8 @@ enum Refresher {
         s.save()
         WidgetCenter.shared.reloadAllTimelines()
         Notifier.plan(s.notes)
-        BudgetShortcuts.updateAppShortcutParameters()
+        // Siri знає назви категорій і рахунків; повідомляємо її лише тоді, коли вони змінилися
+        let names = (s.cats.map(\.n) + s.accs.map(\.n) + s.debts.map(\.n)).joined(separator: "|")
+        if names != Prefs.names { Prefs.names = names; BudgetShortcuts.updateAppShortcutParameters() }
     }
 }

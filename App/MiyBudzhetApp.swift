@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         Demo.prepare()
         #endif
         UNUserNotificationCenter.current().delegate = Notifier.shared
+        Notifier.prepare()
         application.shortcutItems = [
             UIApplicationShortcutItem(type: "add", localizedTitle: Words.t("Нова витрата", Words.system), localizedSubtitle: nil, icon: UIApplicationShortcutIcon(systemImageName: "plus.circle")),
             UIApplicationShortcutItem(type: "say", localizedTitle: Words.t("Одним реченням", Words.system), localizedSubtitle: nil, icon: UIApplicationShortcutIcon(systemImageName: "text.bubble")),

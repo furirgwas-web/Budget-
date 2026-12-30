@@ -3,6 +3,7 @@ import Foundation
 /// Відповідь дії: її показують «Команди», вимовляє Siri, а після автоматизації — сповіщення.
 struct Reply {
     var ok = true
+    var id = ""
     var title = ""
     var sub = ""
     var icon = ""
@@ -48,8 +49,9 @@ enum Recorder {
             let k = "Записано. Відкрийте програму, щоб перевірити."
             return Reply(msg: Words.t(k, Words.system), text: Words.t(k, Prefs.lang), title: item["payee"] as? String ?? item["text"] as? String ?? "")
         }
-        let reply = Reply(r)
+        var reply = Reply(r)
         guard reply.ok else { throw Say(text: reply.msg) }
+        reply.id = item["id"] as? String ?? ""
         if let resolved = r["item"] as? [String: Any] { try Inbox.shared.add(resolved) }      // без запису — це було запитання, а не витрата
         if let s = r["snap"] { Refresher.apply(s) }
         return reply

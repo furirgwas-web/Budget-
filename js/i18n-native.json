@@ -91,7 +91,8 @@
 "Вписати": "Eintragen",
 "Дозволити сповіщення": "Mitteilungen erlauben",
 "Після кожної оплати: що записано й скільки лишилось": "Nach jeder Zahlung: was eingetragen ist und was übrig bleibt",
-"Готово: після оплати прийде сповіщення": "Fertig: Nach jeder Zahlung kommt eine Mitteilung"
+"Готово: після оплати прийде сповіщення": "Fertig: Nach jeder Zahlung kommt eine Mitteilung",
+"Видалено запис із «Команд»": "Eintrag aus Kurzbefehlen gelöscht"
 },
 "en": {
 "Спершу додайте рахунок у програмі.": "Add an account in the app first.",
@@ -185,6 +186,7 @@
 "Вписати": "Enter",
 "Дозволити сповіщення": "Allow notifications",
 "Після кожної оплати: що записано й скільки лишилось": "After each payment: what was logged and what’s left",
-"Готово: після оплати прийде сповіщення": "Done: you’ll get a notification after each payment"
+"Готово: після оплати прийде сповіщення": "Done: you’ll get a notification after each payment",
+"Видалено запис із «Команд»": "Deleted an entry from Shortcuts"
 }
 }

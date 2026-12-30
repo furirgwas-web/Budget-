@@ -61,10 +61,16 @@ jobs:
         run: |
           set -o pipefail
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];r=sorted((k for k in d if 'iOS' in k and any('iPhone' in x['name'] for x in d[k])),key=lambda k:[int(n) for n in k.split('iOS-')[1].split('-')]);L=[x for x in d[r[-1]] if 'iPhone' in x['name']];print(next((x for x in L if x['name'].endswith(' Pro')),L[0])['udid'])")
-          echo "$ID"; xcrun simctl boot "$ID" || true
+          echo "$ID"; xcrun simctl boot "$ID" || true; xcrun simctl bootstatus "$ID" >/dev/null
+          # iPhone німецькою, програма українською
+          xcrun simctl spawn "$ID" defaults write "Apple Global Domain" AppleLanguages -array de-DE uk-DE; xcrun simctl spawn "$ID" defaults write "Apple Global Domain" AppleLocale -string de_DE
+          xcrun simctl shutdown "$ID"; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" >/dev/null
           xcodebuild test -project MiyBudzhet.xcodeproj -scheme MiyBudzhet -destination "id=$ID" -derivedDataPath build -resultBundlePath out/tests.xcresult 2>&1 | tee test.log | grep -E "error|Test Case|TEST|дія:|рушій|помилка словами" | cut -c1-500 || true
+          APP=build/Build/Products/Debug-iphonesimulator/MiyBudzhet.app; xcrun simctl install "$ID" "$APP"; xcrun simctl terminate "$ID" com.miybudzhet.app || true
+          xcrun simctl io "$ID" recordVideo --codec h264 -f out/launch.mp4 & R=$!; sleep 2
+          SIMCTL_CHILD_BUDGET_DEMO="$(cat Tests/demo.json)" xcrun simctl launch --terminate-running-process "$ID" com.miybudzhet.app; sleep 7; kill -INT $R; wait $R || true
           mkdir -p out/shots && xcrun xcresulttool export attachments --path out/tests.xcresult --output-path out/shots || true
           grep -q "TEST SUCCEEDED" test.log
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "shots-${{ matrix.mac }}", path: "out/shots\ntest.log", retention-days: 5 }
+        with: { name: "shots-${{ matrix.mac }}", path: "out/shots\nout/launch.mp4\ntest.log", retention-days: 5 }

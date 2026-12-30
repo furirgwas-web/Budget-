@@ -74,7 +74,7 @@ enum Money {
         f.numberStyle = .decimal
         f.minimumFractionDigits = whole ? 0 : 2
         f.maximumFractionDigits = whole ? 0 : 2
-        let v = whole ? (cents / 100).rounded(.down) : cents / 100
+        let v = whole ? (cents / 100).rounded() : cents / 100
         return (v < 0 ? "−" : "") + (f.string(from: NSNumber(value: abs(v))) ?? "0") + "\u{00a0}€"
     }
 }

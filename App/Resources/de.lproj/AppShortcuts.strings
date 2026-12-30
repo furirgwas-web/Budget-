@@ -10,6 +10,6 @@
 "Що спишуть в ${applicationName}" = "Was wird laut ${applicationName} abgebucht";
 "Залишок на рахунку в ${applicationName}" = "Kontostand in ${applicationName}";
 "Запитати ${applicationName}" = "${applicationName} fragen";
-"Записати оплату в ${applicationName}" = "Zahlung in ${applicationName} eintragen";
+"Сплатити борг в ${applicationName}" = "Schulden in ${applicationName} abzahlen";
 "Зробити копію ${applicationName}" = "${applicationName} sichern";
 "Відкрити нову витрату в ${applicationName}" = "Formular in ${applicationName} öffnen";
