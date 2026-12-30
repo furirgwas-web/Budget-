@@ -24,7 +24,7 @@ final class FlowTests: XCTestCase {
         let app = start(demo: true), web = app.webViews.firstMatch
         XCTAssertTrue(web.staticTexts["Рахунки"].waitForExistence(timeout: 30))
         sleep(1); shot("01-accounts")
-        for (i, url) in ["budget://tab?id=budget", "budget://tab?id=tx", "budget://tab?id=rep", "budget://add?amt=12,50&payee=Lidl", "budget://cmd", "budget://due", "budget://say?text=%D0%BB%D1%96%D0%B4%D0%BB%205"].enumerated() {
+        for (i, url) in ["budget://tab?id=budget", "budget://tab?id=tx", "budget://tab?id=rep", "budget://add?amt=12,50&payee=Lidl", "budget://cmd", "budget://due", "budget://debts", "budget://say?text=%D0%BB%D1%96%D0%B4%D0%BB%205"].enumerated() {
             app.open(URL(string: url)!)
             sleep(2); shot("0\(i + 2)-" + url.dropFirst(9).prefix { $0.isLetter })
         }

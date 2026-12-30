@@ -32,6 +32,8 @@ struct WalletPaymentIntent: AppIntent {
         let shop = (merchant ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         // Гаманець іноді не передає суму: тоді не вигадуємо її, а просимо вписати
         guard (amount ?? "").contains(where: { ("1"..."9").contains($0) }) else {
+            // Слід лишаємо: коли відкриєте програму, вона нагадає про цю оплату
+            if !shop.isEmpty { try? Inbox.shared.add(["id": UUID().uuidString, "ts": Int(Date().timeIntervalSince1970 * 1000), "date": Dates.key(Date()), "kind": "out", "raw": "", "payee": shop, "src": "pay"]) }
             let b = (shop.isEmpty ? "" : shop + ": ") + Words.t("Гаманець не передав суму. Торкніться, щоб вписати її.", Prefs.lang)
             Notifier.tell(Words.t("Оплата без суми", Prefs.lang), b, route: ["to": "add", "payee": shop])
             return .result(value: b)

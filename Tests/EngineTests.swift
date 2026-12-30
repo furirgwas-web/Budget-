@@ -45,7 +45,8 @@ final class EngineTests: XCTestCase {
         i.amount = "0,00 €"
         i.notify = false
         _ = try await i.perform()
-        XCTAssertTrue(Inbox.shared.items().isEmpty)
+        XCTAssertEqual(Inbox.shared.items().count, 1, "лишається слід, щоб програма спитала суму")
+        XCTAssertNil(Inbox.shared.items()[0]["L"])
     }
 
     func testEveryAction() async throws {

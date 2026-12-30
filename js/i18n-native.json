@@ -86,7 +86,12 @@
 "До {d} нічого не спишуть.": "Bis {d} wird nichts abgebucht.",
 "До {d} спишуть {x}": "Bis {d} werden {x} abgebucht",
 "Це схоже на витрату. Щоб записати її, візьміть дію «Записати одним реченням».": "Das klingt nach einer Ausgabe. Zum Eintragen nimm die Aktion „In einem Satz eintragen“.",
-"Резервну копію зроблено.": "Sicherung erstellt."
+"Резервну копію зроблено.": "Sicherung erstellt.",
+"сума не прийшла": "Betrag fehlt",
+"Вписати": "Eintragen",
+"Дозволити сповіщення": "Mitteilungen erlauben",
+"Після кожної оплати: що записано й скільки лишилось": "Nach jeder Zahlung: was eingetragen ist und was übrig bleibt",
+"Готово: після оплати прийде сповіщення": "Fertig: Nach jeder Zahlung kommt eine Mitteilung"
 },
 "en": {
 "Спершу додайте рахунок у програмі.": "Add an account in the app first.",
@@ -175,6 +180,11 @@
 "До {d} нічого не спишуть.": "Nothing will be debited until {d}.",
 "До {d} спишуть {x}": "By {d}, {x} will be debited",
 "Це схоже на витрату. Щоб записати її, візьміть дію «Записати одним реченням».": "That sounds like an expense. To log it, use the “Log in one sentence” action.",
-"Резервну копію зроблено.": "Backup created."
+"Резервну копію зроблено.": "Backup created.",
+"сума не прийшла": "amount is missing",
+"Вписати": "Enter",
+"Дозволити сповіщення": "Allow notifications",
+"Після кожної оплати: що записано й скільки лишилось": "After each payment: what was logged and what’s left",
+"Готово: після оплати прийде сповіщення": "Done: you’ll get a notification after each payment"
 }
 }
