@@ -17,7 +17,7 @@ final class WidgetShots: XCTestCase {
                 for scheme in [ColorScheme.light, .dark] {
                     let lock = name == "lock" || name == "circle", pad: CGFloat = lock ? 0 : 16
                     func shot(_ kind: String, _ v: some View) throws {
-                        let r = ImageRenderer(content: v.environment(\.widgetFamily, family).padding(pad).frame(width: size.width, height: size.height).background(scheme == .dark ? Color.black : .white).environment(\.colorScheme, scheme))
+                        let r = ImageRenderer(content: v.padding(pad).frame(width: size.width, height: size.height).background(scheme == .dark ? Color.black : .white).environment(\.colorScheme, scheme))
                         r.scale = 2
                         let d = try XCTUnwrap(r.uiImage?.pngData())
                         let a = XCTAttachment(data: d, uniformTypeIdentifier: "public.png")
@@ -25,9 +25,9 @@ final class WidgetShots: XCTestCase {
                         a.lifetime = .keepAlways
                         add(a)
                     }
-                    if name != "large" { try shot("today", TodayView(entry: e)) }
-                    if name == "medium" || name == "large" { try shot("cats", CategoriesView(entry: e)) }
-                    if name != "large" && name != "circle" { try shot("due", DueView(entry: e)) }
+                    if name != "large" { try shot("today", TodayView(entry: e, size: family)) }
+                    if name == "medium" || name == "large" { try shot("cats", CategoriesView(entry: e, size: family)) }
+                    if name != "large" && name != "circle" { try shot("due", DueView(entry: e, size: family)) }
                 }
             }
         }

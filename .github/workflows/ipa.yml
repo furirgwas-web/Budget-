@@ -13,7 +13,7 @@ jobs:
   ipa:
     strategy:
       fail-fast: false
-      matrix: { mac: [macos-26, macos-15, macos-15-intel] }      # вільного Mac часом доводиться чекати, тож беремо той, що звільниться першим
+      matrix: { mac: [macos-26, macos-15-intel] }      # вільного Mac часом доводиться чекати, тож беремо той, що звільниться першим
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:

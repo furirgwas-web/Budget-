@@ -7,7 +7,7 @@ struct ReplyView: View {
     let sub: String
     let amount: String
 
-    init(_ r: Reply, showValue: Bool = false) {
+    nonisolated init(_ r: Reply, showValue: Bool = false) {
         icon = r.icon
         title = r.title
         sub = r.sub

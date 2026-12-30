@@ -7,8 +7,10 @@ private let sayURL = URL(string: "budget://say")!
 // MARK: Можна витратити
 
 struct TodayView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var place
     let entry: Entry
+    var size: WidgetFamily?      // лише для знімків у перевірках
+    private var family: WidgetFamily { size ?? place }
 
     var body: some View {
         if let day = entry.snap?.day(for: entry.date) {
@@ -77,8 +79,10 @@ struct TodayView: View {
 // MARK: Категорії
 
 struct CategoriesView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var place
     let entry: Entry
+    var size: WidgetFamily?      // лише для знімків у перевірках
+    private var family: WidgetFamily { size ?? place }
 
     /// Повсякденні категорії: спершу ті, де найчастіше витрачають.
     private func list(_ s: Snapshot) -> [Snapshot.Category] {
@@ -128,8 +132,10 @@ struct CategoriesView: View {
 // MARK: Найближчі списання
 
 struct DueView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var place
     let entry: Entry
+    var size: WidgetFamily?      // лише для знімків у перевірках
+    private var family: WidgetFamily { size ?? place }
 
     var body: some View {
         if let w = entry.snap?.due.first(where: { $0.to >= Dates.key(entry.date) }) {
