@@ -20,13 +20,13 @@ struct CategoryEntity: AppEntity {
 }
 
 struct CategoryQuery: EntityStringQuery {
-    /// Повсякденні категорії, якими користуються найчастіше.
-    static func top(_ n: Int) -> [CategoryEntity] {
-        let life = (Snapshot.load()?.cats ?? []).filter { $0.k == "life" }.sorted { ($0.use, $0.plan) > ($1.use, $1.plan) }
-        return life.prefix(n).map(CategoryEntity.init)
-    }
+    /// Спершу категорії, якими користуються найчастіше.
+    private static func sorted() -> [Snapshot.Category] { (Snapshot.load()?.cats ?? []).sorted { ($0.use, $0.plan) > ($1.use, $1.plan) } }
 
-    private func all() -> [CategoryEntity] { (Snapshot.load()?.cats ?? []).map(CategoryEntity.init) }
+    /// Лише повсякденні: для запитання «На що?».
+    static func top(_ n: Int) -> [CategoryEntity] { sorted().filter { $0.k == "life" }.prefix(n).map(CategoryEntity.init) }
+
+    private func all() -> [CategoryEntity] { Self.sorted().map(CategoryEntity.init) }
 
     func entities(for identifiers: [String]) async throws -> [CategoryEntity] { all().filter { identifiers.contains($0.id) } }
     func entities(matching string: String) async throws -> [CategoryEntity] { all().filter { fits(string, [$0.name] + $0.other) } }

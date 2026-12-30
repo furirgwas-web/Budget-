@@ -104,8 +104,14 @@ final class FlowTests: XCTestCase {
     func test5OwnShortcut() {
         let app = start(demo: true); sleep(3)
         let s = shortcuts()
-        find(s, ["Mediathek", "Library"], 3)?.tap(); sleep(1)
-        guard let plus = find(s, ["Kurzbefehl erstellen", "Create Shortcut", "Neuer Kurzbefehl", "New Shortcut", "Hinzufügen", "Add"], 5) else { print("ДЕРЕВО 50:", s.debugDescription); shot("50-none"); return XCTFail("немає кнопки нової команди") }
+        // кнопка ＋ угорі праворуч; у самих дій теж є «плюс», тож дивимося лише на верх екрана
+        func top() -> XCUIElement? { s.buttons.allElementsBoundByIndex.first { $0.frame.minY < 125 && $0.frame.minX > 250 && ["Kurzbefehl erstellen", "Create Shortcut", "Neuer Kurzbefehl", "New Shortcut", "Hinzufügen", "Add"].contains($0.label) } }
+        for _ in 0..<4 where top() == nil {
+            let back = s.buttons["BackButton"].firstMatch
+            if back.exists { back.tap() } else { find(s, ["Alle Kurzbefehle", "All Shortcuts", "Mediathek", "Library"], 1)?.tap() }
+            sleep(2)
+        }
+        guard let plus = top() else { print("ДЕРЕВО 50:", s.debugDescription); shot("50-none"); return XCTFail("немає кнопки нової команди") }
         plus.tap(); sleep(4); shot("50-editor"); print("ДЕРЕВО 50:", s.debugDescription)
         let hit = s.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Apple-Pay-Zahlung eintragen' OR label BEGINSWITH 'Log Apple Pay payment'"))
         for k in 0..<8 where !hit.firstMatch.exists {        // система вивчає нові дії не одразу
