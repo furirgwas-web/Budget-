@@ -32,7 +32,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             Refresher.soon(0.2)
             host?.ready()
             Notifier.remindSignature()
-            reply(["route": Router.shared.take() ?? NSNull(), "exp": Paths.shortSignature(Paths.profile).map(Dates.key) ?? "", "sys": Words.system, "os": ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
+            let exp: String = Paths.shortSignature(Paths.profile).map(Dates.key) ?? ""
+            reply(["route": Router.shared.take() ?? NSNull(), "exp": exp, "sys": Words.system, "os": ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
                    "name": Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? ""], nil)
         case "Budget.prefs":
             prefs(o)
