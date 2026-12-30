@@ -660,7 +660,7 @@ function futureOf(id){                    // майбутні операції �
 /* =====================================================================
    Speicher: Claude-db (privat pro Nutzer) mit Fallback localStorage
    ===================================================================== */
-const LS_KEY = "budget-app-v1", APP_VER = "2026-12-30.1";
+const LS_KEY = "budget-app-v1", APP_VER = "2026-12-30.2";
 const store = { kind:null, metaRef:null, txCol:null };
 const dirty = new Set(); let saveTimer = null, saving = false, fatal = false;
 /* ---------- Rückgängig / Wiederholen ----------
@@ -1346,6 +1346,7 @@ function txRowHtml(t, today){
   return '<div class="row-i' + (t.date > today ? " fut" : "") + '" data-act="editTx" data-id="' + t.id + '">' + txAvatar(t) + '<div class="m"><div class="t">' + txTitle(t) + '</div><div class="st">' + txSub(t) + '</div></div><div class="r"><div class="v num amt ' + (amt > 0 ? "in" : "") + '">' + (amt > 0 ? "+" : "") + eur(amt) + '</div>' + (t.fx ? '<span class="fxv num">' + fxStr(t.fx) + '</span>' : "") + (t.amt < 0 && !t.to && !t.sys ? wkTag(-t.amt, t.date.slice(0, 7)) : "") + '</div></div>';
 }
 /* Календар і місяці: скільки прийшло й пішло (переказ на борг — теж «пішло»; перекази між своїми рахунками не рахуються) */
+const debtPaid = t => t.to && debtAcc(t.to) && !debtAcc(t.acc) ? -t.amt : 0;      // платіж за боргом: гроші з рахунку йдуть, хоч це й не витрата
 function txFlow(t, acc){                      // [прийшло, пішло, куплено в борг, без запису] — ті самі правила, що й у «Звітах»
   if (isTech(t)) return !acc && isAdj(t) && t.date <= todayStr() && !dupAdj(t) ? [0, 0, 0, -t.amt] : null;
   if (acc){
@@ -1502,8 +1503,8 @@ function renderTx(keep){
     (per === "r" ? '<div class="tx-dates"><input type="date" id="fFrom" value="' + S.txFrom + '" aria-label="з"><span>–</span><input type="date" id="fTo" value="' + S.txTo + '" aria-label="по"></div>' : "");
   const head = h; h = "";
   if ((tk !== "all" || per !== "all" || cf || S.search.trim()) && list.length){
-    const inS = list.reduce((a, t) => a + (t.amt > 0 && !t.to && !t.sys ? t.amt : 0), 0), outS = list.reduce((a, t) => a - (t.amt < 0 && !t.to && !t.sys ? t.amt : 0), 0);
-    const parts = tk === "out" ? ["Витрати: <b class=\"num\">" + eur(outS) + "</b>" + wkTag(outS, per === "m" ? S.txM : curMonth(), true)] : tk === "in" ? ["Доходи: <b class=\"num\">" + eur(inS) + "</b>"] : [inS || !outS ? "Доходи: <b class=\"num\">+" + eur(inS) + "</b>" : "", outS || !inS ? (inS ? "витрати" : outS ? "Витрати" : "витрати") + ": <b class=\"num\">−" + eur(outS) + "</b>" : ""].filter(Boolean);
+    const inS = list.reduce((a, t) => a + (t.amt > 0 && !t.to && !t.sys ? t.amt : 0), 0), outS = list.reduce((a, t) => a - (t.amt < 0 && !t.to && !t.sys ? t.amt : 0), 0), debS = list.reduce((a, t) => a + debtPaid(t), 0);
+    const parts = tk === "out" ? ["Витрати: <b class=\"num\">" + eur(outS) + "</b>" + wkTag(outS, per === "m" ? S.txM : curMonth(), true)] : tk === "in" ? ["Доходи: <b class=\"num\">" + eur(inS) + "</b>"] : [inS || !outS && !debS ? "Доходи: <b class=\"num\">+" + eur(inS) + "</b>" : "", outS || !inS && !debS ? (inS || !outS ? "витрати" : "Витрати") + ": <b class=\"num\">−" + eur(outS) + "</b>" : "", debS ? (inS || outS ? "борги" : "Платежі за боргами") + ": <b class=\"num\">−" + eur(debS) + "</b>" : ""].filter(Boolean);
     h += '<div class="tx-tot">' + parts.join(" · ") + " · " + list.length + " " + plural(list.length, "операція", "операції", "операцій") + '</div>'; }
   const uncN = !S.catFilter && !S.accFilter && !S.search ? allTx().filter(isUnc).length : 0;
   if (uncN) h += '<div class="warnbox">⚠ ' + uncN + ' ' + plural(uncN, "транзакція", "транзакції", "транзакцій") + ' без категорії<div class="sp"></div><button class="chip" data-act="showUncat">Показати</button><button class="chip on" data-act="triage">Розібрати</button></div>';
@@ -1517,7 +1518,7 @@ function renderTx(keep){
   const fut = per !== "m" ? list.filter(t => t.date > today) : [];   // операції з майбутньою датою — згорнуті, поки не торкнешся
   if (fut.length >= 3 && !S.accFilter && !S.catFilter && !S.search && !cf && tk === "all") h += seriesCard();
   if (fut.length >= 2 && !S.search.trim()){
-    const fi = fut.reduce((a, t) => a + (t.amt > 0 && !t.to ? t.amt : 0), 0), fo = fut.reduce((a, t) => a - (t.amt < 0 && !t.to ? t.amt : 0), 0);
+    const fi = fut.reduce((a, t) => a + (t.amt > 0 && !t.to ? t.amt : 0), 0), fo = fut.reduce((a, t) => a + (t.amt < 0 && !t.to ? -t.amt : debtPaid(t)), 0);
     h += '<button class="fut-h' + (S.showFut ? " on" : "") + '" data-act="futToggle"><span class="fut-i">📅</span><span class="fut-t"><b>Заплановано наперед</b><small>' + fut.length + ' ' + plural(fut.length, "операція", "операції", "операцій") + ' · до ' + shortDate(fut[0].date) + '</small></span><span class="fut-s num">' + (fi ? '<span class="pos">+' + eur(fi) + '</span>' : "") + (fo ? '<span>−' + eur(fo) + '</span>' : "") + '</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>';
     if (!S.showFut){ const fs = new Set(fut); list = list.filter(t => !fs.has(t)); }
   }
