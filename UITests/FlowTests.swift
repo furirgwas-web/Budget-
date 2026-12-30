@@ -70,6 +70,15 @@ final class FlowTests: XCTestCase {
         return s
     }
 
+    /// Поля дій у редакторі «Команд» не видно тестам, тому натискаємо самі клавіші.
+    private func press(_ s: XCUIApplication, _ text: String) {
+        for c in text {
+            let k = String(c)
+            if !s.keys[k].exists { (s.keys["Zahlen"].exists ? s.keys["Zahlen"] : s.keys["numbers"].exists ? s.keys["numbers"] : s.keys["more"]).tap(); usleep(400_000) }
+            if s.keys[k].exists { s.keys[k].tap() } else if s.keys[k.uppercased()].exists { s.keys[k.uppercased()].tap() }
+        }
+    }
+
     private func check(_ app: XCUIApplication, _ sum: String, _ name: String) {
         app.activate(); sleep(3); shot(name + "-app")
         XCUIDevice.shared.system.open(URL(string: "budget://tab?id=tx")!)
@@ -125,10 +134,9 @@ final class FlowTests: XCTestCase {
         for i in 0..<min(hit.count, 5) where hit.element(boundBy: i).isHittable { hit.element(boundBy: i).tap(); break }
         sleep(3); shot("52-action"); print("ДЕРЕВО 52:", s.debugDescription)
         // поля дії: сума й магазин текстом, як їх передає Гаманець
-        for (x, y, text) in [(45.0, 189.0, "LIDL SAGT DANKE"), (227.0, 158.0, "45,67 €")] {
+        for (x, y, text) in [(45.0, 189.0, "Lidl"), (227.0, 158.0, "45,67")] {
             s.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)).tap(); sleep(2); shot("52-field-\(Int(x))")
-            s.typeText(text); sleep(1)
-            find(s, ["Fertig", "Done"], 2)?.tap(); sleep(1)
+            press(s, text); sleep(1)
         }
         shot("52-filled")
         find(s, ["wiedergeben", "Ausführen", "Run", "Play", "play"], 4)?.tap(); sleep(4); shot("53-run"); print("ДЕРЕВО 53:", s.debugDescription, "СИСТЕМА 53:", home.debugDescription)

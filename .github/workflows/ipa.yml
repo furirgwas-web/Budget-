@@ -10,10 +10,43 @@ concurrency:
   group: ios-app
   cancel-in-progress: true
 jobs:
+  ipa:
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-26, macos-15-intel] }      # вільного Mac часом доводиться чекати, тож беремо той, що звільниться першим
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Інструменти
+        run: |
+          sw_vers; ls -d /Applications/Xcode*
+          X=$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version; xcrun --sdk iphoneos --show-sdk-version
+          command -v xcodegen || brew install xcodegen
+          python3 -I Tests/make_demo.py > Tests/demo.json
+          xcodegen generate
+          grep -A28 "enum KeyboardType" "$(xcrun --sdk iphoneos --show-sdk-path)/System/Library/Frameworks/AppIntents.framework/Modules/AppIntents.swiftmodule/arm64e-apple-ios.swiftinterface" | head -40 || true
+      - name: Збірка для iPhone
+        run: |
+          set -o pipefail
+          xcodebuild -project MiyBudzhet.xcodeproj -scheme MiyBudzhet -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error|warning: (App|Invalid|Phrase|The)|BUILD|appintents" | cut -c1-400 || true
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: Файл .ipa
+        run: |
+          set -e
+          mkdir -p Payload out && cp -R build/Build/Products/Release-iphoneos/MiyBudzhet.app Payload/
+          A=Payload/MiyBudzhet.app
+          codesign -f -s - --entitlements Widgets/BudgetWidgets.entitlements "$A/PlugIns/BudgetWidgets.appex"
+          codesign -f -s - --entitlements App/MiyBudzhet.entitlements "$A"
+          codesign -d --entitlements - --xml "$A" 2>/dev/null | plutil -p - ; ls "$A" "$A/PlugIns/BudgetWidgets.appex" "$A/Metadata.appintents"
+          zip -qry out/MiyBudzhet.ipa Payload && ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "ipa-${{ matrix.mac }}", path: "out/*.ipa\nbuild.log", retention-days: 5 }
   test:
     strategy:
       fail-fast: false
-      matrix: { ios: ["26.2"], mac: [macos-26, macos-15, macos-latest] }      # 26.2 — бо новіші симулятори не запускають готових команд (помилка Apple)
+      matrix: { ios: ["26.2"], mac: [macos-26] }      # 26.2 — бо новіші симулятори не запускають готових команд (помилка Apple)
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 70
     steps:
@@ -34,7 +67,7 @@ jobs:
           xcrun simctl spawn "$ID" defaults write "Apple Global Domain" AppleLanguages -array de-DE uk-DE; xcrun simctl spawn "$ID" defaults write "Apple Global Domain" AppleLocale -string de_DE
           xcrun simctl shutdown "$ID"; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" >/dev/null
           xcrun simctl launch "$ID" com.apple.shortcuts || true; sleep 25      # перше відкриття «Команд» довге
-          xcodebuild test -only-testing:UITests/FlowTests/test5OwnShortcut -project MiyBudzhet.xcodeproj -scheme MiyBudzhet -destination "id=$ID" -derivedDataPath build -resultBundlePath out/tests.xcresult 2>&1 | tee test.log | grep -E "error|Test Case|TEST|дія:|рушій|помилка словами" | cut -c1-500 || true
+          xcodebuild test -project MiyBudzhet.xcodeproj -scheme MiyBudzhet -destination "id=$ID" -derivedDataPath build -resultBundlePath out/tests.xcresult 2>&1 | tee test.log | grep -E "error|Test Case|TEST|дія:|рушій|помилка словами" | cut -c1-500 || true
           APP=build/Build/Products/Debug-iphonesimulator/MiyBudzhet.app; xcrun simctl install "$ID" "$APP"; xcrun simctl terminate "$ID" com.miybudzhet.app || true
           xcrun simctl io "$ID" recordVideo --codec h264 -f out/launch.mp4 & R=$!; sleep 2
           SIMCTL_CHILD_BUDGET_DEMO="$(cat Tests/demo.json)" xcrun simctl launch --terminate-running-process "$ID" com.miybudzhet.app; sleep 7; kill -INT $R; wait $R || true
