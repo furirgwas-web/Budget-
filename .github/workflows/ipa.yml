@@ -25,6 +25,7 @@ jobs:
           command -v xcodegen || brew install xcodegen
           python3 -I Tests/make_demo.py > Tests/demo.json
           xcodegen generate
+          grep -A28 "enum KeyboardType" "$(xcrun --sdk iphoneos --show-sdk-path)/System/Library/Frameworks/AppIntents.framework/Modules/AppIntents.swiftmodule/arm64e-apple-ios.swiftinterface" | head -40 || true
       - name: Збірка для iPhone
         run: |
           set -o pipefail

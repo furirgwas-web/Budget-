@@ -1,8 +1,7 @@
 import AppIntents
 import SwiftUI
 
-/// Сума — текстом: «12,34», «12.34» і «12,34 €» розбирає сама програма, тож кома чи крапка в мові iPhone нічого не змінюють.
-private let digits = String.IntentInputOptions(keyboardType: .decimalPad)
+// Сума в усіх діях — текстом: «12,34», «12.34» і «12,34 €» розбирає сама програма, тож кома чи крапка в мові iPhone нічого не змінюють.
 private func say(_ r: Reply) -> IntentDialog { IntentDialog(stringLiteral: r.msg) }
 
 /// Для автоматизації «Гаманець» у «Командах»: сума й магазин приходять текстом, тому поля текстові.
@@ -51,7 +50,7 @@ struct AddExpenseIntent: AppIntent {
     static var openAppWhenRun: Bool = false
     static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
-    @Parameter(title: "Сума", description: "У євро", inputOptions: digits, requestValueDialog: "Яка сума?") var amount: String
+    @Parameter(title: "Сума", description: "У євро", inputOptions: String.IntentInputOptions(keyboardType: .numbersAndPunctuation), requestValueDialog: "Яка сума?") var amount: String
     @Parameter(title: "Магазин") var shop: String?
     @Parameter(title: "Категорія") var category: CategoryEntity?
     @Parameter(title: "Рахунок") var account: AccountEntity?
@@ -84,7 +83,7 @@ struct AddIncomeIntent: AppIntent {
     static var openAppWhenRun: Bool = false
     static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
-    @Parameter(title: "Сума", description: "У євро", inputOptions: digits, requestValueDialog: "Яка сума?") var amount: String
+    @Parameter(title: "Сума", description: "У євро", inputOptions: String.IntentInputOptions(keyboardType: .numbersAndPunctuation), requestValueDialog: "Яка сума?") var amount: String
     @Parameter(title: "Від кого") var from: String?
     @Parameter(title: "Рахунок") var account: AccountEntity?
     @Parameter(title: "Дата") var date: Date?
@@ -126,7 +125,7 @@ struct TransferIntent: AppIntent {
     static var openAppWhenRun: Bool = false
     static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
-    @Parameter(title: "Сума", description: "У євро", inputOptions: digits, requestValueDialog: "Яка сума?") var amount: String
+    @Parameter(title: "Сума", description: "У євро", inputOptions: String.IntentInputOptions(keyboardType: .numbersAndPunctuation), requestValueDialog: "Яка сума?") var amount: String
     @Parameter(title: "З рахунку") var source: AccountEntity
     @Parameter(title: "На рахунок") var target: AccountEntity
 
@@ -145,7 +144,7 @@ struct PayDebtIntent: AppIntent {
     static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
     @Parameter(title: "Борг", requestValueDialog: "Який борг?") var debt: DebtEntity
-    @Parameter(title: "Сума", description: "У євро", inputOptions: digits, requestValueDialog: "Яка сума?") var amount: String
+    @Parameter(title: "Сума", description: "У євро", inputOptions: String.IntentInputOptions(keyboardType: .numbersAndPunctuation), requestValueDialog: "Яка сума?") var amount: String
     @Parameter(title: "Рахунок") var account: AccountEntity?
     @Parameter(title: "Дата") var date: Date?
 
