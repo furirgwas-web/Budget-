@@ -1,0 +1,15 @@
+"Записати в ${applicationName}" = "In ${applicationName} eintragen";
+"Додати в ${applicationName}" = "Zu ${applicationName} hinzufügen";
+"Нова витрата в ${applicationName}" = "Neue Ausgabe in ${applicationName}";
+"Додати витрату в ${applicationName}" = "Ausgabe in ${applicationName} hinzufügen";
+"Скільки можна витратити в ${applicationName}" = "Wie viel kann ich laut ${applicationName} ausgeben";
+"Вільні гроші в ${applicationName}" = "Freies Geld in ${applicationName}";
+"Скільки лишилось на ${category} в ${applicationName}" = "Wie viel ist für ${category} in ${applicationName} übrig";
+"Залишок категорії в ${applicationName}" = "Kategorie in ${applicationName} prüfen";
+"Найближчі списання в ${applicationName}" = "Nächste Abbuchungen in ${applicationName}";
+"Що спишуть в ${applicationName}" = "Was wird laut ${applicationName} abgebucht";
+"Залишок на рахунку в ${applicationName}" = "Kontostand in ${applicationName}";
+"Запитати ${applicationName}" = "${applicationName} fragen";
+"Записати оплату в ${applicationName}" = "Zahlung in ${applicationName} eintragen";
+"Зробити копію ${applicationName}" = "${applicationName} sichern";
+"Відкрити нову витрату в ${applicationName}" = "Formular in ${applicationName} öffnen";

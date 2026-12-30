@@ -1,0 +1,11 @@
+.DS_Store
+*.xcodeproj/
+build/
+out/
+Payload/
+*.log
+Tests/demo.json
+App/Info.plist
+App/MiyBudzhet.entitlements
+Widgets/Info.plist
+Widgets/BudgetWidgets.entitlements

@@ -1,0 +1,62 @@
+# Збирає застосунок для iPhone на хмарному Mac. Дані бюджету тут не потрібні й не використовуються.
+name: iPhone
+on:
+  push:
+    branches: [ios-app]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-app
+  cancel-in-progress: true
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Інструменти
+        run: |
+          sw_vers; ls -d /Applications/Xcode*; xcodebuild -version; xcrun --sdk iphoneos --show-sdk-version
+          command -v xcodegen || brew install xcodegen
+          python3 -I Tests/make_demo.py > Tests/demo.json
+          xcodegen generate
+      - name: Збірка для iPhone
+        run: |
+          set -o pipefail
+          xcodebuild -project MiyBudzhet.xcodeproj -scheme MiyBudzhet -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error|warning: (App|Invalid|Phrase|The)|BUILD|appintents" | cut -c1-400 || true
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: Файл .ipa
+        run: |
+          set -e
+          mkdir -p Payload out && cp -R build/Build/Products/Release-iphoneos/MiyBudzhet.app Payload/
+          A=Payload/MiyBudzhet.app
+          codesign -f -s - --entitlements Widgets/BudgetWidgets.entitlements "$A/PlugIns/BudgetWidgets.appex"
+          codesign -f -s - --entitlements App/MiyBudzhet.entitlements "$A"
+          codesign -d --entitlements - --xml "$A" 2>/dev/null | plutil -p - ; ls "$A" "$A/PlugIns/BudgetWidgets.appex" "$A/Metadata.appintents"
+          zip -qry out/MiyBudzhet.ipa Payload && ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ipa, path: "out/*.ipa\nbuild.log", retention-days: 5 }
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Інструменти
+        run: |
+          command -v xcodegen || brew install xcodegen
+          python3 -I Tests/make_demo.py > Tests/demo.json
+          xcodegen generate
+          xcrun simctl list runtimes; xcrun simctl list devices available | grep iPhone | tail -20
+      - name: Перевірки в симуляторі
+        run: |
+          set -o pipefail
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];r=sorted((k for k in d if 'iOS' in k and any('iPhone' in x['name'] for x in d[k])),key=lambda k:[int(n) for n in k.split('iOS-')[1].split('-')]);L=[x for x in d[r[-1]] if 'iPhone' in x['name']];print(next((x for x in L if x['name'].endswith(' Pro')),L[0])['udid'])")
+          echo "$ID"; xcrun simctl boot "$ID" || true
+          xcodebuild test -project MiyBudzhet.xcodeproj -scheme MiyBudzhet -destination "id=$ID" -derivedDataPath build -resultBundlePath out/tests.xcresult 2>&1 | tee test.log | grep -E "error|Test Case|TEST|дія:|рушій|помилка словами" | cut -c1-500 || true
+          mkdir -p out/shots && xcrun xcresulttool export attachments --path out/tests.xcresult --output-path out/shots || true
+          grep -q "TEST SUCCEEDED" test.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: "out/shots\ntest.log", retention-days: 5 }

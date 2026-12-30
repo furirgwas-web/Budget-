@@ -1,0 +1,15 @@
+"Записати в ${applicationName}" = "Log in ${applicationName}";
+"Додати в ${applicationName}" = "Add to ${applicationName}";
+"Нова витрата в ${applicationName}" = "New expense in ${applicationName}";
+"Додати витрату в ${applicationName}" = "Add expense in ${applicationName}";
+"Скільки можна витратити в ${applicationName}" = "How much can I spend in ${applicationName}";
+"Вільні гроші в ${applicationName}" = "Free money in ${applicationName}";
+"Скільки лишилось на ${category} в ${applicationName}" = "How much is left for ${category} in ${applicationName}";
+"Залишок категорії в ${applicationName}" = "Check a category in ${applicationName}";
+"Найближчі списання в ${applicationName}" = "Upcoming debits in ${applicationName}";
+"Що спишуть в ${applicationName}" = "What will be debited in ${applicationName}";
+"Залишок на рахунку в ${applicationName}" = "Account balance in ${applicationName}";
+"Запитати ${applicationName}" = "Ask ${applicationName}";
+"Записати оплату в ${applicationName}" = "Log a payment in ${applicationName}";
+"Зробити копію ${applicationName}" = "Back up ${applicationName}";
+"Відкрити нову витрату в ${applicationName}" = "Open the expense form in ${applicationName}";

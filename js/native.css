@@ -1,0 +1,5 @@
+.nv-c ol{margin:8px 0 12px 18px;padding:0;font-size:14px;line-height:1.45}.nv-c li{margin:5px 0}.nv-c p{font-size:13px;margin:10px 2px 0}
+.nv-s{max-width:48%;border:0;background:transparent;color:var(--accent,#0a84ff);font:inherit;text-align:right;-webkit-appearance:none;appearance:none;padding:8px 0;text-overflow:ellipsis}
+.nv-a .li i{font-style:normal;font-size:18px}
+body.apple{padding-top:env(safe-area-inset-top)}
+body::before{content:"";position:fixed;z-index:29;top:0;left:0;right:0;height:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);pointer-events:none}
