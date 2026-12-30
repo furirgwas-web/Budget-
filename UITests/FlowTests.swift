@@ -103,7 +103,7 @@ final class FlowTests: XCTestCase {
             if f.exists { f.tap(); f.typeText("12,34"); sleep(1); shot("33-typed"); find(root, ["Fertig", "Done", "Senden", "Submit"], 3)?.tap(); break }
         }
         sleep(3); shot("34-category"); print("СИСТЕМА 34:", home.debugDescription)
-        find(home, ["Продукти"], 4)?.tap()
+        find(home, ["Продукти"], 15)?.tap()
         sleep(4); shot("34-result")
         find(home, ["Fertig", "Done"], 1)?.tap()
         check(app, "12,34", "35")
@@ -119,7 +119,9 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(b.waitForExistence(timeout: 8)); b.tap(); sleep(1)
         let f = app.webViews.textFields.firstMatch
         XCTAssertTrue(f.waitForExistence(timeout: 5)); f.tap(); sleep(1)
-        if let w = find(app, ["Weiter"], 1) { w.tap(); sleep(1) }
+        shot("60-focus"); print("ДЕРЕВО 60:", app.debugDescription)
+        let tip = app.buttons.matching(NSPredicate(format: "label IN {'Weiter', 'Continue'}")).allElementsBoundByIndex.first { $0.frame.minY > 600 }   // підказка клавіатури, а не стрілка «далі»
+        if let tip { tip.tap(); sleep(1) }
         press(app, "23,4"); sleep(1); shot("60-search")
         XCTAssertTrue(app.keys["7"].exists, "клавіатура перемкнулася на літери")
         XCTAssertEqual(f.value as? String, "23,4")
