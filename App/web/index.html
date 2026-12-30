@@ -7246,7 +7246,7 @@ function nvSnap(){
 }
 /* ---------- Програма всередині застосунку: черга з «Команд», посилання, файли, нагадування ---------- */
 const NB = (m, o) => capCall("Budget", m, o || {});
-let nvBusy = false, nvLater = null, nvUp = false, nvDev = { sys:"uk", os:26, name:"" };
+let nvBusy = false, nvLater = null, nvUp = false, nvDev = { sys:"uk", os:26, name:"", exp:"" };
 /* Дані застосунку живуть у файлі: його пише сам iPhone і підтверджує запис. Пам'ять сторінки може відстати, якщо застосунок закрили одразу після запису,
    тому на старті перемагає файл. Виняток — коли останній запис у файл не вдався. */
 let nvFileOk = true;
@@ -7296,7 +7296,7 @@ function nvRoute(r){
   if (r.to === "tab" && ["budget", "tx", "acc", "rep"].includes(r.id)) return go(r.id);
 }
 async function nvReady(){
-  nvUp = true; window.budgetReady = true; try { const r = await NB("ready", { lang: LANG, hide: HIDE ? 1 : 0, ver: APP_VER }); if (r){ nvDev = { sys: r.sys || "uk", os: +r.os || 26, name: r.name || "" }; if (r.route) nvLater = r.route; } } catch(_){}
+  nvUp = true; window.budgetReady = true; try { const r = await NB("ready", { lang: LANG, hide: HIDE ? 1 : 0, ver: APP_VER }); if (r){ nvDev = { sys: r.sys || "uk", os: +r.os || 26, name: r.name || "", exp: r.exp || "" }; if (r.route) nvLater = r.route; } } catch(_){}
   try { if (S.meta && localStorage.getItem("nv-bad")){ nvFileOk = false; markDirty("meta"); } } catch(_){}      // минулого разу файл не записався — записати ще раз
   await nvPull(); if (nvLater){ const r = nvLater; nvLater = null; setTimeout(() => nvRoute(r), 80); }
 }
@@ -7345,7 +7345,8 @@ const nvSteps = Y => (nvDev.os >= 27 ? [                                   // iO
     "Торкніться «{sum}» → «{inp}», потім торкніться цього слова ще раз і виберіть «{sum}». Так само заповніть «{shop}» і «{card}»."]).map(x => LT(x, Y));
 shortcutSheet = function(){
   const C = nvCfg(), open = nvOpen(), seen = Object.keys(C.seen), last = allTx().filter(t => t.via).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 5), opt = id => open.map(a => '<option value="' + a.id + '"' + (a.id === id ? " selected" : "") + '>' + esc(a.name) + '</option>').join(""), sysL = NV_SYS[nvDev.sys] ? nvDev.sys : "en", Y = Object.assign(nvSys(), { act: NV_ACT[0][1][sysL] });
-  openSheet(L("«Команди», Siri й віджети"), '<div class="card nv-c" data-noi18n><b>' + L("Оплати Apple Pay записуються самі") + '</b><ol><li>' + nvSteps(Y).map(esc).join("</li><li>") + '</li></ol><button type="button" class="btn wide" id="nvOpenC">' + esc(LT("Відкрити «{app}»", Y)) + '</button><p class="muted">' + esc(LT("Увімкніть {data}, інакше сума може не дійти.", Y)) + '</p></div>' +
+  const left = nvDev.exp ? dayDiff(nvDev.exp, todayStr()) : 99, sign = left > 9 ? "" : '<div class="' + (left < 3 ? "warnbox" : "card") + '" style="margin:0 0 12px;font-size:14px" data-noi18n>' + esc(LT("Підпис застосунку діє до {d}. Оновіть його раніше, інакше записи зупиняться. Дані залишаться.", { d: dMon(nvDev.exp) })) + '</div>';
+  openSheet(L("«Команди», Siri й віджети"), sign + '<div class="card nv-c" data-noi18n><b>' + L("Оплати Apple Pay записуються самі") + '</b><ol><li>' + nvSteps(Y).map(esc).join("</li><li>") + '</li></ol><button type="button" class="btn wide" id="nvOpenC">' + esc(LT("Відкрити «{app}»", Y)) + '</button><p class="muted">' + esc(LT("Увімкніть {data}, інакше сума може не дійти.", Y)) + '</p></div>' +
     '<div class="card lst" id="nvAsk" hidden><button type="button" class="li" style="width:100%;text-align:left"><span class="t">' + L("Дозволити сповіщення") + '<small>' + L("Після кожної оплати: що записано й скільки лишилось") + '</small></span><span class="chev">' + IC.chev + '</span></button></div>' +
     '<h3 class="lh">' + L("Куди записувати") + '</h3><div class="card lst"><label class="li static"><span class="t">' + L("Типовий рахунок") + '<small>' + L("Якщо в дії рахунок не вибрано") + '</small></span><select id="nvAcc" class="nv-s">' + opt(nvMainAcc()) + '</select></label>' + seen.map((k, i) => '<label class="li static"><span class="t" data-noi18n>' + esc(C.seen[k]) + '<small>' + esc(L("Картка в Гаманці")) + '</small></span><select class="nv-s" data-card="' + i + '">' + opt(nvAcc({ card: C.seen[k] })) + '</select></label>').join("") + '</div>' +
     '<h3 class="lh">' + L("Що вміють «Команди»") + '</h3><div class="card lst nv-a" data-noi18n>' + NV_ACT.map(a => '<div class="li static"><i>' + a[0] + '</i><span class="t">' + esc(a[1][sysL]) + '<small>' + L(a[2]) + '</small></span></div>').join("") + '</div>' +

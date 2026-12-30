@@ -89,6 +89,10 @@ final class EngineTests: XCTestCase {
         let p = Data("x".utf8) + Data("<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>Entitlements</key><dict><key>com.apple.security.application-groups</key><array><string>group.a.B1</string></array></dict></dict></plist>".utf8) + Data([0, 1])
         XCTAssertEqual(MiyBudzhet.Paths.groups(inProfile: p), ["group.a.B1"])
         XCTAssertEqual(MiyBudzhet.Paths.groups(inProfile: nil), [])
+        func profile(_ days: Int) -> Data { Data("<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>ExpirationDate</key><date>2027-01-06T10:00:00Z</date><key>TimeToLive</key><integer>\(days)</integer></dict></plist>".utf8) }
+        XCTAssertEqual(MiyBudzhet.Paths.shortSignature(profile(7)).map(Dates.key), "2027-01-06")
+        XCTAssertNil(MiyBudzhet.Paths.shortSignature(profile(365)))
+        XCTAssertNil(MiyBudzhet.Paths.shortSignature(nil))
     }
 
     func testNoBudgetYet() async throws {

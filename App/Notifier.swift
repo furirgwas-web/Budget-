@@ -16,6 +16,18 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    /// За день до кінця безкоштовного підпису: без нього застосунок і «Команди» зупиняться.
+    static func remindSignature() {
+        guard let end = Paths.shortSignature(Paths.profile), let day = Calendar.current.date(byAdding: .day, value: -1, to: end) else { return }
+        var c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: day)
+        c.hour = 18
+        let m = UNMutableNotificationContent()
+        m.title = Words.t("Завтра закінчиться підпис застосунку", Prefs.lang)
+        m.body = Words.t("Оновіть «Мій бюджет» тим самим способом, яким ставили. Не видаляйте його: дані залишаться.", Prefs.lang)
+        m.sound = .default
+        center.add(UNNotificationRequest(identifier: "sign", content: m, trigger: UNCalendarNotificationTrigger(dateMatching: c, repeats: false)))
+    }
+
     /// Перепланувати всі нагадування про списання (список щоразу повний).
     static func plan(_ notes: [Snapshot.Note]) {
         center.getPendingNotificationRequests { old in

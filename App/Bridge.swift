@@ -31,7 +31,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             prefs(o)
             Refresher.soon(0.2)
             host?.ready()
-            reply(["route": Router.shared.take() ?? NSNull(), "sys": Words.system, "os": ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
+            Notifier.remindSignature()
+            reply(["route": Router.shared.take() ?? NSNull(), "exp": Paths.shortSignature(Paths.profile).map(Dates.key) ?? "", "sys": Words.system, "os": ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
                    "name": Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? ""], nil)
         case "Budget.prefs":
             prefs(o)
@@ -42,7 +43,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             Inbox.shared.ack(o["ids"] as? [String] ?? [])
             Refresher.soon(0.2)
             reply(["ok": true], nil)
-        case "Budget.notify": Notifier.allow(ask: o["ask"] as? Bool ?? false) { reply(["ok": $0], nil) }
+        case "Budget.notify": Notifier.allow(ask: o["ask"] as? Bool ?? false) { if $0 { Notifier.remindSignature() }; reply(["ok": $0], nil) }
         case "Budget.open":
             guard let s = o["url"] as? String, let u = URL(string: s), ["https", "http", "shortcuts", "mailto"].contains(u.scheme?.lowercased() ?? "") else { return reply(nil, "bad url") }
             UIApplication.shared.open(u) { reply($0 ? ["ok": true] : nil, $0 ? nil : "not opened") }

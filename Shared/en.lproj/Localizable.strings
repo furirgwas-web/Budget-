@@ -86,6 +86,8 @@
 "Спершу відкрийте «Мій бюджет» і створіть бюджет." = "Open “My Budget” first and create a budget.";
 "Записано. Відкрийте програму, щоб перевірити." = "Logged. Open the app to check it.";
 "Скасувати" = "Cancel";
+"Завтра закінчиться підпис застосунку" = "The app’s signature expires tomorrow";
+"Оновіть «Мій бюджет» тим самим способом, яким ставили. Не видаляйте його: дані залишаться." = "Renew “My Budget” the same way you installed it. Don’t delete it: your data stays.";
 "Видалити запис" = "Delete entry";
 "Відкрити «Нова витрата»" = "Open “New expense”";
 "Відкриває застосунок одразу на формі нової витрати." = "Opens the app right on the new expense form.";
