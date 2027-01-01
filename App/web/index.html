@@ -608,7 +608,7 @@ body.apple .hero-lnk{margin:10px 0 0}
 .rc-lock{margin-bottom:10px;font-size:13px}
 .rc-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.rc-top .muted{font-size:12.5px}.rc-top b{font-size:22px;font-weight:700}
 .rc-top>div:last-child{text-align:right}.rc-last{font-size:12.5px;color:var(--pos)}.rc-last.old{color:var(--warn-t,var(--warn))}
-.rc-sub{text-align:center;font-size:12.5px;margin:-2px 0 12px;color:var(--pos)}.rc-sub.old{color:var(--warn-t,var(--warn))}
+.rc-sub{text-align:center;font-size:12.5px;margin:-2px 0 12px;color:var(--pos)}.rc-sub.csh,.rc-last.csh{color:var(--muted)!important}.rc-sub.old{color:var(--warn-t,var(--warn))}
 .rc-p{font-size:12.5px;margin:6px 2px}.rc-h{font-size:15px;margin:18px 2px 2px}
 .rc-ok{font-size:17px;font-weight:650;text-align:center;margin:10px 0}
 .rc-diff{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 0;font-size:15px}.rc-diff b{font-size:22px;font-weight:700}
@@ -1745,7 +1745,7 @@ function futureOf(id){                    // майбутні операції �
 /* =====================================================================
    Speicher: Claude-db (privat pro Nutzer) mit Fallback localStorage
    ===================================================================== */
-const LS_KEY = "budget-app-v1", APP_VER = "2026-12-31.1";
+const LS_KEY = "budget-app-v1", APP_VER = "2027-01-01.1";
 const store = { kind:null, metaRef:null, txCol:null };
 const dirty = new Set(); let saveTimer = null, saving = false, fatal = false;
 /* ---------- Rückgängig / Wiederholen ----------
@@ -2666,7 +2666,7 @@ function renderAcc(){
   }
   const stale = cash.filter(a => a.type !== "cash" && (reconAgo(a) == null || reconAgo(a) > 7));
   h += stale.length ? '<div class="card rc-nudge">' + stale.map(a => '<div class="rc-nr" data-act="recon" data-id="' + a.id + '"><span>🏦</span><div><b data-noi18n>' + esc(a.name) + '</b><small>' + reconLabel(a) + '</small></div><button class="btn sec small" tabindex="-1">Звірити</button></div>').join("") + '</div>'
-    : cash.length ? '<p class="muted" style="font-size:12.5px;margin:14px 6px">✓ Усі рахунки звірено з банком за останній тиждень.</p>' : "";
+    : cash.some(a => a.type !== "cash") ? '<p class="muted" style="font-size:12.5px;margin:14px 6px">✓ Усі рахунки звірено з банком за останній тиждень.</p>' : "";
   $("view").innerHTML = h;
   { const nd = $("view").querySelector(".rc-nudge"), l1 = $("view").querySelector(".list"); if (nd && l1) l1.after(nd); }   // нагадування про звірку — одразу під «Грошима»
 }
@@ -2983,7 +2983,7 @@ function lostSheet(ms){
   const today = todayStr(), L2 = allTx().filter(t => isAdj(t) && t.date <= today && ms.includes(t.date.slice(0, 7))).sort((a, b) => a.date < b.date ? 1 : -1);
   if (!L2.length) return closeSheet();
   const twice = t => t.amt < 0 ? allTx().filter(x => x.cat === "rta" && !x.sys && !x.hist && x.acc === t.acc && x.amt === -t.amt && x.date <= t.date && x.date >= addDays(t.date, -62))[0] : null;   // дохід на таку саму суму — можливо, записаний двічі
-  openSheet("Невідомі витрати", '<p class="muted" style="margin-top:0">Під час звірки залишок у програмі не збігся з банком на ці суми. Згадаєте, що це було, — виберіть категорію, і витрата стане звичайною.</p>' +
+  openSheet("Невідомі витрати", '<p class="muted" style="margin-top:0">Під час звірки залишок у програмі не збігся зі справжнім на ці суми. Згадаєте, що це було, — виберіть категорію, і витрата стане звичайною.</p>' +
     L2.map(t => { const d = twice(t); return '<div class="card lost-c" data-id="' + t.id + '"><div class="lost-h"><div><b>' + dayLabel(t.date) + '</b><small data-noi18n>' + esc((accById(t.acc) || {}).name || "") + '</small></div><b class="num">' + (t.amt > 0 ? "+" : "") + eur(t.amt) + '</b></div>' +
       (d ? '<p class="lost-p">Рівно стільки ж було в доході «<span data-noi18n>' + esc(d.payee || "—") + '</span>» ' + shortDate(d.date) + '. ' + L("Схоже, його записано двічі: у стартовому залишку й окремо.") + '</p><button type="button" class="btn sec wide" data-twice="' + d.id + '">Прибрати зайвий дохід</button>' : "") +
       (t.amt < 0 ? '<select data-cat aria-label="Категорія">' + catOptions("", false) + '</select>' : "") + '</div>'; }).join("") +
@@ -3469,7 +3469,7 @@ function incSheet(ms){                         // звідки прийшли г
     (L2.length ? '<div class="list">' + L2.slice(0, 60).map(t => '<div class="row-i" data-act="editTx" data-id="' + t.id + '">' + avatar("💰", "#2fd480") + '<div class="m"><div class="t" data-noi18n>' + esc(t.payee || "—") + '</div><div class="st">' + dayLabel(t.date) + '</div></div><div class="r"><div class="v num pos">+' + eur(t.amt) + '</div></div></div>').join("") + '</div>' : '<div class="empty">За цей період записів немає.</div>'));
 }
 function bankSheet(ms){                        // числа для звірки з банком: ті самі дати, кількість і суми
-  const R = periodData(ms), today = todayStr(), dmy = d => d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4), pA = ms[0] + "-01", pB0 = monthEnd(ms[ms.length - 1]), pB = pB0 > today ? today : pB0, banks = Object.keys(R.bank).filter(id => accById(id));
+  const R = periodData(ms), today = todayStr(), dmy = d => d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4), pA = ms[0] + "-01", pB0 = monthEnd(ms[ms.length - 1]), pB = pB0 > today ? today : pB0, banks = Object.keys(R.bank).filter(id => accById(id) && !isCash(accById(id)));
   const allOf = id => { const o = { inN:0, inS:0, outN:0, outS:0, a:"", b:"" };
     for (const t of allTx()){ if (t.sys || t.date > today) continue; const v = t.acc === id ? t.amt : t.to === id ? -t.amt : 0; if (!v) continue;
       if (v > 0){ o.inN++; o.inS += v; } else { o.outN++; o.outS -= v; } if (!o.a || t.date < o.a) o.a = t.date; if (!o.b || t.date > o.b) o.b = t.date; }
@@ -4091,7 +4091,7 @@ function txSheet(id, preset, schedId){
     </div>
     <div id="tPick" hidden><div class="ptop"><button type="button" class="btn sec" id="tPickX">‹ Назад</button><input type="text" id="tPickQ" placeholder="Пошук категорії" autocomplete="off"></div><div id="tPickL"></div></div>`, el => {
     if (t && !t.sys){ const ra = [accById(t.acc), t.to && accById(t.to)].find(x => x && x.recon && t.ts <= x.recon.ts && t.date <= x.recon.date);
-      if (ra){ const w = document.createElement("div"); w.className = "info rc-lock"; w.textContent = L("🔒 Операція вже звірена з банком") + " (" + shortDate(ra.recon.date) + "). " + L("Якщо змінити суму чи дату, залишок «" ) + ra.name + L("» перестане збігатися з банком."); const hd = q(el, ".hd"); if (hd) hd.after(w); else el.prepend(w); } }
+      if (ra){ const w = document.createElement("div"); w.className = "info rc-lock"; w.textContent = isCash(ra) ? LT("🔒 Готівку вже перераховано ({d}). Якщо змінити суму чи дату, залишок «{n}» перестане збігатися.", { d: shortDate(ra.recon.date), n: ra.name }) : L("🔒 Операція вже звірена з банком") + " (" + shortDate(ra.recon.date) + "). " + L("Якщо змінити суму чи дату, залишок «" ) + ra.name + L("» перестане збігатися з банком."); const hd = q(el, ".hd"); if (hd) hd.after(w); else el.prepend(w); } }
     const catSel = q(el,"#tCat"), accSel = q(el,"#tAcc"), toSel = q(el,"#tTo"), repSel = q(el,"#tRep");
     let split = v.cat === "split" && v.split ? v.split.map(x => ({ cat:x.cat, amt:Math.abs(x.amt) })) : null;     // розділення на кілька категорій
     let catTouched = !isNew || !!(preset && preset.cat), autoCat = null, shopHit = null, tplOn = false;                                   // категорію вибрано вручну / підставлено за сумою
@@ -5098,7 +5098,7 @@ function addAccSheet(presetType){
       q(el,"#aCurF").hidden = d; q(el,"#aRateF").hidden = cur === "EUR"; q(el,"#aRateSym").textContent = CUR[cur] || "";
       if (cur !== "EUR" && !q(el,"#aRate").value && fxRate(cur)) q(el,"#aRate").value = rateStr(fxRate(cur));
       q(el,"#aBalL").textContent = d ? "Скільки ви винні зараз, €" : "Поточний залишок, " + (CUR[cur] || "€");
-      q(el,"#aNegF").hidden = d; q(el,"#aPlan").hidden = !d; q(el,"#aLimF").hidden = ty === "debt" || ty === "savings";
+      q(el,"#aNegF").hidden = d; q(el,"#aPlan").hidden = !d; q(el,"#aLimF").hidden = ty === "debt" || ty === "savings" || ty === "cash";
       q(el,"#aPlanAmtF").hidden = plan !== "monthly"; q(el,"#aPlanMonthF").hidden = plan !== "date";
       q(el,"#aName").placeholder = ty === "debt" ? "напр. Klarna" : ty === "credit" ? "напр. Visa" : "напр. Sparkasse, Готівка";
     };
@@ -5138,20 +5138,22 @@ function accDelta(t, id){                 // зміна залишку раху�
   return t.fx && t.fx.cur === cur ? (v < 0 ? -1 : 1) * Math.abs(t.fx.amt) : Math.round(v * fxRate(cur));
 }
 const reconAgo = a => { const r = a && a.recon; if (!r) return null; return Math.round((new Date(todayStr() + "T12:00") - new Date(r.date + "T12:00")) / 864e5); };
-const reconLabel = a => { const n = reconAgo(a); return n == null ? "ще не звіряли" : n === 0 ? "звірено сьогодні" : n === 1 ? "звірено вчора" : "остання звірка " + shortDate(a.recon.date); };
+const isCash = a => !!a && a.type === "cash";      // готівку не звіряють з банком, а перераховують
+const reconLabel = a => { const n = reconAgo(a); if (isCash(a)) return n == null ? "ще не перераховували" : n === 0 ? "перераховано сьогодні" : n === 1 ? "перераховано вчора" : "востаннє перераховано " + shortDate(a.recon.date); return n == null ? "ще не звіряли" : n === 0 ? "звірено сьогодні" : n === 1 ? "звірено вчора" : "остання звірка " + shortDate(a.recon.date); };
 function reconSheet(id){
   const a = accById(id); if (!a) return;
-  const cur = accCur(id), app = cur ? accNative(id) : accBalance(id), f = v => cur ? curStr(v, cur) : eur(v), today = todayStr(), rc = a.recon;
+  const cur = accCur(id), app = cur ? accNative(id) : accBalance(id), csh = isCash(a), f = v => cur ? curStr(v, cur) : eur(v), today = todayStr(), rc = a.recon;
   const since = allTx().filter(t => !t.hist && t.date <= today && (t.acc === id || t.to === id) && accDelta(t, id) && (rc ? t.ts > rc.ts : t.date >= addDays(today, -14)))
     .sort((x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : y.ts - x.ts).slice(0, 80);
+  const own = csh && !cur ? S.meta.accounts.filter(x => !x.closed && !debtAcc(x.id) && x.type !== "cash" && x.type !== "savings" && !accCur(x.id)) : [], atm = own.find(x => x.id === S.lastAcc) || own[0];      // звідки знімають готівку
   const ok = new Set(), fresh = !allTx().some(t => t.acc === id || t.to === id);
   const title = t => esc(t.to ? (t.acc === id ? "→ " + ((accById(t.to) || {}).name || "") : "← " + ((accById(t.acc) || {}).name || "")) : t.payee || (catById(t.cat) || {}).name || t.memo || "—");
-  openSheet("Звірка з банком", `
-    <div class="card rc-top"><div><div class="muted">У програмі</div><b class="num">${f(app)}</b></div><div><div class="muted">${a.name ? esc(a.name) : ""}</div><span class="rc-last${reconAgo(a) == null || reconAgo(a) > 7 ? " old" : ""}">${reconLabel(a)}${rc ? " · " + f(rc.bal) : ""}</span></div></div>
-    <div class="f"><label for="rBank">Скільки зараз у банку${cur ? ", " + CUR[cur] : ", €"}</label><input type="text" id="rBank" inputmode="decimal" placeholder="${amtStr(Math.abs(app)) || "0,00"}" autocomplete="off"></div>
-    <label class="chk"><input type="checkbox" id="rNeg"${app < 0 ? " checked" : ""}><span>Залишок у мінусі</span></label>
+  openSheet(csh ? "Перерахувати готівку" : "Звірка з банком", `
+    <div class="card rc-top"><div><div class="muted">У програмі</div><b class="num">${f(app)}</b></div><div><div class="muted">${a.name ? esc(a.name) : ""}</div><span class="rc-last${csh ? " csh" : reconAgo(a) == null || reconAgo(a) > 7 ? " old" : ""}">${reconLabel(a)}${rc ? " · " + f(rc.bal) : ""}</span></div></div>
+    <div class="f"><label for="rBank">${csh ? "Скільки готівки є насправді" : "Скільки зараз у банку"}${cur ? ", " + CUR[cur] : ", €"}</label><input type="text" id="rBank" inputmode="decimal" placeholder="${amtStr(Math.abs(app)) || "0,00"}" autocomplete="off"></div>
+    <label class="chk"${csh ? ' style="display:none"' : ""}><input type="checkbox" id="rNeg"${app < 0 && !csh ? " checked" : ""}><span>Залишок у мінусі</span></label>
     <div id="rRes"></div>
-    ${since.length ? '<h3 class="rc-h">' + (rc ? "Операції після звірки " + shortDate(rc.date) : "Операції за 2 тижні") + '</h3><p class="muted rc-p">Позначте ті, що вже є у виписці банку. Непозначені — ще «в дорозі».</p><div class="card rc-list">' +
+    ${since.length && !csh ? '<h3 class="rc-h">' + (rc ? "Операції після звірки " + shortDate(rc.date) : "Операції за 2 тижні") + '</h3><p class="muted rc-p">Позначте ті, що вже є у виписці банку. Непозначені — ще «в дорозі».</p><div class="card rc-list">' +
       since.map(t => { const v = accDelta(t, id); return '<label class="rc-r"><input type="checkbox" data-id="' + t.id + '"><span class="rc-n"><span data-noi18n>' + title(t) + '</span><small>' + shortDate(t.date) + (t.sys ? " · " + L("коригування") : "") + '</small></span><b class="num' + (v > 0 ? " pos" : "") + '">' + (v > 0 ? "+" : "") + f(v) + '</b></label>'; }).join("") + '</div>' : ""}`, el => {
     const bank = () => { const v = parseAmt(q(el,"#rBank").value); if (isNaN(v)) return null; const x = Math.abs(v); return q(el,"#rNeg").checked ? -x : x; };
     const adjust = (diff, payee, sys) => {
@@ -5160,22 +5162,22 @@ function reconSheet(id){
       else putTx({ id:rid(), ts:Date.now(), date:today, amt:diff, acc:id, cat:"rta", payee, memo:"", sys });
       return true;
     };
-    const done = (real, msg) => { a.recon = { date: today, ts: Date.now(), bal: real }; if (a.needsCheck) delete a.needsCheck; markDirty("meta"); note("Звірено «" + a.name + "»" + (msg ? ": " + msg : "")); closeSheet(); refresh(); toast("Звірено ✓"); };
+    const done = (real, msg) => { a.recon = { date: today, ts: Date.now(), bal: real }; if (a.needsCheck) delete a.needsCheck; markDirty("meta"); note((csh ? "Перераховано «" : "Звірено «") + a.name + "»" + (msg ? ": " + msg : "")); closeSheet(); refresh(); toast(csh ? "Перераховано ✓" : "Звірено ✓"); };
     const hints = diff => {                // diff = банк − програма
       const H = [], L2 = since.map(t => ({ t, v: accDelta(t, id) })), add = (ic, h, t) => { if (H.length < 3 && !H.some(x => x.t === t)) H.push({ ic, h, t }); };
       L2.forEach((x, i) => L2.slice(i + 1).forEach(y => { if (x.v === y.v && x.v === -diff && (x.t.payee || "") === (y.t.payee || "") && Math.abs(new Date(x.t.date) - new Date(y.t.date)) <= 3 * 864e5) add("⧉", "<span>Записано двічі?</span> <b data-noi18n>" + title(y.t) + "</b> " + f(y.v) + " · " + shortDate(x.t.date) + " / " + shortDate(y.t.date), y.t); }));
-      L2.filter(x => !ok.has(x.t.id) && x.v === -diff && !H.some(h => h.t && h.t.payee === x.t.payee && accDelta(h.t, id) === x.v)).forEach(x => add("⏳", "<span>Ще не пройшла в банку?</span> <b data-noi18n>" + title(x.t) + "</b> " + f(x.v) + " · " + shortDate(x.t.date), x.t));
+      if (!csh) L2.filter(x => !ok.has(x.t.id) && x.v === -diff && !H.some(h => h.t && h.t.payee === x.t.payee && accDelta(h.t, id) === x.v)).forEach(x => add("⏳", "<span>Ще не пройшла в банку?</span> <b data-noi18n>" + title(x.t) + "</b> " + f(x.v) + " · " + shortDate(x.t.date), x.t));
       L2.filter(x => 2 * x.v === -diff).forEach(x => add("±", "<span>Може, неправильний знак (дохід замість витрати)?</span> <b data-noi18n>" + title(x.t) + "</b> " + f(x.v), x.t));
-      if (!H.length){ const U = L2.filter(x => !ok.has(x.t.id)).slice(0, 40);
+      if (!H.length && !csh){ const U = L2.filter(x => !ok.has(x.t.id)).slice(0, 40);
         U.forEach((x, i) => U.slice(i + 1).forEach(y => { if (H.length < 1 && x.v + y.v === -diff) H.push({ ic:"⏳", h:"<span>Разом ще не пройшли в банку?</span> <b data-noi18n>" + title(x.t) + "</b> " + f(x.v) + " + <b data-noi18n>" + title(y.t) + "</b> " + f(y.v) }); })); }
       return H;
     };
     const paint = () => {
       const real = bank(), box = q(el,"#rRes");
       const unc = since.filter(t => !ok.has(t.id)).reduce((x, t) => x + accDelta(t, id), 0), cnt = ok.size;
-      if (real == null){ box.innerHTML = '<p class="muted rc-p">Відкрийте банківський додаток і впишіть залишок, який там показано зараз.</p>'; return; }
+      if (real == null){ box.innerHTML = '<p class="muted rc-p">' + (csh ? "Порахуйте купюри й монети та впишіть суму." : "Відкрийте банківський додаток і впишіть залишок, який там показано зараз.") + '</p>'; return; }
       const diff = real - app, diffCl = real - (app - unc);
-      if (!diff){ box.innerHTML = '<div class="rc-ok">✓ Усе сходиться</div><button class="btn wide" id="rDone">Підтвердити звірку</button>'; q(el,"#rDone").onclick = () => done(real); return; }
+      if (!diff){ box.innerHTML = '<div class="rc-ok">✓ Усе сходиться</div><button class="btn wide" id="rDone">' + (csh ? "Готово" : "Підтвердити звірку") + '</button>'; q(el,"#rDone").onclick = () => done(real); return; }
       if (cnt && !diffCl){ box.innerHTML = '<div class="rc-ok">✓ Сходиться без непозначених операцій</div><p class="muted rc-p">Ще «в дорозі»: ' + (since.length - cnt) + ' (' + f(unc) + '). Це нормально — нічого виправляти не треба.</p><button class="btn wide" id="rDone">Підтвердити звірку</button>';
         q(el,"#rDone").onclick = () => done(real, L("без операцій «в дорозі»")); return; }
       if (fresh){                          // новий рахунок: просто записати початковий залишок
@@ -5184,12 +5186,14 @@ function reconSheet(id){
       }
       const H = hints(diff);
       box.innerHTML = '<div class="rc-diff"><span>Різниця</span><b class="num ' + (diff > 0 ? "pos" : "neg") + '">' + (diff > 0 ? "+" : "") + f(diff) + '</b></div>' +
-        '<p class="muted rc-p">' + (diff > 0 ? "У банку більше, ніж у програмі: можливо, не записано дохід чи повернення." : "У банку менше, ніж у програмі: можливо, не записано витрату, комісію чи списання.") + '</p>' +
+        '<p class="muted rc-p">' + (csh ? (diff > 0 ? "Готівки більше, ніж у програмі: можливо, ви зняли гроші в банкоматі або щось отримали." : "Готівки менше, ніж у програмі: мабуть, якусь покупку не записано.") : diff > 0 ? "У банку більше, ніж у програмі: можливо, не записано дохід чи повернення." : "У банку менше, ніж у програмі: можливо, не записано витрату, комісію чи списання.") + '</p>' +
         (H.length ? '<div class="card rc-hints"><div class="rc-ht">Можлива причина</div>' + H.map(x => '<div class="rc-hint"' + (x.t ? ' data-tx="' + x.t.id + '"' : "") + '><i>' + x.ic + '</i><div>' + x.h + '</div>' + (x.t ? '<span class="rc-go">›</span>' : "") + '</div>').join("") + '</div>' : "") +
-        '<button class="btn wide" id="rMiss">＋ Записати пропущену операцію (' + (diff > 0 ? "+" : "") + f(diff) + ')</button>' +
-        '<button class="btn sec wide" id="rAdj" style="margin-top:8px">Просто виправити залишок на ' + (diff > 0 ? "+" : "") + f(diff) + '</button>' +
+        (atm && diff > 0 ? '<button class="btn wide" id="rAtm" style="margin-bottom:8px"><span>🏧 Знято в банкоматі:</span> ' + f(diff) + '</button>' : "") +
+        '<button class="btn' + (atm && diff > 0 ? " sec" : "") + ' wide" id="rMiss">' + (csh ? '<span>' + (diff > 0 ? "Записати дохід" : "Записати витрату") + '</span>: ' + f(Math.abs(diff)) : '＋ Записати пропущену операцію (' + (diff > 0 ? "+" : "") + f(diff) + ')') + '</button>' +
+        '<button class="btn sec wide" id="rAdj" style="margin-top:8px">' + (csh ? "<span>Не пам’ятаю, просто виправити на</span> " : "Просто виправити залишок на ") + (diff > 0 ? "+" : "") + f(diff) + '</button>' +
         '<p class="muted rc-p" style="margin-top:6px">«Виправити» додасть коригування в «Готово до розподілу» — без категорії.</p>';
       box.querySelectorAll("[data-tx]").forEach(n => n.onclick = () => { closeSheet(); setTimeout(() => txSheet(n.dataset.tx), 0); });
+      if (q(el,"#rAtm")) q(el,"#rAtm").onclick = () => { closeSheet(); setTimeout(() => txSheet(null, { kind:"xfer", amt: -diff, acc: atm.id, to: id, date: today }), 0); };
       q(el,"#rMiss").onclick = () => { closeSheet(); const amt = cur ? Math.round(diff / (fxRate(cur) || 1)) : diff; setTimeout(() => txSheet(null, { kind: diff > 0 ? "in" : "out", amt, acc: id, date: today }), 0); };
       q(el,"#rAdj").onclick = () => { if (adjust(diff, "Коригування при звірці", "adj")) done(real, (diff > 0 ? "+" : "") + f(diff)); };
     };
@@ -5206,14 +5210,14 @@ function accSheet(id){
     <div class="card" style="text-align:center"><div class="muted" style="font-size:12.5px">${d ? "Борг зараз" : "Залишок за записами"}</div><div class="big num"${bal < 0 ? ' style="color:var(--neg-t,var(--neg))"' : ""}>${cur ? curStr(nat, cur) : eur(d ? -bal : bal)}</div>${cur ? '<div class="muted num" style="font-size:12.5px;margin-top:2px">У бюджеті: ' + eur(bal) + (rt ? ' · курс 1 € = ' + rateStr(rt) + " " + CUR[cur] : "") + '</div>' + (Math.abs(fxd) >= 100 ? '<div class="fxd">За поточним курсом це ' + eur(bal + fxd) + ' (' + (fxd > 0 ? "+" : "") + eur(fxd) + ')<button class="btn sec small" id="aFxAdj">Врахувати курсову різницю</button></div>' : "") : ""}${fu ? '<div class="muted" style="font-size:12.5px;margin-top:2px">Після майбутніх операцій (з ' + shortDate(fu.next) + '): ' + eur(d ? -accBalance(id, true) : accBalance(id, true)) + '</div>' : ""}${d ? '<div class="muted" style="font-size:13px;margin-top:4px">Зарезервовано в бюджеті: <span class="num">' + eur(p.available) + '</span>' + (auto ? "<br>Автоплатіж: " + eur(-auto.amt) + ", " + FREQ[auto.freq].toLowerCase() + ", наступний " + shortDate(auto.next) : "") + '</div>' : ""}</div>
     ${d && !a.closed ? '<button class="btn wide" id="aPay" style="margin-bottom:8px">Записати платіж</button><div class="row" style="margin-bottom:14px"><button class="btn sec" id="aAuto">🔁 ' + (auto ? "Змінити автоплатіж" : "Автоплатіж") + '</button><button class="btn sec" id="aBuy">Покупка в борг</button></div>' : ""}
     ${d ? '<div class="f"><label>Звірити: скільки ви винні за даними кредитора, €</label><div class="row"><input type="text" id="rBal" inputmode="decimal" placeholder="' + (amtStr(Math.abs(bal)) || "0,00") + '"><button class="btn" style="flex:none" id="rOk">Звірити</button></div></div>'
-        : '<button class="btn wide" id="aRecon" style="margin-bottom:8px">🏦 Звірити з банком</button><div class="muted rc-sub' + (reconAgo(a) == null || reconAgo(a) > 7 ? " old" : "") + '">' + reconLabel(a) + '</div>'}
+        : '<button class="btn wide" id="aRecon" style="margin-bottom:8px">' + (isCash(a) ? "💶 Перерахувати готівку" : "🏦 Звірити з банком") + '</button><div class="muted rc-sub' + (isCash(a) ? " csh" : reconAgo(a) == null || reconAgo(a) > 7 ? " old" : "") + '">' + reconLabel(a) + '</div>'}
     <button class="btn sec wide" id="aTx">☰ Транзакції рахунку</button>
-    ${a.closed ? "" : '<div class="row" style="margin-top:8px">' + (d ? "" : '<button class="btn sec" id="aUp">📅 Найближчі платежі</button>') + '<label class="btn sec" style="text-align:center">⬆ Виписка CSV<input type="file" id="aCsv" accept=".csv,text/csv,text/plain,text/comma-separated-values" hidden></label></div>'}
+    ${a.closed ? "" : '<div class="row" style="margin-top:8px">' + (d ? "" : '<button class="btn sec" id="aUp">📅 Найближчі платежі</button>') + (isCash(a) ? "" : '<label class="btn sec" style="text-align:center">⬆ Виписка CSV<input type="file" id="aCsv" accept=".csv,text/csv,text/plain,text/comma-separated-values" hidden></label>') + '</div>'}
     <div class="sep"></div>
     <div class="f"><label>Назва</label><input type="text" id="aName" value="${esc(a.name)}" maxlength="40"></div>
     ${d ? "" : '<div class="f"><label>Тип</label><select id="aType">' + Object.entries(ACC_TYPES).filter(([k]) => k !== "debt").map(([k, l]) => '<option value="' + k + '"' + (k === a.type ? " selected" : "") + '>' + l + '</option>').join("") + '</select></div>'}
     ${d ? "" : '<div class="f"><label for="aCur">Валюта рахунку</label><select id="aCur">' + curOptions(a.cur || "EUR") + '</select></div><div class="f fx-rate" id="aRateF"' + (cur ? "" : " hidden") + '><span>1 € =</span><input type="text" inputmode="decimal" id="aRate" aria-label="Курс" value="' + (rt ? rateStr(rt) : "") + '"><b id="aRateSym">' + (cur ? CUR[cur] : "") + '</b><button type="button" class="btn sec small" id="aRateGet">Курс сьогодні</button></div>'}
-    ${a.type === "debt" ? "" : '<div class="f"><label>Кредитний ліміт (Dispo / ліміт картки), €</label><input type="text" id="aLim" inputmode="decimal" placeholder="немає" value="' + (a.limit ? amtStr(a.limit) : "") + '"></div>'}
+    ${a.type === "debt" || isCash(a) ? "" : '<div class="f"><label>Кредитний ліміт (Dispo / ліміт картки), €</label><input type="text" id="aLim" inputmode="decimal" placeholder="немає" value="' + (a.limit ? amtStr(a.limit) : "") + '"></div>'}
     <div class="row"><button class="btn sec" id="aSave">Зберегти</button><button class="btn sec" id="aClose">${a.closed ? "↩ Відновити" : "🗄 В архів"}</button></div>${a.closed ? '<button class="btn danger wide" id="aDel" style="margin-top:8px">Видалити з архіву</button>' : ""}`, el => {
     if (q(el,"#aRecon")) q(el,"#aRecon").onclick = () => { closeSheet(); setTimeout(() => reconSheet(id), 0); };
     if (q(el,"#rOk")) q(el,"#rOk").onclick = () => {
